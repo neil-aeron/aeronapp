@@ -1,0 +1,18 @@
+{
+  "name": "AERON Global Flight & Travel Deck",
+  "short_name": "AERON",
+  "description": "Flight countdowns, worldwide clocks, packing checklist and cabin soundboard.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1120",
+  "theme_color": "#0B1120",
+  "categories": ["travel", "utilities"],
+  "icons": [
+    { "src": "/icons/aeron-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/aeron-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/aeron-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
