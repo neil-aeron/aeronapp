@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- The imported AERON app lives unchanged as static files in public/aeron/ and is shown full-screen on / via an iframe; why: keeps the original single-file app intact.

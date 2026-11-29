@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0B1120" id="theme-color-meta">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AERON">
+  <title>AERON — Global Flight & World Clocks</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0B1120;
+      --bg-card: rgba(15, 23, 42, 0.84);
+      --bg-sub: rgba(30, 41, 59, 0.72);
+      --border: rgba(56, 189, 248, 0.22);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --cyan: #38BDF8;
+      --amber: #F59E0B;
+      --emerald: #10B981;
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.48);
+      --grid: rgba(56, 189, 248, 0.045);
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #EEF2F6;
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-sub: #F8FAFC;
+      --border: rgba(2, 132, 199, 0.2);
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --cyan: #0284C7;
+      --amber: #D97706;
+      --emerald: #059669;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --grid: rgba(2, 132, 199, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 26px 26px;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 96px;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Centered Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Centered Top Bar */
+    header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), #2563EB);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+    }
+
+    .top-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    /* Centered Tab Navigation Bar (Floating Bottom Dock) */
+    .tab-dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 520px;
+      background: var(--bg-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      z-index: 100;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 9px 4px;
+      border-radius: 14px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn .tab-ico {
+      font-size: 1.15rem;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+    }
+
+    /* Tab Panels */
+    .tab-panel {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Centered Glass Card */
+    .card {
+      width: 100%;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    /* Boarding Pass Route Visual */
+    .route-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .airports-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .iata {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .iata-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .flight-arc {
+      fill: none;
+      stroke: var(--cyan);
+      stroke-width: 2;
+      stroke-dasharray: 5 5;
+      opacity: 0.65;
+    }
+
+    /* Countdown Grid */
+    .cd-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .cd-cell {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 4px;
+    }
+
+    .cd-num {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--emerald);
+      display: block;
+    }
+
+    .cd-txt {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+      margin-top: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field.full {
+      grid-column: span 2;
+    }
+
+    label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    input, select {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--cyan);
+    }
+
+    .btn-main {
+      background: linear-gradient(135deg, var(--cyan), #2563EB);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.2s;
+    }
+
+    .btn-main:hover {
+      opacity: 0.92;
+    }
+
+    /* Airport Clocks & World Clocks Directory */
+    .airport-clocks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .airport-clock-card {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .airport-clock-tag {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .airport-clock-code {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .airport-clock-time {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-top: 2px;
+    }
+
+    .airport-clock-card.dest .airport-clock-time {
+      color: var(--amber);
+    }
+
+    .airport-clock-city {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .tz-diff-pill {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* World Clocks Directory Grid */
+    .world-search-input {
+      margin-bottom: 10px;
+    }
+
+    .world-clocks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .world-clock-item {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .wc-info {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .wc-city {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wc-code {
+      font-size: 0.66rem;
+      color: var(--cyan);
+    }
+
+    .wc-time {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--amber);
+      flex-shrink: 0;
+      margin-left: 6px;
+    }
+
+    /* NATO Pills */
+    .nato-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 10px;
+      min-height: 58px;
+    }
+
+    .nato-chip {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--cyan);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Checklist */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-sub);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+      text-align: left;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      padding: 11px 13px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .check-row.done {
+      opacity: 0.52;
+      text-decoration: line-through;
+    }
+
+    .check-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2px solid var(--cyan);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #fff;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .check-row.done .check-box {
+      background: var(--cyan);
+    }
+
+    /* Cockpit Extras */
+    .conv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .sound-btn {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 13px 12px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .sound-btn:hover {
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    .sound-btn.playing {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--emerald);
+    }
+
+    .soundboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .sfx-tile {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 12px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.18s ease;
+    }
+
+    .sfx-tile:hover {
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    .sfx-tile.flash {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.15);
+    }
+
+    .sfx-ico {
+      font-size: 1.35rem;
+    }
+
+    .sfx-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .sfx-sub {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+    }
+
+    /* Modal for Home Screen Widget */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-primary);
+      border: 1px solid var(--cyan);
+      border-radius: 20px;
+      max-width: 400px;
+      width: 100%;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    .modal-card ol {
+      text-align: left;
+      padding-left: 18px;
+      margin: 14px 0 18px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .modal-card li {
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Centered Header -->
+    <header>
+      <div class="brand">
+        <div class="brand-logo">✈</div>
+        <div class="brand-title">AERON</div>
+      </div>
+      <div class="top-btns">
+        <button class="pill-btn" id="open-widget-btn">📲 Widget</button>
+        <button class="pill-btn" id="theme-btn">
+          <span id="theme-ico">☀️</span>
+          <span id="theme-lbl">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- TAB 1: FLIGHT BOARDING PASS -->
+    <main class="tab-panel active" id="tab-flight">
+      <div class="card">
+        <span class="card-tag mono" id="badge-flight">EY 1 • ON SCHEDULE</span>
+        <div class="route-box">
+          <div class="airports-row">
+            <div style="text-align:left;">
+              <div class="iata mono" id="view-orig">TLV</div>
+              <div class="iata-lbl">Starting Airport</div>
+            </div>
+            <div style="font-size:0.75rem; color:var(--cyan); font-weight:600;">DIRECT</div>
+            <div style="text-align:right;">
+              <div class="iata mono" id="view-dest">AUH</div>
+              <div class="iata-lbl">Destination</div>
+            </div>
+          </div>
+          <svg width="100%" height="48" viewBox="0 0 300 48" style="overflow:visible;">
+            <path id="arcPath" class="flight-arc" d="M 18 40 Q 150 -8 282 40" />
+            <g>
+              <text x="-8" y="4" font-size="15" fill="var(--cyan)">✈</text>
+              <animateMotion dur="5.5s" repeatCount="indefinite" rotate="auto">
+                <mpath href="#arcPath" />
+              </animateMotion>
+            </g>
+          </svg>
+        </div>
+
+        <div class="cd-grid mono">
+          <div class="cd-cell"><span class="cd-num" id="d-val">00</span><span class="cd-txt">Days</span></div>
+          <div class="cd-cell"><span class="cd-num" id="h-val">00</span><span class="cd-txt">Hours</span></div>
+          <div class="cd-cell"><span class="cd-num" id="m-val">00</span><span class="cd-txt">Mins</span></div>
+          <div class="cd-cell"><span class="cd-num" id="s-val">00</span><span class="cd-txt">Secs</span></div>
+        </div>
+
+        <button class="pill-btn" id="toggle-edit-btn" style="margin: 0 auto;">✏️ Edit Flight Details</button>
+
+        <form id="flight-form" class="form-grid" style="display:none;">
+          <div class="field">
+            <label>Flight Number</label>
+            <input type="text" id="f-num" value="EY 1" maxlength="10">
+          </div>
+          <div class="field">
+            <label>Departure Date & Time</label>
+            <input type="datetime-local" id="f-time">
+          </div>
+          <div class="field">
+            <label>Starting Airport (IATA)</label>
+            <input type="text" id="f-orig" value="TLV" maxlength="4">
+          </div>
+          <div class="field">
+            <label>Destination Airport (IATA)</label>
+            <input type="text" id="f-dest" value="AUH" maxlength="4">
+          </div>
+          <div class="field">
+            <label>Starting Airport Timezone</label>
+            <select id="f-orig-tz">
+              <!-- Populated dynamically with all worldwide cities -->
+            </select>
+          </div>
+          <div class="field">
+            <label>Destination Timezone</label>
+            <select id="f-dest-tz">
+              <!-- Populated dynamically with all worldwide cities -->
+            </select>
+          </div>
+          <div class="field full">
+            <button type="submit" class="btn-main">Save Boarding Pass</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <!-- TAB 2: AIRPORT CLOCKS & WORLD CLOCKS DIRECTORY -->
+    <section class="tab-panel" id="tab-clocks">
+      <div class="card">
+        <span class="card-tag">Flight Route Clocks</span>
+        <h2>Starting & Destination Time</h2>
+        <div class="airport-clocks-grid">
+          <div class="airport-clock-card">
+            <div class="airport-clock-tag">🛫 Starting</div>
+            <div class="airport-clock-code mono" id="clock-orig-code">TLV</div>
+            <div class="airport-clock-time mono" id="orig-clock">--:--:--</div>
+            <div class="airport-clock-city" id="orig-city-lbl">Tel Aviv</div>
+          </div>
+          <div class="airport-clock-card dest">
+            <div class="airport-clock-tag">🛬 Destination</div>
+            <div class="airport-clock-code mono" id="clock-dest-code">AUH</div>
+            <div class="airport-clock-time mono" id="dest-clock">--:--:--</div>
+            <div class="airport-clock-city" id="dest-city-lbl">Abu Dhabi</div>
+          </div>
+        </div>
+        <div class="tz-diff-pill" id="tz-diff-text">
+          Checking time difference between airports...
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="card-tag">Worldwide Directory</span>
+        <h2>Global Cities & Countries Time</h2>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
+          Live local time across major global hubs worldwide:
+        </p>
+        <input type="text" id="world-search" class="world-search-input" placeholder="Search city or country (e.g. Paris, Texas, Tokyo)...">
+        <div class="world-clocks-grid mono" id="world-clocks-container">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="card-tag">Spelling Helper</span>
+        <h2>NATO Phonetic Alphabet</h2>
+        <input type="text" id="nato-in" value="AERON 787" placeholder="Type flight code, gate, or name..." style="text-align:center;">
+        <div class="nato-box" id="nato-out"></div>
+        <button class="pill-btn" id="nato-copy" style="margin: 12px auto 0;">📋 Copy Phonetic Code</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: PRE-FLIGHT CHECKLIST -->
+    <section class="tab-panel" id="tab-checklist">
+      <div class="card">
+        <span class="card-tag mono" id="check-badge">0 / 5 READY</span>
+        <h2>Pre-Flight Checklist</h2>
+        <div class="progress-track">
+          <div class="progress-fill" id="check-bar"></div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="item-in" placeholder="Add travel item...">
+          <button class="btn-main" id="add-item-btn" style="width:auto; padding:0 18px;">Add</button>
+        </div>
+        <ul class="check-list" id="check-ul"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 4: COCKPIT TOOLS -->
+    <section class="tab-panel" id="tab-cockpit">
+      <div class="card">
+        <span class="card-tag">Cabin & Flight Sounds</span>
+        <h2>Jet & Cabin Soundboard</h2>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px;">
+          Tap any button for realistic cabin chimes, takeoff callouts, or continuous jet engine hum.
+        </p>
+
+        <!-- Continuous Jet Engine / Cabin Hum Toggle -->
+        <button class="sound-btn" id="cabin-sound-btn">
+          <span id="sound-ico">🎧</span>
+          <span id="sound-lbl">Start Jet Cabin Hum (Loop)</span>
+        </button>
+
+        <!-- One-Shot Flight & Cabin Sounds Grid -->
+        <div class="soundboard-grid">
+          <button class="sfx-tile" id="sfx-attendant">
+            <span class="sfx-ico">🛎️</span>
+            <span class="sfx-title">Attendant Call</span>
+            <span class="sfx-sub">Ding-Dong Cabin Chime</span>
+          </button>
+
+          <button class="sfx-tile" id="sfx-seatbelt">
+            <span class="sfx-ico">💺</span>
+            <span class="sfx-title">Seatbelt Sign</span>
+            <span class="sfx-sub">Fasten Seatbelt Tone</span>
+          </button>
+
+          <button class="sfx-tile" id="sfx-v1">
+            <span class="sfx-ico">🛫</span>
+            <span class="sfx-title">V1 • Rotate</span>
+            <span class="sfx-sub">Takeoff Spool & Callout</span>
+          </button>
+
+          <button class="sfx-tile" id="sfx-cleared">
+            <span class="sfx-ico">🗼</span>
+            <span class="sfx-title">Cleared Takeoff</span>
+            <span class="sfx-sub">ATC Radio & Approval</span>
+          </button>
+
+          <button class="sfx-tile" id="sfx-boarding">
+            <span class="sfx-ico">📢</span>
+            <span class="sfx-title">PA Announcement</span>
+            <span class="sfx-sub">3-Note Cabin PA Chime</span>
+          </button>
+
+          <button class="sfx-tile" id="sfx-landing">
+            <span class="sfx-ico">🛬</span>
+            <span class="sfx-title">Touchdown</span>
+            <span class="sfx-sub">Landing & Reverse Thrust</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="card-tag">Flight Deck Calculators</span>
+        <h2>Aviation Unit Converter</h2>
+        <div class="conv-grid">
+          <div class="field">
+            <label>Airspeed (Knots)</label>
+            <input type="number" id="in-kts" value="480">
+          </div>
+          <div class="field">
+            <label>Ground Speed (km/h)</label>
+            <input type="number" id="in-kmh" value="889">
+          </div>
+          <div class="field">
+            <label>Altitude (Feet)</label>
+            <input type="number" id="in-ft" value="38000">
+          </div>
+          <div class="field">
+            <label>Altitude (Meters)</label>
+            <input type="number" id="in-m" value="11582">
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Centered Bottom Tab Dock -->
+  <nav class="tab-dock">
+    <button class="tab-btn active" data-target="tab-flight">
+      <span class="tab-ico">🛫</span>
+      <span>Flight</span>
+    </button>
+    <button class="tab-btn" data-target="tab-clocks">
+      <span class="tab-ico">🕒</span>
+      <span>Clocks</span>
+    </button>
+    <button class="tab-btn" data-target="tab-checklist">
+      <span class="tab-ico">📋</span>
+      <span>Checklist</span>
+    </button>
+    <button class="tab-btn" data-target="tab-cockpit">
+      <span class="tab-ico">🎛️</span>
+      <span>Cockpit</span>
+    </button>
+  </nav>
+
+  <!-- Home Screen Widget Modal -->
+  <div class="modal-bg" id="widget-modal">
+    <div class="modal-card">
+      <span class="card-tag">Home Screen Widget</span>
+      <h3>Pin AERON to Your Phone</h3>
+      <ol>
+        <li><strong>iPhone (Safari):</strong> Tap the <strong>Share</strong> icon (<span class="mono">⎋</span>) at the bottom, then select <strong>"Add to Home Screen"</strong>.</li>
+        <li><strong>Android (Chrome):</strong> Tap the menu (<span class="mono">⋮</span>) and tap <strong>"Add to Home screen"</strong>.</li>
+        <li><strong>iOS Home Widget Shortcut:</strong> Long-press your Home Screen &rarr; <strong>Edit &rarr; Add Widget &rarr; Shortcuts</strong> and choose <em>AERON</em> for one-tap access.</li>
+      </ol>
+      <button class="btn-main" id="close-widget-btn">Done</button>
+    </div>
+  </div>
+
+  <script>
+    // Comprehensive World Cities Database (Global coverage)
+    const WORLD_CITIES = [
+      { name: "Abu Dhabi", country: "UAE", code: "AUH", tz: "Asia/Dubai" },
+      { name: "Dubai", country: "UAE", code: "DXB", tz: "Asia/Dubai" },
+      { name: "Tel Aviv", country: "Israel", code: "TLV", tz: "Asia/Jerusalem" },
+      { name: "New York", country: "USA", code: "JFK", tz: "America/New_York" },
+      { name: "Los Angeles", country: "USA", code: "LAX", tz: "America/Los_Angeles" },
+      { name: "Seattle", country: "USA", code: "SEA", tz: "America/Los_Angeles" },
+      { name: "Houston (Texas)", country: "USA", code: "IAH", tz: "America/Chicago" },
+      { name: "Dallas (Texas)", country: "USA", code: "DFW", tz: "America/Chicago" },
+      { name: "Chicago", country: "USA", code: "ORD", tz: "America/Chicago" },
+      { name: "Miami", country: "USA", code: "MIA", tz: "America/New_York" },
+      { name: "Toronto", country: "Canada", code: "YYZ", tz: "America/Toronto" },
+      { name: "Vancouver", country: "Canada", code: "YVR", tz: "America/Vancouver" },
+      { name: "Mexico City", country: "Mexico", code: "MEX", tz: "America/Mexico_City" },
+      { name: "Cancun", country: "Mexico", code: "CUN", tz: "America/Cancun" },
+      { name: "Paris", country: "France", code: "CDG", tz: "Europe/Paris" },
+      { name: "Nice", country: "France", code: "NCE", tz: "Europe/Paris" },
+      { name: "Rome", country: "Italy", code: "FCO", tz: "Europe/Rome" },
+      { name: "Milan", country: "Italy", code: "MXP", tz: "Europe/Rome" },
+      { name: "London", country: "UK", code: "LHR", tz: "Europe/London" },
+      { name: "Madrid", country: "Spain", code: "MAD", tz: "Europe/Madrid" },
+      { name: "Barcelona", country: "Spain", code: "BCN", tz: "Europe/Madrid" },
+      { name: "Berlin", country: "Germany", code: "BER", tz: "Europe/Berlin" },
+      { name: "Frankfurt", country: "Germany", code: "FRA", tz: "Europe/Berlin" },
+      { name: "Amsterdam", country: "Netherlands", code: "AMS", tz: "Europe/Amsterdam" },
+      { name: "Zurich", country: "Switzerland", code: "ZRH", tz: "Europe/Zurich" },
+      { name: "Tokyo", country: "Japan", code: "HND", tz: "Asia/Tokyo" },
+      { name: "Osaka", country: "Japan", code: "KIX", tz: "Asia/Tokyo" },
+      { name: "Singapore", country: "Singapore", code: "SIN", tz: "Asia/Singapore" },
+      { name: "Hong Kong", country: "China", code: "HKG", tz: "Asia/Hong_Kong" },
+      { name: "Shanghai", country: "China", code: "PVG", tz: "Asia/Shanghai" },
+      { name: "Beijing", country: "China", code: "PEK", tz: "Asia/Shanghai" },
+      { name: "Seoul", country: "South Korea", code: "ICN", tz: "Asia/Seoul" },
+      { name: "Bangkok", country: "Thailand", code: "BKK", tz: "Asia/Bangkok" },
+      { name: "Sydney", country: "Australia", code: "SYD", tz: "Australia/Sydney" },
+      { name: "Melbourne", country: "Australia", code: "MEL", tz: "Australia/Melbourne" },
+      { name: "Auckland", country: "New Zealand", code: "AKL", tz: "Pacific/Auckland" },
+      { name: "São Paulo", country: "Brazil", code: "GRU", tz: "America/Sao_Paulo" },
+      { name: "Buenos Aires", country: "Argentina", code: "EZE", tz: "America/Argentina/Buenos_Aires" },
+      { name: "Cairo", country: "Egypt", code: "CAI", tz: "Africa/Cairo" },
+      { name: "Johannesburg", country: "South Africa", code: "JNB", tz: "Africa/Johannesburg" }
+    ];
+
+    // Populate Timezone Dropdowns with ALL Worldwide Cities
+    const origTzSelect = document.getElementById('f-orig-tz');
+    const destTzSelect = document.getElementById('f-dest-tz');
+
+    function populateTimezoneDropdowns() {
+      origTzSelect.innerHTML = '';
+      destTzSelect.innerHTML = '';
+      WORLD_CITIES.forEach(c => {
+        const opt1 = document.createElement('option');
+        opt1.value = c.tz;
+        opt1.textContent = `${c.name} (${c.country} - ${c.code})`;
+        origTzSelect.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = c.tz;
+        opt2.textContent = `${c.name} (${c.country} - ${c.code})`;
+        destTzSelect.appendChild(opt2);
+      });
+    }
+    populateTimezoneDropdowns();
+
+    // Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
+    // 1. Tab Switching Logic
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.target).classList.add('active');
+      });
+    });
+
+    // 2. Dark / Light Theme Switcher
+    const htmlEl = document.documentElement;
+    const themeBtn = document.getElementById('theme-btn');
+    const themeIco = document.getElementById('theme-ico');
+    const themeLbl = document.getElementById('theme-lbl');
+    const metaTheme = document.getElementById('theme-color-meta');
+
+    function setTheme(mode) {
+      htmlEl.setAttribute('data-theme', mode);
+      localStorage.setItem('aeron_theme', mode);
+      if (mode === 'dark') {
+        themeIco.textContent = '☀️';
+        themeLbl.textContent = 'Light';
+        metaTheme.setAttribute('content', '#0B1120');
+      } else {
+        themeIco.textContent = '🌙';
+        themeLbl.textContent = 'Dark';
+        metaTheme.setAttribute('content', '#EEF2F6');
+      }
+    }
+    setTheme(localStorage.getItem('aeron_theme') || 'dark');
+    themeBtn.addEventListener('click', () => {
+      setTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    // 3. Flight Boarding Pass & Countdown
+    const defaultDep = new Date(Date.now() + 86400000 * 2 + 10800000).toISOString().slice(0, 16);
+    let flight = JSON.parse(localStorage.getItem('aeron_flight_v8')) || {
+      num: 'EY 1',
+      orig: 'TLV',
+      dest: 'AUH',
+      time: defaultDep,
+      origTz: 'Asia/Jerusalem',
+      destTz: 'Asia/Dubai'
+    };
+
+    const fForm = document.getElementById('flight-form');
+    document.getElementById('toggle-edit-btn').addEventListener('click', () => {
+      fForm.style.display = fForm.style.display === 'none' ? 'grid' : 'none';
+    });
+
+    function cityNameFromTz(tz) {
+      const match = WORLD_CITIES.find(c => c.tz === tz);
+      return match ? match.name : tz.split('/').pop().replace(/_/g, ' ');
+    }
+
+    function syncFlightUI() {
+      document.getElementById('f-num').value = flight.num;
+      document.getElementById('f-orig').value = flight.orig;
+      document.getElementById('f-dest').value = flight.dest;
+      document.getElementById('f-time').value = flight.time;
+      origTzSelect.value = flight.origTz;
+      destTzSelect.value = flight.destTz;
+
+      const origCode = flight.orig.toUpperCase();
+      const destCode = flight.dest.toUpperCase();
+
+      document.getElementById('view-orig').textContent = origCode;
+      document.getElementById('view-dest').textContent = destCode;
+
+      document.getElementById('clock-orig-code').textContent = origCode;
+      document.getElementById('clock-dest-code').textContent = destCode;
+      document.getElementById('orig-city-lbl').textContent = cityNameFromTz(flight.origTz);
+      document.getElementById('dest-city-lbl').textContent = cityNameFromTz(flight.destTz);
+    }
+    syncFlightUI();
+
+    fForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      flight = {
+        num: document.getElementById('f-num').value.trim() || 'AERON 1',
+        orig: document.getElementById('f-orig').value.trim().toUpperCase() || 'TLV',
+        dest: document.getElementById('f-dest').value.trim().toUpperCase() || 'AUH',
+        time: document.getElementById('f-time').value,
+        origTz: origTzSelect.value,
+        destTz: destTzSelect.value
+      };
+      localStorage.setItem('aeron_flight_v8', JSON.stringify(flight));
+      syncFlightUI();
+      fForm.style.display = 'none';
+    });
+
+    function getTzOffsetHours(tz, date) {
+      const tzDate = new Date(date.toLocaleString('en-US', { timeZone: tz }));
+      const utcDate = new Date(date.toLocaleString('en-US', { timeZone: 'UTC' }));
+      return (tzDate - utcDate) / 3600000;
+    }
+
+    // Render World Clocks Directory Grid
+    const worldContainer = document.getElementById('world-clocks-container');
+    const worldSearchInput = document.getElementById('world-search');
+
+    function renderWorldClocks(filter = '') {
+      worldContainer.innerHTML = '';
+      const query = filter.toLowerCase().trim();
+      const filtered = WORLD_CITIES.filter(c => 
+        c.name.toLowerCase().includes(query) || 
+        c.country.toLowerCase().includes(query) || 
+        c.code.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        worldContainer.innerHTML = '<div style="grid-column: span 2; text-align:center; color:var(--text-muted); padding:12px;">No cities or countries found.</div>';
+        return;
+      }
+
+      filtered.forEach(c => {
+        const div = document.createElement('div');
+        div.className = 'world-clock-item';
+        div.innerHTML = `
+          <div class="wc-info">
+            <span class="wc-city">${c.name}</span>
+            <span class="wc-code">${c.country} (${c.code})</span>
+          </div>
+          <span class="wc-time" id="ts-${c.code}">--:--</span>
+        `;
+        worldContainer.appendChild(div);
+      });
+    }
+
+    worldSearchInput.addEventListener('input', (e) => {
+      renderWorldClocks(e.target.value);
+    });
+
+    renderWorldClocks();
+
+    function tick() {
+      const now = new Date();
+
+      // Starting & Destination Clocks
+      try {
+        document.getElementById('orig-clock').textContent = now.toLocaleTimeString([], {
+          timeZone: flight.origTz,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
+      } catch {
+        document.getElementById('orig-clock').textContent = now.toLocaleTimeString([], { hour12: false });
+      }
+
+      try {
+        document.getElementById('dest-clock').textContent = now.toLocaleTimeString([], {
+          timeZone: flight.destTz,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
+      } catch {
+        document.getElementById('dest-clock').textContent = now.toLocaleTimeString([], { hour12: false });
+      }
+
+      // Update World Clocks Times
+      WORLD_CITIES.forEach(c => {
+        const timeEl = document.getElementById(`ts-${c.code}`);
+        if (timeEl) {
+          try {
+            timeEl.textContent = now.toLocaleTimeString([], {
+              timeZone: c.tz,
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false
+            });
+          } catch {
+            timeEl.textContent = '--:--';
+          }
+        }
+      });
+
+      // Friendly Time Difference
+      try {
+        const diffHrs = getTzOffsetHours(flight.destTz, now) - getTzOffsetHours(flight.origTz, now);
+        const diffEl = document.getElementById('tz-diff-text');
+        if (diffHrs === 0) {
+          diffEl.textContent = `${flight.dest.toUpperCase()} is in the same time zone as ${flight.orig.toUpperCase()}`;
+        } else if (diffHrs > 0) {
+          diffEl.textContent = `${flight.dest.toUpperCase()} is ${diffHrs} hour${diffHrs === 1 ? '' : 's'} ahead of ${flight.orig.toUpperCase()}`;
+        } else {
+          const absH = Math.abs(diffHrs);
+          diffEl.textContent = `${flight.dest.toUpperCase()} is ${absH} hour${absH === 1 ? '' : 's'} behind ${flight.orig.toUpperCase()}`;
+        }
+      } catch {}
+
+      // Countdown
+      const diff = new Date(flight.time).getTime() - now.getTime();
+      const badge = document.getElementById('badge-flight');
+      if (isNaN(diff) || diff <= 0) {
+        ['d-val', 'h-val', 'm-val', 's-val'].forEach(id => document.getElementById(id).textContent = '00');
+        badge.textContent = `${flight.num.toUpperCase()} • IN FLIGHT`;
+      } else {
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff / 3600000) % 24);
+        const m = Math.floor((diff / 60000) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+        document.getElementById('d-val').textContent = String(d).padStart(2, '0');
+        document.getElementById('h-val').textContent = String(h).padStart(2, '0');
+        document.getElementById('m-val').textContent = String(m).padStart(2, '0');
+        document.getElementById('s-val').textContent = String(s).padStart(2, '0');
+        badge.textContent = `${flight.num.toUpperCase()} • ON SCHEDULE`;
+      }
+    }
+    setInterval(tick, 1000);
+    tick();
+
+    // 4. NATO Phonetic Decoder
+    const NATO = {
+      A:'Alpha',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',
+      J:'Juliett',K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',
+      S:'Sierra',T:'Tango',U:'Uniform',V:'Victor',W:'Whiskey',X:'X-ray',Y:'Yankee',Z:'Zulu',
+      '0':'Zero','1':'One','2':'Two','3':'Three','4':'Four','5':'Five','6':'Six','7':'Seven','8':'Eight','9':'Nine'
+    };
+    const natoIn = document.getElementById('nato-in');
+    const natoOut = document.getElementById('nato-out');
+    function renderNato() {
+      natoOut.innerHTML = '';
+      natoIn.value.toUpperCase().split('').forEach(c => {
+        if (NATO[c]) {
+          const s = document.createElement('span');
+          s.className = 'nato-chip mono';
+          s.textContent = NATO[c];
+          natoOut.appendChild(s);
+        }
+      });
+    }
+    natoIn.addEventListener('input', renderNato);
+    renderNato();
+    document.getElementById('nato-copy').addEventListener('click', () => {
+      const txt = Array.from(natoOut.children).map(x => x.textContent).join(' ');
+      if (txt) {
+        navigator.clipboard.writeText(txt);
+        const b = document.getElementById('nato-copy');
+        b.textContent = '✓ Copied!';
+        setTimeout(() => b.textContent = '📋 Copy Phonetic Code', 1400);
+      }
+    });
+
+    // 5. Checklist
+    let items = JSON.parse(localStorage.getItem('aeron_checks_v8')) || [
+      { txt: 'Passport & Boarding Pass', done: true },
+      { txt: '20,000mAh Power Bank', done: false },
+      { txt: 'Noise-Canceling Headphones', done: false },
+      { txt: 'Universal Travel Adapter', done: false },
+      { txt: 'Empty Water Bottle', done: false }
+    ];
+    const checkUl = document.getElementById('check-ul');
+    function renderChecks() {
+      checkUl.innerHTML = '';
+      let done = 0;
+      items.forEach((it, idx) => {
+        if (it.done) done++;
+        const li = document.createElement('li');
+        li.className = 'check-row' + (it.done ? ' done' : '');
+        li.innerHTML = `
+          <div style="display:flex;align-items:center;">
+            <span class="check-box">${it.done ? '✓' : ''}</span>
+            <span>${it.txt}</span>
+          </div>
+          <span style="color:var(--text-muted);padding:0 6px;">✕</span>
+        `;
+        li.firstElementChild.addEventListener('click', () => {
+          items[idx].done = !items[idx].done;
+          saveChecks();
+        });
+        li.lastElementChild.addEventListener('click', () => {
+          items.splice(idx, 1);
+          saveChecks();
+        });
+        checkUl.appendChild(li);
+      });
+      document.getElementById('check-badge').textContent = `${done} / ${items.length} READY`;
+      document.getElementById('check-bar').style.width = items.length ? `${(done / items.length) * 100}%` : '0%';
+    }
+    function saveChecks() {
+      localStorage.setItem('aeron_checks_v8', JSON.stringify(items));
+      renderChecks();
+    }
+    document.getElementById('add-item-btn').addEventListener('click', () => {
+      const inp = document.getElementById('item-in');
+      if (inp.value.trim()) {
+        items.push({ txt: inp.value.trim(), done: false });
+        inp.value = '';
+        saveChecks();
+      }
+    });
+    renderChecks();
+
+    // 6. Aviation Unit Converter
+    const inKts = document.getElementById('in-kts');
+    const inKmh = document.getElementById('in-kmh');
+    const inFt = document.getElementById('in-ft');
+    const inM = document.getElementById('in-m');
+
+    inKts.addEventListener('input', () => { inKmh.value = Math.round(inKts.value * 1.852); });
+    inKmh.addEventListener('input', () => { inKts.value = Math.round(inKmh.value / 1.852); });
+    inFt.addEventListener('input', () => { inM.value = Math.round(inFt.value * 0.3048); });
+    inM.addEventListener('input', () => { inFt.value = Math.round(inM.value / 0.3048); });
+
+    // 7. Jet & Cabin Soundboard
+    let sharedAudioCtx = null;
+    function getAudioCtx() {
+      if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+        sharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume();
+      }
+      return sharedAudioCtx;
+    }
+
+    function flashTile(el) {
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 450);
+    }
+
+    function playTone(freq, startTime, duration, type = 'sine', gainVal = 0.28) {
+      const ctx = getAudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+    }
+
+    function speakCallout(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 0.95;
+        utter.pitch = 0.95;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    let loopAudioCtx = null;
+    let noiseNode = null;
+    let isPlaying = false;
+    const soundBtn = document.getElementById('cabin-sound-btn');
+    const soundLbl = document.getElementById('sound-lbl');
+
+    soundBtn.addEventListener('click', () => {
+      if (!isPlaying) {
+        loopAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const bufferSize = 2 * loopAudioCtx.sampleRate;
+        const noiseBuffer = loopAudioCtx.createBuffer(1, bufferSize, loopAudioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          output[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = output[i];
+          output[i] *= 0.45;
+        }
+        noiseNode = loopAudioCtx.createBufferSource();
+        noiseNode.buffer = noiseBuffer;
+        noiseNode.loop = true;
+
+        const filter = loopAudioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 260;
+
+        noiseNode.connect(filter);
+        filter.connect(loopAudioCtx.destination);
+        noiseNode.start(0);
+
+        isPlaying = true;
+        soundBtn.classList.add('playing');
+        soundLbl.textContent = 'Stop Jet Cabin Hum';
+      } else {
+        if (noiseNode) noiseNode.stop();
+        if (loopAudioCtx) loopAudioCtx.close();
+        isPlaying = false;
+        soundBtn.classList.remove('playing');
+        soundLbl.textContent = 'Start Jet Cabin Hum (Loop)';
+      }
+    });
+
+    document.getElementById('sfx-attendant').addEventListener('click', function() {
+      flashTile(this);
+      const ctx = getAudioCtx();
+      const now = ctx.currentTime;
+      playTone(659.25, now, 0.55, 'sine', 0.3);
+      playTone(523.25, now + 0.38, 0.85, 'sine', 0.3);
+    });
+
+    document.getElementById('sfx-seatbelt').addEventListener('click', function() {
+      flashTile(this);
+      const ctx = getAudioCtx();
+      const now = ctx.currentTime;
+      playTone(783.99, now, 0.85, 'sine', 0.28);
+      playTone(1567.98, now, 0.35, 'sine', 0.06);
+    });
+
+    document.getElementById('sfx-v1').addEventListener('click', function() {
+      flashTile(this);
+      const ctx = getAudioCtx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(95, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 1.8);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 420;
+      gain.gain.setValueAtTime(0.01, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.6);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 2.2);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 2.25);
+      speakCallout('V1... Rotate.');
+    });
+
+    document.getElementById('sfx-cleared').addEventListener('click', function() {
+      flashTile(this);
+      const ctx = getAudioCtx();
+      const now = ctx.currentTime;
+      playTone(1046.5, now, 0.12, 'triangle', 0.22);
+      playTone(1318.5, now + 0.14, 0.22, 'triangle', 0.22);
+      speakCallout('Cleared for takeoff.');
+    });
+
+    document.getElementById('sfx-boarding').addEventListener('click', function() {
+      flashTile(this);
+      const ctx = getAudioCtx();
+      const now = ctx.currentTime;
+      playTone(523.25, now, 0.45, 'sine', 0.26);
+      playTone(659.25, now + 0.28, 0.45, 'sine', 0.26);
+      playTone(783.99, now + 0.56, 0.75, 'sine', 0.28);
+    });
+
+    document.getElementById('sfx-landing').addEventListener('click', function() {
+      flashTile(this);
+      const ctx = getAudioCtx();
+      const now = ctx.currentTime;
+      const len = Math.floor(ctx.sampleRate * 1.4);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.55));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 180;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.35, now);
+      g.gain.exponentialRampToValueAtTime(0.01, now + 1.35);
+      src.connect(lp);
+      lp.connect(g);
+      g.connect(ctx.destination);
+      src.start(now);
+      playTone(587.33, now + 1.0, 0.45, 'sine', 0.22);
+      playTone(880.00, now + 1.3, 0.7, 'sine', 0.24);
+    });
+
+    // 8. Home Screen Widget Modal
+    const wModal = document.getElementById('widget-modal');
+    document.getElementById('open-widget-btn').addEventListener('click', () => wModal.classList.add('open'));
+    document.getElementById('close-widget-btn').addEventListener('click', () => wModal.classList.remove('open'));
+  </script>
+</body>
+</html>
