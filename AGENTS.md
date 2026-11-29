@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - The imported AERON app lives unchanged as static files in public/aeron/ and is shown full-screen on / via an iframe; why: keeps the original single-file app intact.
+- Home-screen installability is declared at the site root: public/manifest.webmanifest plus PNG icons in public/icons/, linked from the head in src/routes/__root.tsx; why: browsers ignore a manifest inside the iframe, so only the top-level page can offer Add to Home Screen.
