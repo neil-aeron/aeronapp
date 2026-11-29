@@ -1,7 +1,7 @@
 {
-  "name": "AERON Global Flight & World Clocks",
+  "name": "AERON Global Flight & Travel Deck",
   "short_name": "AERON",
-  "description": "Centered Travel PWA with Worldwide Timezones Dropdowns, Clocks & Cabin Soundboard",
+  "description": "Centered Multi-Flight Travel PWA with Worldwide Clocks, Checklist & Cabin Soundboard",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0B1120",
