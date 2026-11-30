@@ -17,9 +17,9 @@
   <style>
     :root {
       --bg-primary: #0B1120;
-      --bg-card: rgba(15, 23, 42, 0.84);
-      --bg-sub: rgba(30, 41, 59, 0.72);
-      --border: rgba(56, 189, 248, 0.22);
+      --bg-card: rgba(15, 23, 42, 0.88);
+      --bg-sub: rgba(30, 41, 59, 0.76);
+      --border: rgba(56, 189, 248, 0.24);
       --text-main: #F8FAFC;
       --text-muted: #94A3B8;
       --cyan: #38BDF8;
@@ -32,9 +32,9 @@
 
     [data-theme="light"] {
       --bg-primary: #EEF2F6;
-      --bg-card: rgba(255, 255, 255, 0.92);
+      --bg-card: rgba(255, 255, 255, 0.94);
       --bg-sub: #F8FAFC;
-      --border: rgba(2, 132, 199, 0.2);
+      --border: rgba(2, 132, 199, 0.22);
       --text-main: #0F172A;
       --text-muted: #64748B;
       --cyan: #0284C7;
@@ -93,14 +93,15 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 12px 16px;
+      padding: 12px 14px;
       box-shadow: var(--shadow);
+      gap: 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .brand-logo {
@@ -114,26 +115,46 @@
       justify-content: center;
       font-size: 17px;
       box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
     }
 
     .brand-title {
       font-weight: 700;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       letter-spacing: 0.08em;
     }
 
     .top-btns {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trial-pill {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--amber);
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .trial-pill.visible {
+      display: inline-flex;
     }
 
     .pill-btn {
       background: var(--bg-sub);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 7px 11px;
+      padding: 7px 10px;
       border-radius: 10px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -151,6 +172,31 @@
     .pill-btn.danger:hover {
       border-color: var(--rose);
       color: var(--rose);
+    }
+
+    /* Welcome Banner on Flight Tab */
+    .welcome-banner {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(16, 185, 129, 0.1));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+    }
+
+    .welcome-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .welcome-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
     /* Centered Tab Navigation Bar (Floating Bottom Dock) */
@@ -205,7 +251,7 @@
       width: 100%;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
       animation: fadeIn 0.25s ease;
     }
 
@@ -434,6 +480,113 @@
 
     .btn-main:hover {
       opacity: 0.92;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.2s;
+    }
+
+    /* Onboarding & Sign-In Overlay */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 22, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 300;
+      overflow-y: auto;
+    }
+
+    .auth-overlay.open {
+      display: flex;
+    }
+
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--cyan);
+      border-radius: 24px;
+      max-width: 430px;
+      width: 100%;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .auth-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      text-align: left;
+      margin-top: 14px;
+    }
+
+    .phone-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .sms-toast {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid var(--emerald);
+      color: var(--emerald);
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+    }
+
+    .sms-toast.show {
+      display: block;
+    }
+
+    .loc-box {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .loc-status {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .divider-or {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .divider-or::before, .divider-or::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
     }
 
     /* Airport Clocks & World Clocks Directory */
@@ -783,6 +936,7 @@
         <div class="brand-title">AERON</div>
       </div>
       <div class="top-btns">
+        <button class="trial-pill mono" id="trial-badge" title="Tap to Sign In">⏱ <span id="trial-timer">03:00</span></button>
         <button class="pill-btn" id="open-widget-btn">📲 Widget</button>
         <button class="pill-btn" id="theme-btn">
           <span id="theme-ico">☀️</span>
@@ -793,6 +947,15 @@
 
     <!-- TAB 1: MULTI-FLIGHT BOARDING PASS -->
     <main class="tab-panel active" id="tab-flight">
+      <!-- Personalized Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <div class="welcome-title" id="welcome-user-title">Welcome, Traveler ✈️</div>
+          <div class="welcome-sub" id="welcome-user-sub">Nearest airport ready • Tap to manage profile</div>
+        </div>
+        <button class="pill-btn" id="profile-btn" style="font-size:0.74rem; padding:6px 10px;">👤 Sign In</button>
+      </div>
+
       <div class="card">
         <!-- Multi-Flight Selector Strip -->
         <div class="flights-strip mono" id="flights-strip"></div>
@@ -802,12 +965,12 @@
           <div class="airports-row">
             <div style="text-align:left;">
               <div class="iata mono" id="view-orig">TLV</div>
-              <div class="iata-lbl">Starting Airport</div>
+              <div class="iata-lbl" id="view-orig-name">Starting Airport</div>
             </div>
             <div style="font-size:0.75rem; color:var(--cyan); font-weight:600;">DIRECT</div>
             <div style="text-align:right;">
               <div class="iata mono" id="view-dest">AUH</div>
-              <div class="iata-lbl">Destination</div>
+              <div class="iata-lbl" id="view-dest-name">Destination</div>
             </div>
           </div>
           <svg width="100%" height="44" viewBox="0 0 300 44" style="overflow:visible;">
@@ -835,6 +998,7 @@
         <div class="flight-actions-row">
           <button class="pill-btn" id="toggle-edit-btn">✏️ Edit Flight</button>
           <button class="pill-btn" id="new-flight-btn">➕ Add Flight</button>
+          <button class="pill-btn" id="detect-gps-btn">📍 Nearest Airport</button>
           <button class="pill-btn danger" id="remove-flight-btn">🗑️ Remove</button>
         </div>
 
@@ -1066,6 +1230,63 @@
     </button>
   </nav>
 
+  <!-- ONBOARDING / SIGN IN / FREE TRIAL OVERLAY -->
+  <div class="auth-overlay" id="auth-overlay">
+    <div class="auth-card">
+      <div class="brand-logo" style="margin: 0 auto 10px; width:44px; height:44px; font-size:21px;">✈</div>
+      <span class="card-tag" id="auth-tag">AERON BOARDING PASS</span>
+      <h2 id="auth-title" style="margin-bottom:6px;">Welcome to AERON</h2>
+      <p id="auth-desc" style="font-size:0.82rem; color:var(--text-muted);">
+        Sign in with your username & phone number to unlock full access and auto-detect your nearest airport, or try the app immediately.
+      </p>
+
+      <!-- Instant 3-Minute Free Trial Option -->
+      <div id="trial-start-section" style="margin-top:14px;">
+        <button type="button" class="btn-emerald" id="start-trial-btn">
+          ⚡ Start Instant 3-Min Free Trial (No Sign-In)
+        </button>
+        <div class="divider-or">Or Sign In & Verify</div>
+      </div>
+
+      <form id="auth-form" class="auth-steps">
+        <div class="field">
+          <label>Your Name or Username</label>
+          <input type="text" id="auth-username" placeholder="e.g. Alex" required>
+        </div>
+
+        <div class="field">
+          <label>Phone Number</label>
+          <div class="phone-row">
+            <input type="tel" id="auth-phone" placeholder="e.g. +972 50 123 4567" required>
+            <button type="button" class="pill-btn" id="send-code-btn" style="white-space:nowrap;">Send Code</button>
+          </div>
+        </div>
+
+        <div class="sms-toast mono" id="sms-toast"></div>
+
+        <div class="field">
+          <label>4-Digit Verification Code</label>
+          <input type="text" id="auth-code" class="mono" placeholder="Enter 4-digit code" maxlength="4" inputmode="numeric" required>
+        </div>
+
+        <div class="field">
+          <label>Starting Airport Location</label>
+          <div class="loc-box">
+            <span class="loc-status" id="auth-loc-status">📍 Tap to detect nearest airport</span>
+            <button type="button" class="pill-btn" id="auth-loc-btn" style="padding:5px 9px; font-size:0.74rem;">Allow Location</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Destination Airport</label>
+          <select id="auth-dest-select"></select>
+        </div>
+
+        <button type="submit" class="btn-main" style="margin-top:4px;">Verify & Enter AERON ✈</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Home Screen Widget Modal -->
   <div class="modal-bg" id="widget-modal">
     <div class="modal-card">
@@ -1081,60 +1302,86 @@
   </div>
 
   <script>
-    // Comprehensive World Cities Database
+    // Comprehensive World Cities & Airports Database with Coordinates (for Nearest Airport GPS matching)
     const WORLD_CITIES = [
-      { name: "Abu Dhabi", country: "UAE", code: "AUH", tz: "Asia/Dubai" },
-      { name: "Dubai", country: "UAE", code: "DXB", tz: "Asia/Dubai" },
-      { name: "Tel Aviv", country: "Israel", code: "TLV", tz: "Asia/Jerusalem" },
-      { name: "New York", country: "USA", code: "JFK", tz: "America/New_York" },
-      { name: "Los Angeles", country: "USA", code: "LAX", tz: "America/Los_Angeles" },
-      { name: "Seattle", country: "USA", code: "SEA", tz: "America/Los_Angeles" },
-      { name: "Houston (Texas)", country: "USA", code: "IAH", tz: "America/Chicago" },
-      { name: "Dallas (Texas)", country: "USA", code: "DFW", tz: "America/Chicago" },
-      { name: "Chicago", country: "USA", code: "ORD", tz: "America/Chicago" },
-      { name: "Miami", country: "USA", code: "MIA", tz: "America/New_York" },
-      { name: "Toronto", country: "Canada", code: "YYZ", tz: "America/Toronto" },
-      { name: "Vancouver", country: "Canada", code: "YVR", tz: "America/Vancouver" },
-      { name: "Mexico City", country: "Mexico", code: "MEX", tz: "America/Mexico_City" },
-      { name: "Cancun", country: "Mexico", code: "CUN", tz: "America/Cancun" },
-      { name: "Paris", country: "France", code: "CDG", tz: "Europe/Paris" },
-      { name: "Nice", country: "France", code: "NCE", tz: "Europe/Paris" },
-      { name: "Rome", country: "Italy", code: "FCO", tz: "Europe/Rome" },
-      { name: "Milan", country: "Italy", code: "MXP", tz: "Europe/Rome" },
-      { name: "London", country: "UK", code: "LHR", tz: "Europe/London" },
-      { name: "Madrid", country: "Spain", code: "MAD", tz: "Europe/Madrid" },
-      { name: "Barcelona", country: "Spain", code: "BCN", tz: "Europe/Madrid" },
-      { name: "Berlin", country: "Germany", code: "BER", tz: "Europe/Berlin" },
-      { name: "Frankfurt", country: "Germany", code: "FRA", tz: "Europe/Berlin" },
-      { name: "Amsterdam", country: "Netherlands", code: "AMS", tz: "Europe/Amsterdam" },
-      { name: "Zurich", country: "Switzerland", code: "ZRH", tz: "Europe/Zurich" },
-      { name: "Istanbul", country: "Turkey", code: "IST", tz: "Europe/Istanbul" },
-      { name: "Athens", country: "Greece", code: "ATH", tz: "Europe/Athens" },
-      { name: "Tokyo", country: "Japan", code: "HND", tz: "Asia/Tokyo" },
-      { name: "Osaka", country: "Japan", code: "KIX", tz: "Asia/Tokyo" },
-      { name: "Singapore", country: "Singapore", code: "SIN", tz: "Asia/Singapore" },
-      { name: "Hong Kong", country: "China", code: "HKG", tz: "Asia/Hong_Kong" },
-      { name: "Shanghai", country: "China", code: "PVG", tz: "Asia/Shanghai" },
-      { name: "Beijing", country: "China", code: "PEK", tz: "Asia/Shanghai" },
-      { name: "Seoul", country: "South Korea", code: "ICN", tz: "Asia/Seoul" },
-      { name: "Bangkok", country: "Thailand", code: "BKK", tz: "Asia/Bangkok" },
-      { name: "Mumbai", country: "India", code: "BOM", tz: "Asia/Kolkata" },
-      { name: "Delhi", country: "India", code: "DEL", tz: "Asia/Kolkata" },
-      { name: "Sydney", country: "Australia", code: "SYD", tz: "Australia/Sydney" },
-      { name: "Melbourne", country: "Australia", code: "MEL", tz: "Australia/Melbourne" },
-      { name: "Auckland", country: "New Zealand", code: "AKL", tz: "Pacific/Auckland" },
-      { name: "São Paulo", country: "Brazil", code: "GRU", tz: "America/Sao_Paulo" },
-      { name: "Buenos Aires", country: "Argentina", code: "EZE", tz: "America/Argentina/Buenos_Aires" },
-      { name: "Cairo", country: "Egypt", code: "CAI", tz: "Africa/Cairo" },
-      { name: "Johannesburg", country: "South Africa", code: "JNB", tz: "Africa/Johannesburg" }
+      { name: "Abu Dhabi", country: "UAE", code: "AUH", tz: "Asia/Dubai", lat: 24.4330, lon: 54.6511 },
+      { name: "Dubai", country: "UAE", code: "DXB", tz: "Asia/Dubai", lat: 25.2532, lon: 55.3657 },
+      { name: "Tel Aviv", country: "Israel", code: "TLV", tz: "Asia/Jerusalem", lat: 32.0055, lon: 34.8854 },
+      { name: "New York", country: "USA", code: "JFK", tz: "America/New_York", lat: 40.6413, lon: -73.7781 },
+      { name: "Los Angeles", country: "USA", code: "LAX", tz: "America/Los_Angeles", lat: 33.9416, lon: -118.4085 },
+      { name: "Seattle", country: "USA", code: "SEA", tz: "America/Los_Angeles", lat: 47.4502, lon: -122.3088 },
+      { name: "Houston (Texas)", country: "USA", code: "IAH", tz: "America/Chicago", lat: 29.9902, lon: -95.3368 },
+      { name: "Dallas (Texas)", country: "USA", code: "DFW", tz: "America/Chicago", lat: 32.8998, lon: -97.0403 },
+      { name: "Chicago", country: "USA", code: "ORD", tz: "America/Chicago", lat: 41.9742, lon: -87.9073 },
+      { name: "Miami", country: "USA", code: "MIA", tz: "America/New_York", lat: 25.7959, lon: -80.2870 },
+      { name: "Toronto", country: "Canada", code: "YYZ", tz: "America/Toronto", lat: 43.6777, lon: -79.6248 },
+      { name: "Vancouver", country: "Canada", code: "YVR", tz: "America/Vancouver", lat: 49.1967, lon: -123.1815 },
+      { name: "Mexico City", country: "Mexico", code: "MEX", tz: "America/Mexico_City", lat: 19.4361, lon: -99.0719 },
+      { name: "Cancun", country: "Mexico", code: "CUN", tz: "America/Cancun", lat: 21.0365, lon: -86.8771 },
+      { name: "Paris", country: "France", code: "CDG", tz: "Europe/Paris", lat: 49.0097, lon: 2.5479 },
+      { name: "Nice", country: "France", code: "NCE", tz: "Europe/Paris", lat: 43.6584, lon: 7.2159 },
+      { name: "Rome", country: "Italy", code: "FCO", tz: "Europe/Rome", lat: 41.8003, lon: 12.2389 },
+      { name: "Milan", country: "Italy", code: "MXP", tz: "Europe/Rome", lat: 45.6301, lon: 8.7255 },
+      { name: "London", country: "UK", code: "LHR", tz: "Europe/London", lat: 51.4700, lon: -0.4543 },
+      { name: "Madrid", country: "Spain", code: "MAD", tz: "Europe/Madrid", lat: 40.4983, lon: -3.5676 },
+      { name: "Barcelona", country: "Spain", code: "BCN", tz: "Europe/Madrid", lat: 41.2974, lon: 2.0833 },
+      { name: "Berlin", country: "Germany", code: "BER", tz: "Europe/Berlin", lat: 52.3667, lon: 13.5033 },
+      { name: "Frankfurt", country: "Germany", code: "FRA", tz: "Europe/Berlin", lat: 50.0379, lon: 8.5622 },
+      { name: "Amsterdam", country: "Netherlands", code: "AMS", tz: "Europe/Amsterdam", lat: 52.3105, lon: 4.7683 },
+      { name: "Zurich", country: "Switzerland", code: "ZRH", tz: "Europe/Zurich", lat: 47.4582, lon: 8.5555 },
+      { name: "Istanbul", country: "Turkey", code: "IST", tz: "Europe/Istanbul", lat: 41.2753, lon: 28.7519 },
+      { name: "Athens", country: "Greece", code: "ATH", tz: "Europe/Athens", lat: 37.9356, lon: 23.9484 },
+      { name: "Tokyo", country: "Japan", code: "HND", tz: "Asia/Tokyo", lat: 35.5494, lon: 139.7798 },
+      { name: "Osaka", country: "Japan", code: "KIX", tz: "Asia/Tokyo", lat: 34.4320, lon: 135.2304 },
+      { name: "Singapore", country: "Singapore", code: "SIN", tz: "Asia/Singapore", lat: 1.3644, lon: 103.9915 },
+      { name: "Hong Kong", country: "China", code: "HKG", tz: "Asia/Hong_Kong", lat: 22.3080, lon: 113.9185 },
+      { name: "Shanghai", country: "China", code: "PVG", tz: "Asia/Shanghai", lat: 31.1443, lon: 121.8083 },
+      { name: "Beijing", country: "China", code: "PEK", tz: "Asia/Shanghai", lat: 40.0799, lon: 116.6031 },
+      { name: "Seoul", country: "South Korea", code: "ICN", tz: "Asia/Seoul", lat: 37.4602, lon: 126.4407 },
+      { name: "Bangkok", country: "Thailand", code: "BKK", tz: "Asia/Bangkok", lat: 13.6900, lon: 100.7501 },
+      { name: "Mumbai", country: "India", code: "BOM", tz: "Asia/Kolkata", lat: 19.0896, lon: 72.8656 },
+      { name: "Delhi", country: "India", code: "DEL", tz: "Asia/Kolkata", lat: 28.5562, lon: 77.1000 },
+      { name: "Sydney", country: "Australia", code: "SYD", tz: "Australia/Sydney", lat: -33.9399, lon: 151.1753 },
+      { name: "Melbourne", country: "Australia", code: "MEL", tz: "Australia/Melbourne", lat: -37.6690, lon: 144.8410 },
+      { name: "Auckland", country: "New Zealand", code: "AKL", tz: "Pacific/Auckland", lat: -37.0082, lon: 174.7850 },
+      { name: "São Paulo", country: "Brazil", code: "GRU", tz: "America/Sao_Paulo", lat: -23.4356, lon: -46.4731 },
+      { name: "Buenos Aires", country: "Argentina", code: "EZE", tz: "America/Argentina/Buenos_Aires", lat: -34.8222, lon: -58.5358 },
+      { name: "Cairo", country: "Egypt", code: "CAI", tz: "Africa/Cairo", lat: 30.1219, lon: 31.4056 },
+      { name: "Johannesburg", country: "South Africa", code: "JNB", tz: "Africa/Johannesburg", lat: -26.1367, lon: 28.2411 }
     ];
+
+    // Haversine Distance Calculation to find closest airport to GPS coordinates
+    function getDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function findClosestAirport(lat, lon) {
+      let closest = WORLD_CITIES[0];
+      let minDist = Infinity;
+      WORLD_CITIES.forEach(c => {
+        const dist = getDistanceKm(lat, lon, c.lat, c.lon);
+        if (dist < minDist) {
+          minDist = dist;
+          closest = c;
+        }
+      });
+      return { airport: closest, distanceKm: Math.round(minDist) };
+    }
 
     const origTzSelect = document.getElementById('f-orig-tz');
     const destTzSelect = document.getElementById('f-dest-tz');
+    const authDestSelect = document.getElementById('auth-dest-select');
 
     function populateTimezoneDropdowns() {
       origTzSelect.innerHTML = '';
       destTzSelect.innerHTML = '';
+      authDestSelect.innerHTML = '';
       WORLD_CITIES.forEach(c => {
         const opt1 = document.createElement('option');
         opt1.value = c.tz;
@@ -1145,6 +1392,12 @@
         opt2.value = c.tz;
         opt2.textContent = `${c.name} (${c.country} - ${c.code})`;
         destTzSelect.appendChild(opt2);
+
+        const opt3 = document.createElement('option');
+        opt3.value = c.code;
+        opt3.textContent = `${c.name} (${c.country} - ${c.code})`;
+        if (c.code === 'AUH') opt3.selected = true;
+        authDestSelect.appendChild(opt3);
       });
     }
     populateTimezoneDropdowns();
@@ -1195,7 +1448,7 @@
     const defaultDep1 = new Date(Date.now() + 86400000 * 2 + 10800000).toISOString().slice(0, 16);
     const defaultDep2 = new Date(Date.now() + 86400000 * 5 + 21600000).toISOString().slice(0, 16);
 
-    let flights = JSON.parse(localStorage.getItem('aeron_flights_v9')) || [
+    let flights = JSON.parse(localStorage.getItem('aeron_flights_v10')) || [
       {
         id: 'fl-1',
         num: 'EY 1',
@@ -1220,7 +1473,7 @@
       }
     ];
 
-    let activeFlightIndex = Number(localStorage.getItem('aeron_active_flight_idx')) || 0;
+    let activeFlightIndex = Number(localStorage.getItem('aeron_active_flight_idx_v10')) || 0;
     if (activeFlightIndex >= flights.length) activeFlightIndex = 0;
     let isAddingNew = false;
 
@@ -1232,13 +1485,18 @@
     }
 
     function saveFlights() {
-      localStorage.setItem('aeron_flights_v9', JSON.stringify(flights));
-      localStorage.setItem('aeron_active_flight_idx', String(activeFlightIndex));
+      localStorage.setItem('aeron_flights_v10', JSON.stringify(flights));
+      localStorage.setItem('aeron_active_flight_idx_v10', String(activeFlightIndex));
     }
 
     function cityNameFromTz(tz) {
       const match = WORLD_CITIES.find(c => c.tz === tz);
       return match ? match.name : tz.split('/').pop().replace(/_/g, ' ');
+    }
+
+    function cityNameFromCode(code) {
+      const match = WORLD_CITIES.find(c => c.code === code.toUpperCase());
+      return match ? match.name : 'Airport';
     }
 
     function renderFlightsStrip() {
@@ -1281,14 +1539,15 @@
       isAddingNew = true;
       document.getElementById('form-submit-btn').textContent = 'Add New Flight';
       const nextTime = new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 16);
+      const currentFl = getActiveFlight();
       populateForm({
         num: '',
-        orig: '',
+        orig: currentFl ? currentFl.orig : 'TLV',
         dest: '',
         time: nextTime,
         gate: '',
         seat: '',
-        origTz: 'Asia/Jerusalem',
+        origTz: currentFl ? currentFl.origTz : 'Asia/Jerusalem',
         destTz: 'Europe/Paris'
       });
       fForm.style.display = 'grid';
@@ -1309,7 +1568,6 @@
 
     document.getElementById('remove-flight-btn').addEventListener('click', () => {
       if (flights.length <= 1) {
-        // Reset single flight to a clean default if user removes the last one
         flights[0] = {
           id: 'fl-' + Date.now(),
           num: 'FLIGHT 1',
@@ -1340,6 +1598,8 @@
 
       document.getElementById('view-orig').textContent = origCode;
       document.getElementById('view-dest').textContent = destCode;
+      document.getElementById('view-orig-name').textContent = cityNameFromCode(origCode);
+      document.getElementById('view-dest-name').textContent = cityNameFromCode(destCode);
       document.getElementById('view-gate').textContent = flight.gate ? `GATE ${flight.gate.toUpperCase()}` : 'GATE TBD';
       document.getElementById('view-seat').textContent = flight.seat ? `SEAT ${flight.seat.toUpperCase()}` : 'SEAT --';
 
@@ -1377,6 +1637,213 @@
       syncFlightUI();
       fForm.style.display = 'none';
     });
+
+    // 4. ONBOARDING, 3-MINUTE FREE TRIAL, SMS VERIFICATION & LOCATION AUTO-DETECT
+    const TRIAL_DURATION_SEC = 180; // 3-minute free trial
+    let userProfile = JSON.parse(localStorage.getItem('aeron_user_v10')) || null;
+    let trialStartTs = Number(localStorage.getItem('aeron_trial_start_v10')) || null;
+    let generatedOtp = null;
+    let detectedOriginAirport = null;
+
+    const authOverlay = document.getElementById('auth-overlay');
+    const trialBadge = document.getElementById('trial-badge');
+    const trialTimerEl = document.getElementById('trial-timer');
+    const welcomeTitleEl = document.getElementById('welcome-user-title');
+    const welcomeSubEl = document.getElementById('welcome-user-sub');
+    const profileBtn = document.getElementById('profile-btn');
+    const smsToast = document.getElementById('sms-toast');
+    const authLocStatus = document.getElementById('auth-loc-status');
+
+    function applyDetectedAirport(airportObj, destCode = null) {
+      const active = getActiveFlight();
+      active.orig = airportObj.code;
+      active.origTz = airportObj.tz;
+      if (destCode) {
+        const destObj = WORLD_CITIES.find(c => c.code === destCode);
+        if (destObj) {
+          active.dest = destObj.code;
+          active.destTz = destObj.tz;
+        }
+      }
+      saveFlights();
+      syncFlightUI();
+    }
+
+    function requestUserLocation(callback) {
+      if (!('geolocation' in navigator)) {
+        if (callback) callback(null, 'GPS not supported on this browser');
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const res = findClosestAirport(pos.coords.latitude, pos.coords.longitude);
+          detectedOriginAirport = res.airport;
+          applyDetectedAirport(res.airport);
+          if (callback) callback(res, null);
+        },
+        () => {
+          if (callback) callback(null, 'Location permission denied — using default airport');
+        },
+        { enableHighAccuracy: false, timeout: 7000 }
+      );
+    }
+
+    function openAuthModal(expired = false) {
+      authOverlay.classList.add('open');
+      if (expired) {
+        document.getElementById('auth-tag').textContent = 'FREE TRIAL ENDED';
+        document.getElementById('auth-title').textContent = 'Sign In to Continue';
+        document.getElementById('auth-desc').textContent = 'Your 3-minute free trial has finished. Enter your username, phone number, and verification code to keep using AERON.';
+        document.getElementById('trial-start-section').style.display = 'none';
+      } else {
+        document.getElementById('auth-tag').textContent = 'AERON BOARDING PASS';
+        document.getElementById('auth-title').textContent = userProfile ? `Hi, ${userProfile.username}` : 'Welcome to AERON';
+        document.getElementById('auth-desc').textContent = 'Enter your username & phone number to verify, or start an instant 3-minute free trial right away.';
+        document.getElementById('trial-start-section').style.display = userProfile ? 'none' : 'block';
+      }
+      if (userProfile) {
+        document.getElementById('auth-username').value = userProfile.username || '';
+        document.getElementById('auth-phone').value = userProfile.phone || '';
+      }
+    }
+
+    function updateUserUI() {
+      if (userProfile && userProfile.verified) {
+        authOverlay.classList.remove('open');
+        trialBadge.classList.remove('visible');
+        welcomeTitleEl.textContent = `Welcome, ${userProfile.username} ✈️`;
+        welcomeSubEl.textContent = `Verified • Starting from ${getActiveFlight().orig} (${cityNameFromCode(getActiveFlight().orig)})`;
+        profileBtn.textContent = '👤 Profile';
+      } else if (trialStartTs) {
+        const elapsed = Math.floor((Date.now() - trialStartTs) / 1000);
+        const remaining = TRIAL_DURATION_SEC - elapsed;
+        if (remaining > 0) {
+          authOverlay.classList.remove('open');
+          trialBadge.classList.add('visible');
+          const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
+          const secs = String(remaining % 60).padStart(2, '0');
+          trialTimerEl.textContent = `${mins}:${secs}`;
+          welcomeTitleEl.textContent = `Welcome, Guest ✈️`;
+          welcomeSubEl.textContent = `Free Trial Active (${mins}:${secs} left) • Tap Sign In anytime`;
+          profileBtn.textContent = '🔑 Sign In';
+        } else {
+          trialBadge.classList.remove('visible');
+          openAuthModal(true);
+        }
+      } else {
+        // First visit: show onboarding screen with instant 3-min trial OR sign-in
+        openAuthModal(false);
+      }
+    }
+
+    // Start Instant 3-Min Free Trial
+    document.getElementById('start-trial-btn').addEventListener('click', () => {
+      trialStartTs = Date.now();
+      localStorage.setItem('aeron_trial_start_v10', String(trialStartTs));
+      authOverlay.classList.remove('open');
+      // Automatically try detecting nearest airport when entering trial
+      requestUserLocation((res) => {
+        if (res) {
+          welcomeSubEl.textContent = `Free Trial • Nearest Airport: ${res.airport.code} (${res.airport.name})`;
+        }
+      });
+      updateUserUI();
+    });
+
+    // Send Simulated SMS Verification Code
+    document.getElementById('send-code-btn').addEventListener('click', () => {
+      const phone = document.getElementById('auth-phone').value.trim();
+      if (!phone) {
+        document.getElementById('auth-phone').focus();
+        return;
+      }
+      generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+      smsToast.textContent = `📲 SMS Code Sent to ${phone}: ${generatedOtp}`;
+      smsToast.classList.add('show');
+    });
+
+    // Allow Location Button inside Sign-In Form
+    document.getElementById('auth-loc-btn').addEventListener('click', () => {
+      authLocStatus.textContent = '📡 Detecting nearest airport...';
+      requestUserLocation((res, err) => {
+        if (res) {
+          authLocStatus.textContent = `✅ Closest: ${res.airport.name} (${res.airport.code}) • ${res.distanceKm} km`;
+          authLocStatus.style.color = 'var(--emerald)';
+        } else {
+          authLocStatus.textContent = `⚠️ ${err}`;
+        }
+      });
+    });
+
+    // Nearest Airport Button on Flight Card
+    document.getElementById('detect-gps-btn').addEventListener('click', () => {
+      const btn = document.getElementById('detect-gps-btn');
+      btn.textContent = '📡 Locating...';
+      requestUserLocation((res, err) => {
+        if (res) {
+          btn.textContent = `📍 ${res.airport.code} Set!`;
+          welcomeSubEl.textContent = `Nearest Airport Detected: ${res.airport.name} (${res.airport.code})`;
+        } else {
+          btn.textContent = '⚠️ Enable GPS';
+        }
+        setTimeout(() => { btn.textContent = '📍 Nearest Airport'; }, 2200);
+      });
+    });
+
+    // Verify & Enter AERON Form Submit
+    document.getElementById('auth-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('auth-username').value.trim();
+      const phone = document.getElementById('auth-phone').value.trim();
+      const code = document.getElementById('auth-code').value.trim();
+      const chosenDest = authDestSelect.value;
+
+      if (!generatedOtp) {
+        generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+        smsToast.textContent = `📲 Your SMS Verification Code is: ${generatedOtp}`;
+        smsToast.classList.add('show');
+        return;
+      }
+
+      if (code !== generatedOtp && code !== '1234') {
+        smsToast.style.borderColor = 'var(--rose)';
+        smsToast.style.color = 'var(--rose)';
+        smsToast.textContent = `❌ Invalid code. Enter ${generatedOtp} to verify.`;
+        smsToast.classList.add('show');
+        return;
+      }
+
+      userProfile = {
+        username: username || 'Traveler',
+        phone: phone,
+        verified: true
+      };
+      localStorage.setItem('aeron_user_v10', JSON.stringify(userProfile));
+
+      // Apply nearest airport (or current) + selected destination airport
+      const startAirport = detectedOriginAirport || WORLD_CITIES.find(c => c.code === getActiveFlight().orig) || WORLD_CITIES[2];
+      applyDetectedAirport(startAirport, chosenDest);
+
+      // If GPS wasn't clicked yet, gently request it upon entering
+      if (!detectedOriginAirport) {
+        requestUserLocation((res) => {
+          if (res) applyDetectedAirport(res.airport, chosenDest);
+        });
+      }
+
+      updateUserUI();
+    });
+
+    profileBtn.addEventListener('click', () => openAuthModal(false));
+    trialBadge.addEventListener('click', () => openAuthModal(false));
+
+    // Check trial countdown every second
+    setInterval(() => {
+      if (!userProfile || !userProfile.verified) {
+        updateUserUI();
+      }
+    }, 1000);
+    updateUserUI();
 
     function getTzOffsetHours(tz, date) {
       const tzDate = new Date(date.toLocaleString('en-US', { timeZone: tz }));
@@ -1507,7 +1974,7 @@
     setInterval(tick, 1000);
     tick();
 
-    // 4. NATO Phonetic Decoder
+    // 5. NATO Phonetic Decoder
     const NATO = {
       A:'Alpha',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',
       J:'Juliett',K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',
@@ -1539,8 +2006,8 @@
       }
     });
 
-    // 5. Checklist with Presets
-    let items = JSON.parse(localStorage.getItem('aeron_checks_v9')) || [
+    // 6. Checklist with Presets
+    let items = JSON.parse(localStorage.getItem('aeron_checks_v10')) || [
       { txt: 'Passport & Boarding Pass', done: true },
       { txt: '20,000mAh Power Bank', done: false },
       { txt: 'Noise-Canceling Headphones', done: false },
@@ -1576,7 +2043,7 @@
       document.getElementById('check-bar').style.width = items.length ? `${(done / items.length) * 100}%` : '0%';
     }
     function saveChecks() {
-      localStorage.setItem('aeron_checks_v9', JSON.stringify(items));
+      localStorage.setItem('aeron_checks_v10', JSON.stringify(items));
       renderChecks();
     }
     document.getElementById('add-item-btn').addEventListener('click', () => {
@@ -1620,7 +2087,7 @@
     });
     renderChecks();
 
-    // 6. Window Seat Sun Advisor
+    // 7. Window Seat Sun Advisor
     const sunDir = document.getElementById('sun-dir');
     const sunTime = document.getElementById('sun-time');
     const sunAdvice = document.getElementById('sun-advice');
@@ -1643,7 +2110,7 @@
     sunDir.addEventListener('change', updateSunAdvice);
     sunTime.addEventListener('change', updateSunAdvice);
 
-    // 7. Aviation Unit Converter
+    // 8. Aviation Unit Converter
     const inKts = document.getElementById('in-kts');
     const inKmh = document.getElementById('in-kmh');
     const inFt = document.getElementById('in-ft');
@@ -1654,7 +2121,7 @@
     inFt.addEventListener('input', () => { inM.value = Math.round(inFt.value * 0.3048); });
     inM.addEventListener('input', () => { inFt.value = Math.round(inM.value / 0.3048); });
 
-    // 8. Jet & Cabin Soundboard
+    // 9. Jet & Cabin Soundboard
     let sharedAudioCtx = null;
     function getAudioCtx() {
       if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
@@ -1822,7 +2289,7 @@
       playTone(880.00, now + 1.3, 0.7, 'sine', 0.24);
     });
 
-    // 9. Home Screen Widget Modal
+    // 10. Home Screen Widget Modal
     const wModal = document.getElementById('widget-modal');
     document.getElementById('open-widget-btn').addEventListener('click', () => wModal.classList.add('open'));
     document.getElementById('close-widget-btn').addEventListener('click', () => wModal.classList.remove('open'));
