@@ -29,5 +29,6 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- The imported AERON app lives unchanged as static files in public/aeron/ and is shown full-screen on / via an iframe; why: keeps the original single-file app intact.
+- The imported AERON app remains static in public/aeron/ and is shown full-screen on / via an iframe; keep unrelated imported behavior intact when making requested changes, because it preserves the original app.
+- World clocks use a separate browser module and a bundled GeoNames city directory, loaded only when Clocks opens, with paginated results and IANA time-zone formatting; why: worldwide coverage must not overload the page or alter the flight airport database.
 - Home-screen installability is declared at the site root: public/manifest.webmanifest plus PNG icons in public/icons/, linked from the head in src/routes/__root.tsx; why: browsers ignore a manifest inside the iframe, so only the top-level page can offer Add to Home Screen.

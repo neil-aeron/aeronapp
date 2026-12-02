@@ -653,7 +653,7 @@
 
     .world-clocks-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 10px;
       text-align: left;
       max-height: 270px;
@@ -681,15 +681,28 @@
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
 
     .wc-code {
       font-size: 0.66rem;
       color: var(--cyan);
+      overflow-wrap: anywhere;
     }
+
+    .wc-info { min-width: 0; flex: 1; gap: 3px; }
+    .wc-clock { flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    .wc-date { color: var(--text-muted); font-size: 0.66rem; }
+    .world-filter { margin-bottom: 10px; }
+    #world-retry[hidden] { display: none; }
+    .world-status, .world-source { font-size: 0.72rem; color: var(--text-muted); margin: 10px 0; }
+    .world-status { min-height: 2em; text-align: left; }
+    .world-pagination { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; }
+    .world-pagination span { font-size: 0.72rem; color: var(--text-muted); }
+    .world-pagination button { width: 40px; height: 36px; }
+    .world-pagination button:disabled { opacity: 0.4; cursor: default; transform: none; }
+    .world-empty { padding: 12px; color: var(--text-muted); text-align: center; font-size: 0.8rem; }
+    .world-source a { color: var(--cyan); }
 
     .wc-time {
       font-size: 0.9rem;
@@ -1069,11 +1082,19 @@
       <div class="card">
         <span class="card-tag">Worldwide Directory</span>
         <h2>Global Cities & Countries Time</h2>
-        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">
-          Live local time & day/night status across major global hubs:
-        </p>
-        <input type="text" id="world-search" class="world-search-input" placeholder="Search city or country (e.g. Paris, Texas, Tokyo)...">
-        <div class="world-clocks-grid mono" id="world-clocks-container"></div>
+        <input type="search" id="world-search" class="world-search-input" aria-label="Search city, region or country" placeholder="Search city, region or country…">
+        <select id="world-country" class="world-filter" aria-label="Country or territory" disabled>
+          <option value="">All countries & territories</option>
+        </select>
+        <p id="world-status" class="world-status" role="status" aria-live="polite">Worldwide cities & towns</p>
+        <button type="button" class="pill-btn" id="world-retry" hidden>↻ Retry</button>
+        <div class="world-clocks-grid mono" id="world-clocks-container" aria-busy="false"></div>
+        <div class="world-pagination">
+          <button type="button" class="pill-btn" id="world-prev" aria-label="Previous cities" title="Previous cities" disabled>←</button>
+          <span id="world-page" class="mono">1 / 1</span>
+          <button type="button" class="pill-btn" id="world-next" aria-label="Next cities" title="Next cities" disabled>→</button>
+        </div>
+        <p class="world-source">City data: <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
       </div>
 
       <div class="card">
@@ -1851,45 +1872,6 @@
       return (tzDate - utcDate) / 3600000;
     }
 
-    // Render World Clocks Directory Grid with Day/Night Icon
-    const worldContainer = document.getElementById('world-clocks-container');
-    const worldSearchInput = document.getElementById('world-search');
-
-    function renderWorldClocks(filter = '') {
-      worldContainer.innerHTML = '';
-      const query = filter.toLowerCase().trim();
-      const filtered = WORLD_CITIES.filter(c =>
-        c.name.toLowerCase().includes(query) ||
-        c.country.toLowerCase().includes(query) ||
-        c.code.toLowerCase().includes(query)
-      );
-
-      if (filtered.length === 0) {
-        worldContainer.innerHTML = '<div style="grid-column: span 2; text-align:center; color:var(--text-muted); padding:12px;">No cities or countries found.</div>';
-        return;
-      }
-
-      filtered.forEach(c => {
-        const div = document.createElement('div');
-        div.className = 'world-clock-item';
-        div.innerHTML = `
-          <div class="wc-info">
-            <span class="wc-city">${c.name}</span>
-            <span class="wc-code">${c.country} (${c.code})</span>
-          </div>
-          <span class="wc-time" id="ts-${c.code}">--:--</span>
-        `;
-        worldContainer.appendChild(div);
-      });
-      tick();
-    }
-
-    worldSearchInput.addEventListener('input', (e) => {
-      renderWorldClocks(e.target.value);
-    });
-
-    renderWorldClocks();
-
     function tick() {
       const now = new Date();
       const flight = getActiveFlight();
@@ -1918,26 +1900,6 @@
       } catch {
         document.getElementById('dest-clock').textContent = now.toLocaleTimeString([], { hour12: false });
       }
-
-      // Update World Clocks Times with Day/Night Icon
-      WORLD_CITIES.forEach(c => {
-        const timeEl = document.getElementById(`ts-${c.code}`);
-        if (timeEl) {
-          try {
-            const tStr = now.toLocaleTimeString([], {
-              timeZone: c.tz,
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: false
-            });
-            const hr = parseInt(tStr.split(':')[0], 10);
-            const icon = (hr >= 6 && hr < 19) ? '☀️' : '🌙';
-            timeEl.innerHTML = `<span style="font-size:0.75rem;">${icon}</span> ${tStr}`;
-          } catch {
-            timeEl.textContent = '--:--';
-          }
-        }
-      });
 
       // Friendly Time Difference
       try {
@@ -2294,5 +2256,6 @@
     document.getElementById('open-widget-btn').addEventListener('click', () => wModal.classList.add('open'));
     document.getElementById('close-widget-btn').addEventListener('click', () => wModal.classList.remove('open'));
   </script>
+  <script type="module" src="./world-clocks.mjs"></script>
 </body>
 </html>
