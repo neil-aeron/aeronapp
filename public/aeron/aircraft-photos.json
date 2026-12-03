@@ -1,0 +1,173 @@
+{
+  "Emirates": {
+    "url": "/__l5e/assets-v1/4883dd4e-921c-4e92-bdd9-28be1259777b/emirates.webp",
+    "kind": "airline",
+    "name": "Emirates",
+    "credit": "Riik@mctr",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A6-EEB,_Airbus_A380_of_Emirates_at_Manchester_Airport,_2019_(48505199012).jpg",
+    "file": "File:A6-EEB, Airbus A380 of Emirates at Manchester Airport, 2019 (48505199012).jpg"
+  },
+  "Etihad Airways": {
+    "url": "/__l5e/assets-v1/4904207e-5da1-409d-a742-16fb93eee15c/etihad-airways.webp",
+    "kind": "airline",
+    "name": "Etihad Airways",
+    "credit": "Robbie Klinkenberg",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Etihad_Airways_Airbus_A340-600_A6-EHF_at_Frankfurt_Airport_24-7-2014.jpg",
+    "file": "File:Etihad Airways Airbus A340-600 A6-EHF at Frankfurt Airport 24-7-2014.jpg"
+  },
+  "Qatar Airways": {
+    "url": "/__l5e/assets-v1/216c2b5c-57b6-4201-afd9-9d7a2f8a0592/qatar-airways.webp",
+    "kind": "airline",
+    "name": "Qatar Airways",
+    "credit": "Sg1959",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A7-ALO_AIRCRAFT_Airbus_A350-941_-1b.jpg",
+    "file": "File:A7-ALO AIRCRAFT Airbus A350-941 -1b.jpg"
+  },
+  "Turkish Airlines": {
+    "url": "/__l5e/assets-v1/cf2939fe-c9a4-4d2c-befb-1461c7c9dc1a/turkish-airlines.webp",
+    "kind": "airline",
+    "name": "Turkish Airlines",
+    "credit": "\nKonstantin Von Wedelstaedt",
+    "license": "GFDL 1.2",
+    "source": "https://commons.wikimedia.org/wiki/File:Boeing_737-8F2,_Turkish_Airlines_AN1385340.jpg",
+    "file": "File:Boeing 737-8F2, Turkish Airlines AN1385340.jpg"
+  },
+  "Lufthansa": {
+    "url": "/__l5e/assets-v1/054cf18c-b97d-4649-a706-87c334c10c33/lufthansa.webp",
+    "kind": "airline",
+    "name": "Lufthansa",
+    "credit": "User:Mattes",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:D-ADHC_-_air_hostesses_serving_snacks.jpg",
+    "file": "File:D-ADHC - air hostesses serving snacks.jpg"
+  },
+  "EL AL": {
+    "url": "/__l5e/assets-v1/b527ec7b-c0fa-461b-ae89-40f65087a189/el-al.webp",
+    "kind": "airline",
+    "name": "EL AL",
+    "credit": "Ozzie Goldman Photo",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:4X-ACF_%27Eilata%27_Lod_Airport_Giant_Hangar_1949.jpg",
+    "file": "File:4X-ACF 'Eilata' Lod Airport Giant Hangar 1949.jpg"
+  },
+  "British Airways": {
+    "url": "/__l5e/assets-v1/f09702e6-6e5d-4122-9e94-941ab11435da/british-airways.webp",
+    "kind": "airline",
+    "name": "British Airways",
+    "credit": "Ralf Roletschek (talk)",
+    "license": "GFDL 1.2",
+    "source": "https://commons.wikimedia.org/wiki/File:2009-09-18-flughafen-berlin-tegel-by-RalfR-08.jpg",
+    "file": "File:2009-09-18-flughafen-berlin-tegel-by-RalfR-08.jpg"
+  },
+  "Singapore Airlines": {
+    "url": "/__l5e/assets-v1/1e6a5362-abe1-4e86-a999-a94ac2a26562/singapore-airlines.webp",
+    "kind": "airline",
+    "name": "Singapore Airlines",
+    "credit": "Sg1959",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:9V-SNC_AIRCRAFT_Boeing_777-312(ER).jpg",
+    "file": "File:9V-SNC AIRCRAFT Boeing 777-312(ER).jpg"
+  },
+  "Air France": {
+    "url": "/__l5e/assets-v1/663c42ec-1f2f-4df6-be98-a05305549d4b/air-france.webp",
+    "kind": "airline",
+    "name": "Air France",
+    "credit": "Leaderofthewave.",
+    "license": "CC BY-SA 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Air_france_airbus_a350_f-htya6.png",
+    "file": "File:Air france airbus a350 f-htya6.png"
+  },
+  "Ryanair": {
+    "url": "/__l5e/assets-v1/8decb171-d7fc-4f8d-977f-9fdafbffe3bd/ryanair.webp",
+    "kind": "airline",
+    "name": "Ryanair",
+    "credit": "Riik@mctr",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Aircraft_at_Manchester_Airport_32.jpg",
+    "file": "File:Aircraft at Manchester Airport 32.jpg"
+  },
+  "Airbus A320": {
+    "url": "/__l5e/assets-v1/9c7bad1c-139b-4ab0-b702-969f81e3bef5/airbus-a320.webp",
+    "kind": "aircraft",
+    "name": "Airbus A320",
+    "credit": "Ralf Roletschek (talk)",
+    "license": "GFDL 1.2",
+    "source": "https://commons.wikimedia.org/wiki/File:2009-09-18-flughafen-berlin-tegel-by-RalfR-12.jpg",
+    "file": "File:2009-09-18-flughafen-berlin-tegel-by-RalfR-12.jpg"
+  },
+  "Airbus A321": {
+    "url": "/__l5e/assets-v1/215fd536-ad67-4aab-9ca9-ea4886445c9f/airbus-a321.webp",
+    "kind": "aircraft",
+    "name": "Airbus A321",
+    "credit": "MdeVicente",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A321_EC-JGS_2.jpg",
+    "file": "File:A321 EC-JGS 2.jpg"
+  },
+  "Airbus A330": {
+    "url": "/__l5e/assets-v1/0229566b-d954-4d94-bf03-56e142ab88e8/airbus-a330.webp",
+    "kind": "aircraft",
+    "name": "Airbus A330",
+    "credit": "Ralf Roletschek",
+    "license": "CC BY 3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:13-08-07-hongkong-airport-04.jpg",
+    "file": "File:13-08-07-hongkong-airport-04.jpg"
+  },
+  "Airbus A350": {
+    "url": "/__l5e/assets-v1/30931fb0-e300-41eb-8e95-7d717594ac3f/airbus-a350.webp",
+    "kind": "aircraft",
+    "name": "Airbus A350",
+    "credit": "MdeVicente",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A350_B-32CZ_1.jpg",
+    "file": "File:A350 B-32CZ 1.jpg"
+  },
+  "Airbus A380": {
+    "url": "/__l5e/assets-v1/202943b6-b3ba-4e33-bc45-bd496c3020f5/airbus-a380.webp",
+    "kind": "aircraft",
+    "name": "Airbus A380",
+    "credit": "Riik@mctr",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:A6-EEB,_Airbus_A380_of_Emirates_at_Manchester_Airport,_2019_(48505199012).jpg",
+    "file": "File:A6-EEB, Airbus A380 of Emirates at Manchester Airport, 2019 (48505199012).jpg"
+  },
+  "Boeing 737": {
+    "url": "/__l5e/assets-v1/eba13678-da07-4a41-aa85-793bca5e66f5/boeing-737.webp",
+    "kind": "aircraft",
+    "name": "Boeing 737",
+    "credit": "Riik@mctr",
+    "license": "CC BY-SA 2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Aircraft_at_Manchester_Airport_32.jpg",
+    "file": "File:Aircraft at Manchester Airport 32.jpg"
+  },
+  "Boeing 777": {
+    "url": "/__l5e/assets-v1/7f95c531-3afc-483e-8408-91ddd73b4677/boeing-777.webp",
+    "kind": "aircraft",
+    "name": "Boeing 777",
+    "credit": "Cjantsch",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:180622-N-IE539-1255.jpg",
+    "file": "File:180622-N-IE539-1255.jpg"
+  },
+  "Boeing 787": {
+    "url": "/__l5e/assets-v1/65d1d92e-fa9e-4b11-b876-36e0649ca245/boeing-787.webp",
+    "kind": "aircraft",
+    "name": "Boeing 787",
+    "credit": "HoldenFan1104",
+    "license": "CC0",
+    "source": "https://commons.wikimedia.org/wiki/File:Adelaide_Airport,_United_Airlines_Boeing_787-9_taxiing,_QantasLink_Embraer_E190_landing.jpg",
+    "file": "File:Adelaide Airport, United Airlines Boeing 787-9 taxiing, QantasLink Embraer E190 landing.jpg"
+  },
+  "Boeing 747": {
+    "url": "/__l5e/assets-v1/f4afc7c0-6821-4df5-ae07-61edb066bd93/boeing-747.webp",
+    "kind": "aircraft",
+    "name": "Boeing 747",
+    "credit": "D'r Fotograf",
+    "license": "CC BY-SA 4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:20050624IMG2293.jpg",
+    "file": "File:20050624IMG2293.jpg"
+  }
+}

@@ -1,0 +1,10 @@
+CREATE TABLE public.saved_flights (user_id uuid NOT NULL, id text NOT NULL, data jsonb NOT NULL, PRIMARY KEY(user_id, id));
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.saved_flights TO authenticated;
+GRANT ALL ON public.saved_flights TO service_role;
+ALTER TABLE public.saved_flights ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Own flights" ON public.saved_flights FOR ALL TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));
+CREATE TABLE public.travel_preferences (user_id uuid PRIMARY KEY, preferences jsonb NOT NULL DEFAULT '{}'::jsonb);
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.travel_preferences TO authenticated;
+GRANT ALL ON public.travel_preferences TO service_role;
+ALTER TABLE public.travel_preferences ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Own preferences" ON public.travel_preferences FOR ALL TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));

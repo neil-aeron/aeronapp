@@ -1,0 +1,11 @@
+# AERON upgrade
+- [ ] Personalized countdown: airline/model photos, immediate changes and image position.
+- [ ] My Flights: preserve existing trips, CRUD, primary trip and trip history.
+- [ ] Explore Routes: airport directory, interactive map, distance and duration estimates.
+- [ ] Aviation News: real dated articles with original-source links.
+- [ ] Aviation Guide: aircraft, airlines, airports and terminology.
+- [ ] Destination Weather: search and current conditions / forecast.
+- [ ] Languages: six languages and right-to-left layout.
+- [ ] Preferences: persistent appearance, image defaults and profile; optional secure Cloud sync without discarding local data.
+- [ ] Future integrations: clearly marked coming soon, no fabricated radar or AI.
+- [ ] Verify existing features and new flows on phones and desktop.

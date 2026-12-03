@@ -1,0 +1,44 @@
+.tab-dock {grid-template-columns:repeat(5,minmax(0,1fr))}
+.tab-btn {min-width:0;overflow-wrap:anywhere}
+.upgrade-nav {display:flex;flex-wrap:wrap;gap:8px;width:100%;padding-block:4px}
+.upgrade-nav .pill-btn[aria-pressed="true"] {border-color:var(--cyan);color:var(--cyan)}
+.upgrade-view {width:100%;display:flex;flex-direction:column;gap:16px}
+.upgrade-view h2 {margin:12px 0;font-size:1.25rem}
+.upgrade-view h3 {margin:10px 0;font-size:1rem}
+.upgrade-view p,.upgrade-note {color:var(--text-muted);font-size:.8rem;line-height:1.6}
+.upgrade-form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;margin-block:12px}
+.upgrade-form label,.upgrade-label {display:flex;flex-direction:column;gap:6px;font-size:.76rem;color:var(--text-muted);min-width:0}
+.upgrade-form input,.upgrade-form select {width:100%;min-width:0}
+.upgrade-full {grid-column:1/-1}
+.aircraft-photo {width:100%;margin:14px 0}
+.aircraft-photo img {display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:var(--bg-sub);border-radius:8px}
+.aircraft-photo figcaption {font-size:.65rem;color:var(--text-muted);line-height:1.5;margin-top:6px;overflow-wrap:anywhere}
+.aircraft-photo a,.upgrade-view a {color:var(--cyan)}
+.trip-list {display:grid;gap:0;width:100%}
+.trip-row {border-block-end:1px solid var(--border);padding-block:16px;display:grid;gap:8px;min-width:0}
+.trip-row strong,.trip-row p {overflow-wrap:anywhere}
+.trip-tools {display:flex;flex-wrap:wrap;gap:6px}
+.empty-flight {padding:24px 0;text-align:center}
+.map-wrap {height:340px;width:100%;border-radius:8px;overflow:hidden;position:relative;background:var(--bg-sub);isolation:isolate;direction:ltr}
+.route-stats {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.route-stats strong {font-size:1.2rem;color:var(--cyan)}
+.route-stats span {display:block;font-size:.75rem;color:var(--text-muted)}
+.airport-results {display:grid;gap:6px;max-height:230px;overflow:auto;margin-top:6px}
+.airport-results .pill-btn {text-align:start;justify-content:flex-start;white-space:normal}
+.news-item {padding-block:18px;border-bottom:1px solid var(--border)}
+.news-item img {width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:10px}
+.news-item time {font-size:.72rem;color:var(--text-muted)}
+.news-item a {font-size:.95rem;line-height:1.5;font-weight:600;display:block;text-decoration:none}
+.guide-specs {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.guide-specs dt {font-size:.7rem;color:var(--text-muted)}
+.guide-specs dd {font-size:.9rem}
+.forecast-row {display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;padding:12px 0;border-bottom:1px solid var(--border);font-size:.8rem}
+.weather-now {margin:20px 0;display:flex;align-items:center;gap:20px}
+.weather-now strong {font-size:2rem;color:var(--cyan)}
+.cloud-actions {display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+.cloud-actions button {white-space:normal;min-height:40px}
+.upgrade-status {font-size:.78rem;color:var(--text-muted);min-height:24px;overflow-wrap:anywhere}
+[dir="rtl"] .route-box .airports-row>div {text-align:start !important}
+[dir="rtl"] input[type="datetime-local"],[dir="rtl"] .mono {direction:ltr}
+@media(max-width:380px){.upgrade-form{grid-template-columns:1fr}.tab-btn{font-size:.65rem}.map-wrap{height:300px}}
+@media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aeron-world-clocks-v11';
+const CACHE_NAME = 'aeron-travel-upgrade-v12';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())
@@ -8,6 +8,7 @@ self.addEventListener('activate', e => e.waitUntil(
     .then(() => self.clients.claim())
 ));
 self.addEventListener('fetch', e => {
+  if (/^\/(~oauth|_serverFn|api)\//.test(new URL(e.request.url).pathname)) return;
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   // Prefer current app files; retain offline fallback for previously cached files.
   e.respondWith(fetch(e.request).then(response => {
