@@ -41,4 +41,4 @@
 [dir="rtl"] .route-box .airports-row>div {text-align:start !important}
 [dir="rtl"] input[type="datetime-local"],[dir="rtl"] .mono {direction:ltr}
 @media(max-width:380px){.upgrade-form{grid-template-columns:1fr}.tab-btn{font-size:.65rem}.map-wrap{height:300px}}
-@media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+@media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}.upgrade-view[hidden],.upgrade-label[hidden]{display:none !important}
