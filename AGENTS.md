@@ -32,3 +32,6 @@ use the editor.
 - The imported AERON app remains static in public/aeron/ and is shown full-screen on / via an iframe; keep unrelated imported behavior intact when making requested changes, because it preserves the original app.
 - World clocks use a separate browser module and a bundled GeoNames city directory, loaded only when Clocks opens, with paginated results and IANA time-zone formatting; why: worldwide coverage must not overload the page or alter the flight airport database.
 - Home-screen installability is declared at the site root: public/manifest.webmanifest plus PNG icons in public/icons/, linked from the head in src/routes/__root.tsx; why: browsers ignore a manifest inside the iframe, so only the top-level page can offer Add to Home Screen.
+- AERON upgrades load as separate static modules after the original script and call React only through a same-origin postMessage bridge on /; why: preserve the imported app while keeping feeds, weather and account storage behind server functions.
+- Device-saved flights remain authoritative until Cloud sync; Cloud loading merges records by id and never deletes unseen local trips; why: preserve existing users' trips.
+- Aircraft photographs are licensed Wikimedia Commons images stored as CDN assets with source and license captions; why: optimized loading and correct attribution.
