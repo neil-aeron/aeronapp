@@ -1,11 +1,5 @@
-# AERON upgrade
-- [x] Personalized countdown: airline/model photos, immediate changes and image position.
-- [x] My Flights: preserve existing trips, CRUD, primary trip and trip history.
-- [x] Explore Routes: airport directory, interactive map, distance and duration estimates.
-- [x] Aviation News: real dated articles with original-source links.
-- [x] Aviation Guide: aircraft, airlines, airports and terminology.
-- [x] Destination Weather: search and current conditions / forecast.
-- [x] Languages: six languages and right-to-left layout.
-- [x] Preferences: persistent appearance, image defaults and profile; optional secure Cloud sync without discarding local data.
-- [x] Future integrations: clearly marked coming soon, no fabricated radar or AI.
-- [x] Verify existing features and new flows on phones and desktop.
+# AERON restoration
+- [x] Restore the actual pre-upgrade app and original four-tab navigation.
+- [x] Preserve existing device data and Cloud records without resetting storage.
+- [x] Refresh offline caches so installed devices receive the restored app.
+- [x] Verify saved flights, original tabs and worldwide clocks on phone and desktop.

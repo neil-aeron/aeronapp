@@ -939,7 +939,6 @@
       margin-bottom: 8px;
     }
   </style>
-  <link rel="stylesheet" href="./upgrades.css">
 </head>
 <body>
   <div class="app-shell">
@@ -1503,13 +1502,12 @@
     const flightsStrip = document.getElementById('flights-strip');
 
     function getActiveFlight() {
-      return flights[activeFlightIndex] || flights[0] || null;
+      return flights[activeFlightIndex] || flights[0];
     }
 
     function saveFlights() {
       localStorage.setItem('aeron_flights_v10', JSON.stringify(flights));
       localStorage.setItem('aeron_active_flight_idx_v10', String(activeFlightIndex));
-      window.dispatchEvent(new CustomEvent('aeron:flights'));
     }
 
     function cityNameFromTz(tz) {
@@ -1556,7 +1554,6 @@
       document.getElementById('f-seat').value = fl.seat || '';
       origTzSelect.value = fl.origTz;
       destTzSelect.value = fl.destTz;
-      window.aeron?.setPhotoFields?.(fl);
     }
 
     function openAddFlightForm() {
@@ -1583,9 +1580,7 @@
       } else {
         isAddingNew = false;
         document.getElementById('form-submit-btn').textContent = 'Save Flight Changes';
-        const active = getActiveFlight();
-        if (!active) { openAddFlightForm(); return; }
-        populateForm(active);
+        populateForm(getActiveFlight());
         fForm.style.display = 'grid';
       }
     });
@@ -1593,11 +1588,22 @@
     document.getElementById('new-flight-btn').addEventListener('click', openAddFlightForm);
 
     document.getElementById('remove-flight-btn').addEventListener('click', () => {
-      const removed = getActiveFlight();
-      if (!removed || !confirm('Delete ' + removed.num + '?')) return;
-      flights.splice(activeFlightIndex, 1);
-      activeFlightIndex = Math.max(0, activeFlightIndex - 1);
-      window.dispatchEvent(new CustomEvent('aeron:delete', {detail: removed.id}));
+      if (flights.length <= 1) {
+        flights[0] = {
+          id: 'fl-' + Date.now(),
+          num: 'FLIGHT 1',
+          orig: 'TLV',
+          dest: 'AUH',
+          time: new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 16),
+          gate: '',
+          seat: '',
+          origTz: 'Asia/Jerusalem',
+          destTz: 'Asia/Dubai'
+        };
+      } else {
+        flights.splice(activeFlightIndex, 1);
+        activeFlightIndex = Math.max(0, activeFlightIndex - 1);
+      }
       isAddingNew = false;
       fForm.style.display = 'none';
       saveFlights();
@@ -1607,12 +1613,6 @@
     function syncFlightUI() {
       renderFlightsStrip();
       const flight = getActiveFlight();
-      document.querySelector('.route-box').hidden = !flight;
-      document.querySelector('.cd-grid').hidden = !flight;
-      document.getElementById('toggle-edit-btn').hidden = !flight;
-      document.getElementById('remove-flight-btn').hidden = !flight;
-      document.getElementById('detect-gps-btn').hidden = !flight;
-      if (!flight) { document.getElementById('badge-flight').textContent = 'No saved flights'; tick(); return; }
 
       const origCode = flight.orig.toUpperCase();
       const destCode = flight.dest.toUpperCase();
@@ -1635,7 +1635,6 @@
     fForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const updated = {
-        ...(!isAddingNew ? getActiveFlight() : {}),
         id: isAddingNew ? 'fl-' + Date.now() : getActiveFlight().id,
         num: document.getElementById('f-num').value.trim().toUpperCase() || 'AERON 1',
         orig: document.getElementById('f-orig').value.trim().toUpperCase() || 'TLV',
@@ -1644,10 +1643,7 @@
         gate: document.getElementById('f-gate').value.trim().toUpperCase(),
         seat: document.getElementById('f-seat').value.trim().toUpperCase(),
         origTz: origTzSelect.value,
-        destTz: destTzSelect.value,
-        airline: document.getElementById('f-airline')?.value || '',
-        aircraft: document.getElementById('f-aircraft')?.value || '',
-        imagePosition: document.getElementById('f-image-position')?.value || 'above'
+        destTz: destTzSelect.value
       };
 
       if (isAddingNew) {
@@ -1681,7 +1677,6 @@
 
     function applyDetectedAirport(airportObj, destCode = null) {
       const active = getActiveFlight();
-      if (!active) return;
       active.orig = airportObj.code;
       active.origTz = airportObj.tz;
       if (destCode) {
@@ -1738,7 +1733,7 @@
         authOverlay.classList.remove('open');
         trialBadge.classList.remove('visible');
         welcomeTitleEl.textContent = `Welcome, ${userProfile.username} ✈️`;
-        welcomeSubEl.textContent = `Verified • Starting from ${getActiveFlight()?.orig || '—'} (${cityNameFromCode(getActiveFlight()?.orig || '')})`;
+        welcomeSubEl.textContent = `Verified • Starting from ${getActiveFlight().orig} (${cityNameFromCode(getActiveFlight().orig)})`;
         profileBtn.textContent = '👤 Profile';
       } else if (trialStartTs) {
         const elapsed = Math.floor((Date.now() - trialStartTs) / 1000);
@@ -1847,7 +1842,7 @@
       localStorage.setItem('aeron_user_v10', JSON.stringify(userProfile));
 
       // Apply nearest airport (or current) + selected destination airport
-      const startAirport = detectedOriginAirport || WORLD_CITIES.find(c => c.code === getActiveFlight()?.orig) || WORLD_CITIES[2];
+      const startAirport = detectedOriginAirport || WORLD_CITIES.find(c => c.code === getActiveFlight().orig) || WORLD_CITIES[2];
       applyDetectedAirport(startAirport, chosenDest);
 
       // If GPS wasn't clicked yet, gently request it upon entering
@@ -1880,7 +1875,6 @@
     function tick() {
       const now = new Date();
       const flight = getActiveFlight();
-      if (!flight) { ['d-val','h-val','m-val','s-val'].forEach(id => document.getElementById(id).textContent = '00'); return; }
 
       // Starting & Destination Clocks
       try {
@@ -1922,11 +1916,11 @@
       } catch {}
 
       // Countdown
-      const diff = (window.aeronDepartureMs ? window.aeronDepartureMs(flight) : new Date(flight.time).getTime()) - now.getTime();
+      const diff = new Date(flight.time).getTime() - now.getTime();
       const badge = document.getElementById('badge-flight');
       if (isNaN(diff) || diff <= 0) {
         ['d-val', 'h-val', 'm-val', 's-val'].forEach(id => document.getElementById(id).textContent = '00');
-        badge.textContent = `${flight.num.toUpperCase()} • ${flight.completed ? 'COMPLETED' : 'DEPARTURE PASSED'}`;
+        badge.textContent = `${flight.num.toUpperCase()} • IN FLIGHT`;
       } else {
         const d = Math.floor(diff / 86400000);
         const h = Math.floor((diff / 3600000) % 24);
@@ -1936,7 +1930,7 @@
         document.getElementById('h-val').textContent = String(h).padStart(2, '0');
         document.getElementById('m-val').textContent = String(m).padStart(2, '0');
         document.getElementById('s-val').textContent = String(s).padStart(2, '0');
-        badge.textContent = `${flight.num.toUpperCase()} • UPCOMING`;
+        badge.textContent = `${flight.num.toUpperCase()} • ON SCHEDULE`;
       }
     }
     setInterval(tick, 1000);
@@ -2262,21 +2256,6 @@
     document.getElementById('open-widget-btn').addEventListener('click', () => wModal.classList.add('open'));
     document.getElementById('close-widget-btn').addEventListener('click', () => wModal.classList.remove('open'));
   </script>
-  <script>
-    window.aeron = {
-      getFlights: () => flights,
-      active: getActiveFlight,
-      add: openAddFlightForm,
-      edit: () => document.getElementById('toggle-edit-btn').click(),
-      setTheme,
-      select: id => { const idx = flights.findIndex(f => f.id === id); if(idx < 0) return; activeFlightIndex = idx; fForm.style.display = 'none'; syncFlightUI(); saveFlights(); },
-      update: (id, changes) => { const flight = flights.find(f => f.id === id); if (!flight) return; Object.assign(flight, changes); syncFlightUI(); saveFlights(); },
-      remove: id => { const idx = flights.findIndex(f => f.id === id); if(idx < 0) return; flights.splice(idx,1); activeFlightIndex = Math.max(0, Math.min(activeFlightIndex, flights.length-1)); window.dispatchEvent(new CustomEvent('aeron:delete', {detail:id})); syncFlightUI(); saveFlights(); },
-      replaceFlights: records => { flights = records; activeFlightIndex = Math.min(activeFlightIndex, Math.max(0, flights.length-1)); syncFlightUI(); saveFlights(); },
-      updateProfile: name => { if(userProfile) {userProfile.username = name; localStorage.setItem('aeron_user_v10',JSON.stringify(userProfile)); updateUserUI();} }
-    };
-  </script>
   <script type="module" src="./world-clocks.mjs"></script>
-  <script type="module" src="./upgrades.mjs"></script>
 </body>
 </html>
