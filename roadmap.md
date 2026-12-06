@@ -8,4 +8,5 @@
 - [x] Add Monthly, Annual and Lifetime plan selection without changing the logo or original tabs.
 - [x] Keep checkout, billing, owner access and feature implementation out of this step.
 - [x] Verify prices, selections, dismissal and original app on phone and desktop (13 tests passed; no browser errors).
-- [ ] Wait for Neil's approval before any next subscription step.
+- [x] Owner Lifetime Pass via 3 logo taps + private code.
+- [ ] Real checkout waits on a payout account (paused by Neil).

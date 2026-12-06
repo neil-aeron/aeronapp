@@ -35,3 +35,4 @@ use the editor.
 - Serve the pre-upgrade AERON HTML and iframe route from revision 7c03ea8; keep upgrade modules and Cloud storage dormant rather than deleting stored records, because restoration must preserve existing data without reintroducing the upgrade UI.
 - Change the service-worker cache version when restoring app files; why: installed devices must not retain the rejected upgrade in their offline cache.
 - Add the subscription preview through isolated static modules using the original app tokens; keep it display-only until checkout is approved, because reviewing plans must never charge users or change existing access.
+- The owner Lifetime Pass is unlocked by tapping the AERON logo 3 times and entering a private code; only its SHA-256 hash lives in public/aeron/owner-pass.mjs; why: the static app source is public, so the plain code must never ship.

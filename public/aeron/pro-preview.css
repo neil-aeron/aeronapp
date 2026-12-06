@@ -42,3 +42,5 @@
 .pro-done { margin-top: 14px; width: 100%; }
 .pro-onboarding-entry { margin-top: 12px; }
 @media (max-width: 380px) { .pro-dialog { padding: 16px; } .pro-option { padding: 12px 10px; gap: 8px; } }
+.owner-badge { background: linear-gradient(135deg, #f5c542, #e0a000); color: #1a1300; font-weight: 700; font-size: 0.72rem; padding: 6px 10px; cursor: default; }
+.brand-logo { cursor: pointer; }

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'aeron-original-pro-preview-v14';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './pro-plans.mjs', './pro-preview.mjs', './pro-preview.css'];
+const CACHE_NAME = 'aeron-original-owner-pass-v15';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './pro-plans.mjs', './pro-preview.mjs', './pro-preview.css', './owner-pass.mjs'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())
 ));
