@@ -34,3 +34,4 @@ use the editor.
 - Home-screen installability is declared at the site root: public/manifest.webmanifest plus PNG icons in public/icons/, linked from the head in src/routes/__root.tsx; why: browsers ignore a manifest inside the iframe, so only the top-level page can offer Add to Home Screen.
 - Serve the pre-upgrade AERON HTML and iframe route from revision 7c03ea8; keep upgrade modules and Cloud storage dormant rather than deleting stored records, because restoration must preserve existing data without reintroducing the upgrade UI.
 - Change the service-worker cache version when restoring app files; why: installed devices must not retain the rejected upgrade in their offline cache.
+- Add the subscription preview through isolated static modules using the original app tokens; keep it display-only until checkout is approved, because reviewing plans must never charge users or change existing access.
