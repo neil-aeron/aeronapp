@@ -1,4 +1,4 @@
-// AERON VIP Settings Bar, 8 Luxury Themes & Zoom Deck
+// AERON VIP Color Slider & Screen Zoom Deck
 // Secret Code: aeron2026 (stored as SHA-256 hash)
 export const OWNER_CODE_HASH = '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb';
 export const OWNER_KEY = 'aeron_owner_pass_v1';
@@ -134,10 +134,15 @@ function applyVIPTheme(key) {
   }
 
   styleEl.textContent = `
+    /* Lock the entire page from sliding horizontally */
     html, body {
       background-color: ${theme.bgPrimary} !important;
       background: ${theme.bgPrimary} !important;
       color: ${theme.text} !important;
+      overflow-x: hidden !important;
+      width: 100% !important;
+      max-width: 100vw !important;
+      position: relative !important;
     }
     :root {
       --bg-primary: ${theme.bgPrimary} !important;
@@ -172,7 +177,7 @@ function applyVIPTheme(key) {
   document.querySelectorAll('.vip-color-btn').forEach(btn => {
     if (btn.getAttribute('data-theme') === key) {
       btn.style.outline = '2px solid #fff';
-      btn.style.boxShadow = '0 0 10px rgba(255,255,255,0.6)';
+      btn.style.boxShadow = '0 0 10px rgba(255,255,255,0.7)';
     } else {
       btn.style.outline = 'none';
       btn.style.boxShadow = 'none';
@@ -184,13 +189,8 @@ function applyVIPZoom(zoomLevel) {
   localStorage.setItem(VIP_ZOOM_KEY, zoomLevel);
   document.body.style.zoom = zoomLevel + '%';
   const zoomBtn = document.getElementById('vip-zoom-btn');
-  if (zoomBtn) zoomBtn.textContent = '🔍 ' + zoomLevel + '%';
-}
-
-function unlockPinchZoom() {
-  const vp = document.querySelector('meta[name="viewport"]');
-  if (vp) {
-    vp.content = 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes';
+  if (zoomBtn) {
+    zoomBtn.textContent = '🔍 ' + zoomLevel + '%';
   }
 }
 
@@ -203,6 +203,9 @@ function mountVIPSettingsBar() {
     position: sticky;
     top: 0;
     z-index: 9999;
+    width: 100%;
+    max-width: 100vw;
+    box-sizing: border-box;
     background: rgba(10, 10, 14, 0.96);
     backdrop-filter: blur(12px);
     border-bottom: 2px solid rgba(245, 158, 11, 0.5);
@@ -211,18 +214,22 @@ function mountVIPSettingsBar() {
     align-items: center;
     gap: 8px;
     overflow-x: auto;
+    overflow-y: hidden;
     white-space: nowrap;
-    box-shadow: 0 4px 18px rgba(0,0,0,0.5);
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-x;
+    overscroll-behavior-x: contain;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.5);
+    scrollbar-width: none;
   `;
 
-  let buttonsHtml = '<span style="font-size:0.75rem; font-weight:800; color:#fbbf24; margin-right:2px;">👑 VIP BAR:</span>';
+  let buttonsHtml = '<span style="font-size:0.75rem; font-weight:800; color:#fbbf24; margin-right:2px; flex-shrink:0;">👑 VIP BAR:</span>';
   for (const [key, theme] of Object.entries(THEMES)) {
-    buttonsHtml += `<button type="button" class="vip-color-btn" data-theme="${key}" style="background:${theme.bgPrimary}; color:${theme.accent}; border:1.5px solid ${theme.border}; padding:5px 11px; border-radius:20px; font-size:0.73rem; font-weight:700; cursor:pointer;">${theme.title}</button>`;
+    buttonsHtml += `<button type="button" class="vip-color-btn" data-theme="${key}" style="flex-shrink:0; background:${theme.bgPrimary}; color:${theme.accent}; border:1.5px solid ${theme.border}; padding:5px 12px; border-radius:20px; font-size:0.73rem; font-weight:700; cursor:pointer;">${theme.title}</button>`;
   }
 
-  // Zoom Button
-  buttonsHtml += `<button type="button" id="vip-zoom-btn" style="background:#1e293b; color:#38bdf8; border:1.5px solid #38bdf8; padding:5px 11px; border-radius:20px; font-size:0.73rem; font-weight:700; cursor:pointer; margin-left:4px;">🔍 Zoom</button>`;
+  // Zoom Button (cycles 85% fit -> 100% normal -> 75% compact)
+  buttonsHtml += `<button type="button" id="vip-zoom-btn" style="flex-shrink:0; background:#1e293b; color:#38bdf8; border:1.5px solid #38bdf8; padding:5px 12px; border-radius:20px; font-size:0.73rem; font-weight:700; cursor:pointer; margin-left:4px;">🔍 Zoom</button>`;
 
   bar.innerHTML = buttonsHtml;
   document.body.prepend(bar);
@@ -234,9 +241,9 @@ function mountVIPSettingsBar() {
   });
 
   const zoomBtn = bar.querySelector('#vip-zoom-btn');
-  const zoomLevels = ['100', '90', '80'];
+  const zoomLevels = ['85', '100', '75'];
   zoomBtn.addEventListener('click', () => {
-    const current = localStorage.getItem(VIP_ZOOM_KEY) || '100';
+    const current = localStorage.getItem(VIP_ZOOM_KEY) || '85';
     const nextIdx = (zoomLevels.indexOf(current) + 1) % zoomLevels.length;
     applyVIPZoom(zoomLevels[nextIdx]);
   });
@@ -275,6 +282,7 @@ function setup() {
     }
     localStorage.setItem(OWNER_KEY, JSON.stringify({ plan: 'lifetime', owner: true, since: Date.now() }));
     localStorage.setItem(VIP_THEME_KEY, 'gold');
+    localStorage.setItem(VIP_ZOOM_KEY, '85');
     const profile = JSON.parse(localStorage.getItem('aeron_user_v10') || 'null') || { username: 'Owner', phone: '' };
     localStorage.setItem('aeron_user_v10', JSON.stringify({ ...profile, verified: true }));
     msg.textContent = '👑 Lifetime Pass unlocked! Activating Rich Gold...';
@@ -295,13 +303,12 @@ function setup() {
     }
   }));
 
-  // If Lifetime Pass is active: Show Settings Bar, Enable Zoom & Apply Theme
+  // If Lifetime Pass is active: Show Settings Bar, Enable Isolated Color Slider & Default to 85% Zoom
   if (hasOwnerPass(localStorage)) {
-    unlockPinchZoom();
     mountVIPSettingsBar();
     const currentTheme = localStorage.getItem(VIP_THEME_KEY) || 'gold';
     applyVIPTheme(currentTheme);
-    const currentZoom = localStorage.getItem(VIP_ZOOM_KEY) || '100';
+    const currentZoom = localStorage.getItem(VIP_ZOOM_KEY) || '85';
     applyVIPZoom(currentZoom);
   }
 }
