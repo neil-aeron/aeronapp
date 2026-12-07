@@ -1,4 +1,4 @@
-// AERON VIP Owner Lifetime Pass & Gold Luxury Theme
+// AERON Rich Gold VIP Owner Pass & VIP Theme Studio
 // Secret code: aeron2026 (stored as SHA-256 hash)
 export const OWNER_CODE_HASH = '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb';
 export const OWNER_KEY = 'aeron_owner_pass_v1';
@@ -24,57 +24,127 @@ export function hasOwnerPass(storage) {
 
 function injectVIPStyles() {
   const style = document.createElement('style');
-  style.id = 'aeron-vip-styles';
+  style.id = 'aeron-vip-rich-styles';
   style.textContent = `
-    /* VIP Gold Luxury Theme */
+    /* 💰 24K PURE GOLD RICH MONEY THEME */
     [data-vip-theme="gold"] {
       --amber: #fbbf24 !important;
       --sky: #f59e0b !important;
+      --cyan: #f59e0b !important;
       --bg-primary: #0a0802 !important;
-      --bg-card: rgba(22, 17, 7, 0.94) !important;
-      --border: rgba(245, 158, 11, 0.35) !important;
+      --bg-card: rgba(22, 17, 6, 0.94) !important;
+      --border: rgba(245, 158, 11, 0.45) !important;
+      --text-muted: #d4af37 !important;
     }
+    [data-vip-theme="gold"] body {
+      background: radial-gradient(ellipse at 50% 0%, rgba(245, 158, 11, 0.32) 0%, rgba(13, 10, 3, 0.98) 65%, #050401 100%) !important;
+      background-attachment: fixed !important;
+    }
+    /* Rich Gold Bottom Tabs */
+    [data-vip-theme="gold"] .tab-dock {
+      background: rgba(24, 18, 5, 0.95) !important;
+      border: 1.5px solid rgba(245, 158, 11, 0.75) !important;
+      box-shadow: 0 0 30px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(251, 191, 36, 0.4) !important;
+    }
+    [data-vip-theme="gold"] .tab-btn {
+      color: #d4af37 !important;
+    }
+    [data-vip-theme="gold"] .tab-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24, #d97706) !important;
+      color: #000000 !important;
+      font-weight: 800 !important;
+      border-radius: 999px !important;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.6) !important;
+    }
+    /* Rich Gold Cards & Borders */
     [data-vip-theme="gold"] .auth-card,
     [data-vip-theme="gold"] .flight-card,
-    [data-vip-theme="gold"] .dash-card {
-      border: 1px solid rgba(245, 158, 11, 0.5) !important;
-      box-shadow: 0 0 25px rgba(245, 158, 11, 0.15) !important;
+    [data-vip-theme="gold"] .dash-card,
+    [data-vip-theme="gold"] header {
+      border: 1.5px solid rgba(245, 158, 11, 0.55) !important;
+      box-shadow: 0 8px 30px rgba(245, 158, 11, 0.22) !important;
+    }
+    [data-vip-theme="gold"] .brand-title {
+      background: linear-gradient(135deg, #fff2a8, #fbbf24, #f59e0b) !important;
+      -webkit-background-clip: text !important;
+      -webkit-text-fill-color: transparent !important;
+      font-weight: 900 !important;
     }
     [data-vip-theme="gold"] .btn-main {
       background: linear-gradient(135deg, #f59e0b, #fbbf24, #d97706) !important;
       color: #000 !important;
-      font-weight: 700 !important;
+      font-weight: 800 !important;
       border: none !important;
-      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4) !important;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.5) !important;
     }
 
-    /* VIP Obsidian Stealth Theme */
-    [data-vip-theme="obsidian"] {
+    /* 👑 ROYAL BLACK & GOLD THEME */
+    [data-vip-theme="royal"] {
       --bg-primary: #000000 !important;
-      --bg-card: rgba(12, 12, 16, 0.95) !important;
-      --border: rgba(56, 189, 248, 0.25) !important;
+      --bg-card: rgba(10, 10, 12, 0.96) !important;
+      --border: rgba(245, 158, 11, 0.4) !important;
+      --amber: #fbbf24 !important;
+    }
+    [data-vip-theme="royal"] body {
+      background: #000000 !important;
+    }
+    [data-vip-theme="royal"] .tab-dock {
+      background: rgba(10, 10, 12, 0.98) !important;
+      border: 1px solid rgba(245, 158, 11, 0.6) !important;
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.2) !important;
+    }
+    [data-vip-theme="royal"] .tab-btn.active {
+      background: #fbbf24 !important;
+      color: #000 !important;
+      font-weight: 800 !important;
     }
 
-    .vip-gold-pill {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.15));
-      border: 1px solid rgba(245, 158, 11, 0.6);
-      color: #fbbf24;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      letter-spacing: 0.04em;
+    /* 💎 DIAMOND PLATINUM THEME */
+    [data-vip-theme="platinum"] {
+      --bg-primary: #080c14 !important;
+      --bg-card: rgba(15, 23, 42, 0.94) !important;
+      --border: rgba(148, 163, 184, 0.4) !important;
+      --sky: #38bdf8 !important;
     }
-    .vip-badge-tag {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.05));
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fbbf24;
-      font-size: 0.72rem;
-      font-weight: 700;
+    [data-vip-theme="platinum"] .tab-dock {
+      border: 1.5px solid rgba(148, 163, 184, 0.5) !important;
+      box-shadow: 0 0 25px rgba(56, 189, 248, 0.25) !important;
+    }
+
+    /* VIP Studio Button */
+    .vip-studio-btn {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.15)) !important;
+      border: 1px solid rgba(245, 158, 11, 0.7) !important;
+      color: #fbbf24 !important;
+      font-weight: 700 !important;
+      padding: 6px 12px !important;
+      border-radius: 999px !important;
+      font-size: 0.74rem !important;
+      cursor: pointer !important;
+    }
+
+    /* Studio Modal */
+    .vip-studio-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vip-theme-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .vip-theme-opt:active {
+      transform: scale(0.98);
     }
   `;
   document.head.append(style);
@@ -83,29 +153,59 @@ function injectVIPStyles() {
 function applyTheme(theme) {
   localStorage.setItem(VIP_THEME_KEY, theme);
   document.documentElement.setAttribute('data-vip-theme', theme);
-  const themeBtn = document.getElementById('vip-theme-btn');
-  if (themeBtn) {
-    if (theme === 'gold') themeBtn.textContent = '👑 Gold VIP';
-    else if (theme === 'obsidian') themeBtn.textContent = '🌌 Obsidian';
-    else themeBtn.textContent = '✈️ Classic';
-  }
+}
+
+function setupStudioModal() {
+  const modal = document.createElement('dialog');
+  modal.className = 'pro-dialog';
+  modal.id = 'vip-studio-dialog';
+  modal.innerHTML = `
+    <div class="pro-heading">
+      <div><span class="pro-eyebrow">VIP OWNER STUDIO</span><h2>Theme & Background</h2></div>
+      <button type="button" class="pill-btn pro-close studio-close">×</button>
+    </div>
+    <div class="vip-studio-card">
+      <p style="font-size:0.8rem; color:#d4af37; margin:0;">Choose your luxury look:</p>
+      <button type="button" class="vip-theme-opt" data-theme="gold">
+        <span>💰 24K Pure Gold</span> <span style="color:#fbbf24;">Active</span>
+      </button>
+      <button type="button" class="vip-theme-opt" data-theme="royal">
+        <span>👑 Royal Black & Gold</span> <span>OLED Dark</span>
+      </button>
+      <button type="button" class="vip-theme-opt" data-theme="platinum">
+        <span>💎 Diamond Platinum</span> <span>Ice Blue</span>
+      </button>
+      <button type="button" class="vip-theme-opt" data-theme="classic">
+        <span>✈️ Classic AERON</span> <span>Standard</span>
+      </button>
+    </div>`;
+  document.body.append(modal);
+
+  modal.querySelector('.studio-close').addEventListener('click', () => modal.close());
+  modal.querySelectorAll('.vip-theme-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      applyTheme(btn.getAttribute('data-theme'));
+      modal.close();
+    });
+  });
+
+  return modal;
 }
 
 function setup() {
   injectVIPStyles();
 
-  // 1. Remove public Pro Plans buttons so regular users never see them
+  // Hide any Pro plans buttons from public visitors
   document.getElementById('open-pro-plans')?.remove();
   document.querySelectorAll('.pro-entry').forEach(el => el.remove());
 
-  // 2. Secret Owner Pass Dialog
+  // Secret Owner Pass Dialog
   const dialog = document.createElement('dialog');
   dialog.className = 'pro-dialog';
-  dialog.setAttribute('aria-labelledby', 'owner-title');
   dialog.innerHTML = `
     <div class="pro-heading">
-      <div><span class="pro-eyebrow">VIP OWNER ACCESS</span><h2 id="owner-title">Owner Lifetime Pass</h2></div>
-      <button type="button" class="pill-btn pro-close owner-close" aria-label="Close owner pass" title="Close">×</button>
+      <div><span class="pro-eyebrow">VIP OWNER ACCESS</span><h2>Owner Lifetime Pass</h2></div>
+      <button type="button" class="pill-btn pro-close owner-close">×</button>
     </div>
     <form class="owner-form">
       <div class="field"><label for="owner-code">Secret owner code</label>
@@ -129,11 +229,11 @@ function setup() {
     localStorage.setItem(VIP_THEME_KEY, 'gold');
     const profile = JSON.parse(localStorage.getItem('aeron_user_v10') || 'null') || { username: 'Owner', phone: '' };
     localStorage.setItem('aeron_user_v10', JSON.stringify({ ...profile, verified: true }));
-    msg.textContent = '👑 Lifetime Pass unlocked! Activating Gold VIP...';
+    msg.textContent = '👑 Lifetime Pass unlocked! Activating 24K Gold...';
     setTimeout(() => location.reload(), 700);
   });
 
-  // 3. Triple-tap on any AERON logo
+  // Triple-tap on any AERON logo
   let taps = 0, timer;
   document.querySelectorAll('.brand-logo').forEach(logo => logo.addEventListener('click', () => {
     taps += 1;
@@ -147,40 +247,23 @@ function setup() {
     }
   }));
 
-  // 4. If Lifetime Pass is active: Activate Gold Theme & VIP UI
+  // If Lifetime Pass is active: load VIP Studio & Gold Theme
   if (hasOwnerPass(localStorage)) {
-    const currentTheme = localStorage.getItem(VIP_THEME_KEY) || 'gold';
-    applyTheme(currentTheme);
+    const activeTheme = localStorage.getItem(VIP_THEME_KEY) || 'gold';
+    applyTheme(activeTheme);
 
-    // Add VIP Gold Badge
-    const actions = document.querySelector('.pro-entry-actions');
-    if (actions) {
-      const badge = document.createElement('span');
-      badge.className = 'vip-gold-pill';
-      badge.textContent = '👑 Owner • Lifetime Pass';
-      actions.prepend(badge);
+    const studioModal = setupStudioModal();
 
-      // VIP Theme Selector Button
-      const themeBtn = document.createElement('button');
-      themeBtn.type = 'button';
-      themeBtn.id = 'vip-theme-btn';
-      themeBtn.className = 'pill-btn';
-      themeBtn.style.fontSize = '0.74rem';
-      themeBtn.textContent = currentTheme === 'gold' ? '👑 Gold VIP' : (currentTheme === 'obsidian' ? '🌌 Obsidian' : '✈️ Classic');
-      themeBtn.addEventListener('click', () => {
-        const next = currentTheme === 'gold' ? 'obsidian' : (currentTheme === 'obsidian' ? 'classic' : 'gold');
-        applyTheme(next);
-      });
-      actions.append(themeBtn);
-    }
-
-    // Add Gold VIP Details to the Boarding Pass
-    const authSub = document.getElementById('auth-sub');
-    if (authSub) {
-      const vipTag = document.createElement('div');
-      vipTag.className = 'vip-badge-tag';
-      vipTag.textContent = '👑 VIP FIRST CLASS SUITE • SEAT 1A • PRIORITY 1';
-      authSub.after(vipTag);
+    // Add "👑 VIP Studio" button to the top header
+    const topBtns = document.querySelector('.top-btns');
+    if (topBtns && !document.getElementById('vip-studio-btn')) {
+      const studioBtn = document.createElement('button');
+      studioBtn.type = 'button';
+      studioBtn.id = 'vip-studio-btn';
+      studioBtn.className = 'vip-studio-btn';
+      studioBtn.textContent = '👑 VIP Studio';
+      studioBtn.addEventListener('click', () => studioModal.showModal());
+      topBtns.prepend(studioBtn);
     }
   }
 }
