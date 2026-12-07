@@ -1,6 +1,6 @@
 // Owner Lifetime Pass: tap the AERON logo 3 times, enter Neil's private code.
 // Only a SHA-256 hash of the code is stored here, never the code itself.
-export const OWNER_CODE_HASH = '58db2116582a5856d6b0db0f1c830525134c05fc4680b605cff1022af769fe80';
+export const OWNER_CODE_HASH = '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb';
 export const OWNER_KEY = 'aeron_owner_pass_v1';
 
 export function normalizeCode(code) {
