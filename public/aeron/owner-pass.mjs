@@ -1,9 +1,8 @@
-// AERON VIP Color Slider & Screen Zoom Deck
+// AERON VIP 5th Tab, Color Studio & Natural Finger Zoom
 // Secret Code: aeron2026 (stored as SHA-256 hash)
 export const OWNER_CODE_HASH = '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb';
 export const OWNER_KEY = 'aeron_owner_pass_v1';
 export const VIP_THEME_KEY = 'aeron_vip_theme_v1';
-export const VIP_ZOOM_KEY = 'aeron_vip_zoom_v1';
 
 export function normalizeCode(code) {
   return String(code || '').trim().toUpperCase().replace(/\s+/g, '');
@@ -34,7 +33,7 @@ const THEMES = {
     tabBorder: '#fbbf24',
     tabActive: 'linear-gradient(135deg, #f59e0b, #fbbf24, #d97706)',
     tabActiveText: '#000000',
-    title: '🪙 Gold'
+    title: '🪙 24K Rich Gold'
   },
   obsidian: {
     bgPrimary: '#000000',
@@ -46,7 +45,7 @@ const THEMES = {
     tabBorder: '#383842',
     tabActive: '#38bdf8',
     tabActiveText: '#000000',
-    title: '⬛ Obsidian'
+    title: '⬛ Obsidian Black'
   },
   blue: {
     bgPrimary: '#0B1120',
@@ -58,7 +57,7 @@ const THEMES = {
     tabBorder: 'rgba(56, 189, 248, 0.4)',
     tabActive: 'rgba(56, 189, 248, 0.2)',
     tabActiveText: '#38BDF8',
-    title: '🔷 Blue'
+    title: '🔷 AERON Blue'
   },
   emerald: {
     bgPrimary: '#041f14',
@@ -70,7 +69,7 @@ const THEMES = {
     tabBorder: '#10b981',
     tabActive: 'linear-gradient(135deg, #10b981, #34d399)',
     tabActiveText: '#000000',
-    title: '🟢 Emerald'
+    title: '🟢 Money Emerald'
   },
   purple: {
     bgPrimary: '#180826',
@@ -82,7 +81,7 @@ const THEMES = {
     tabBorder: '#c084fc',
     tabActive: 'linear-gradient(135deg, #a855f7, #c084fc)',
     tabActiveText: '#000000',
-    title: '🟣 Purple'
+    title: '🟣 Royal Velvet'
   },
   ruby: {
     bgPrimary: '#240608',
@@ -94,7 +93,7 @@ const THEMES = {
     tabBorder: '#f43f5e',
     tabActive: 'linear-gradient(135deg, #f43f5e, #fb7185)',
     tabActiveText: '#ffffff',
-    title: '🔴 Ruby'
+    title: '🔴 Crimson Ruby'
   },
   rose: {
     bgPrimary: '#261215',
@@ -118,9 +117,22 @@ const THEMES = {
     tabBorder: '#94a3b8',
     tabActive: 'linear-gradient(135deg, #e2e8f0, #cbd5e1)',
     tabActiveText: '#000000',
-    title: '⚪ Platinum'
+    title: '⚪ Platinum Pearl'
   }
 };
+
+function enableFingerPinchZoom() {
+  const meta = document.querySelector('meta[name="viewport"]');
+  if (meta) {
+    meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes';
+  }
+  try {
+    const parentMeta = window.parent?.document?.querySelector('meta[name="viewport"]');
+    if (parentMeta) {
+      parentMeta.content = 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes';
+    }
+  } catch (_) {}
+}
 
 function applyVIPTheme(key) {
   const theme = THEMES[key] || THEMES.gold;
@@ -134,15 +146,10 @@ function applyVIPTheme(key) {
   }
 
   styleEl.textContent = `
-    /* Lock the entire page from sliding horizontally */
     html, body {
       background-color: ${theme.bgPrimary} !important;
       background: ${theme.bgPrimary} !important;
       color: ${theme.text} !important;
-      overflow-x: hidden !important;
-      width: 100% !important;
-      max-width: 100vw !important;
-      position: relative !important;
     }
     :root {
       --bg-primary: ${theme.bgPrimary} !important;
@@ -152,7 +159,7 @@ function applyVIPTheme(key) {
       --amber: ${theme.accent} !important;
       --text-main: ${theme.text} !important;
     }
-    .auth-card, .flight-card, .dash-card, header, .city-item, .pro-dialog {
+    .auth-card, .flight-card, .dash-card, header, .city-item, .pro-dialog, #tab-vip-settings .vip-card {
       background: ${theme.bgCard} !important;
       border: 1.5px solid ${theme.border} !important;
     }
@@ -174,82 +181,120 @@ function applyVIPTheme(key) {
     }
   `;
 
-  document.querySelectorAll('.vip-color-btn').forEach(btn => {
-    if (btn.getAttribute('data-theme') === key) {
-      btn.style.outline = '2px solid #fff';
-      btn.style.boxShadow = '0 0 10px rgba(255,255,255,0.7)';
+  document.querySelectorAll('.vip-theme-card').forEach(card => {
+    if (card.getAttribute('data-theme') === key) {
+      card.style.outline = '2px solid #fff';
+      card.style.transform = 'scale(1.02)';
     } else {
-      btn.style.outline = 'none';
-      btn.style.boxShadow = 'none';
+      card.style.outline = 'none';
+      card.style.transform = 'scale(1)';
     }
   });
 }
 
-function applyVIPZoom(zoomLevel) {
-  localStorage.setItem(VIP_ZOOM_KEY, zoomLevel);
-  document.body.style.zoom = zoomLevel + '%';
-  const zoomBtn = document.getElementById('vip-zoom-btn');
-  if (zoomBtn) {
-    zoomBtn.textContent = '🔍 ' + zoomLevel + '%';
-  }
-}
+function mountVIPTab() {
+  const dock = document.querySelector('.tab-dock');
+  const appShell = document.querySelector('.app-shell');
+  if (!dock || !appShell || document.getElementById('tab-vip-btn')) return;
 
-function mountVIPSettingsBar() {
-  if (document.getElementById('vip-settings-bar')) return;
-
-  const bar = document.createElement('div');
-  bar.id = 'vip-settings-bar';
-  bar.style.cssText = `
-    position: sticky;
-    top: 0;
-    z-index: 9999;
-    width: 100%;
-    max-width: 100vw;
-    box-sizing: border-box;
-    background: rgba(10, 10, 14, 0.96);
-    backdrop-filter: blur(12px);
-    border-bottom: 2px solid rgba(245, 158, 11, 0.5);
-    padding: 8px 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    white-space: nowrap;
-    -webkit-overflow-scrolling: touch;
-    touch-action: pan-x;
-    overscroll-behavior-x: contain;
-    box-shadow: 0 4px 18px rgba(0,0,0,0.5);
-    scrollbar-width: none;
+  // 1. Add 5th Tab Button
+  const vipBtn = document.createElement('button');
+  vipBtn.className = 'tab-btn';
+  vipBtn.id = 'tab-vip-btn';
+  vipBtn.dataset.target = 'tab-vip-settings';
+  vipBtn.innerHTML = `
+    <span class="tab-ico">👑</span>
+    <span>VIP</span>
   `;
+  dock.append(vipBtn);
 
-  let buttonsHtml = '<span style="font-size:0.75rem; font-weight:800; color:#fbbf24; margin-right:2px; flex-shrink:0;">👑 VIP BAR:</span>';
+  // 2. Add VIP Settings Panel
+  const profile = JSON.parse(localStorage.getItem('aeron_user_v10') || 'null') || { username: 'Owner' };
+  const currentTheme = localStorage.getItem(VIP_THEME_KEY) || 'gold';
+
+  const panel = document.createElement('section');
+  panel.className = 'tab-panel';
+  panel.id = 'tab-vip-settings';
+  panel.innerHTML = `
+    <div class="dash-card vip-card" style="padding:16px; margin-bottom:14px; border-radius:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="font-size:1.1rem; margin:0; display:flex; align-items:center; gap:6px;">👑 VIP Owner Studio</h2>
+        <span class="pill-btn" style="background:rgba(245,158,11,0.2); border:1px solid #fbbf24; color:#fbbf24; font-size:0.72rem; font-weight:700;">LIFETIME PASS</span>
+      </div>
+      
+      <div style="margin-bottom:16px;">
+        <label style="display:block; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:6px;">Owner Username / Callsign</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="vip-username-input" value="${profile.username || 'Owner'}" style="flex:1; background:rgba(0,0,0,0.3); border:1px solid var(--border); color:#fff; padding:8px 12px; border-radius:8px; font-size:0.9rem;">
+          <button type="button" id="vip-save-username" class="btn-main" style="padding:8px 14px; font-size:0.8rem; cursor:pointer;">Save</button>
+        </div>
+        <p id="vip-name-saved" style="font-size:0.72rem; color:#10b981; margin-top:4px; display:none;">✓ Username saved!</p>
+      </div>
+
+      <div>
+        <label style="display:block; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:8px;">App Background & Colors</label>
+        <div id="vip-theme-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
+      </div>
+    </div>
+  `;
+  appShell.append(panel);
+
+  // Populate color theme cards
+  const grid = panel.querySelector('#vip-theme-grid');
   for (const [key, theme] of Object.entries(THEMES)) {
-    buttonsHtml += `<button type="button" class="vip-color-btn" data-theme="${key}" style="flex-shrink:0; background:${theme.bgPrimary}; color:${theme.accent}; border:1.5px solid ${theme.border}; padding:5px 12px; border-radius:20px; font-size:0.73rem; font-weight:700; cursor:pointer;">${theme.title}</button>`;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'vip-theme-card';
+    card.dataset.theme = key;
+    card.style.cssText = `
+      background: ${theme.bgCard};
+      border: 1.5px solid ${theme.border};
+      color: ${theme.accent};
+      padding: 12px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    `;
+    card.textContent = theme.title;
+    card.addEventListener('click', () => applyVIPTheme(key));
+    grid.append(card);
   }
 
-  // Zoom Button (cycles 85% fit -> 100% normal -> 75% compact)
-  buttonsHtml += `<button type="button" id="vip-zoom-btn" style="flex-shrink:0; background:#1e293b; color:#38bdf8; border:1.5px solid #38bdf8; padding:5px 12px; border-radius:20px; font-size:0.73rem; font-weight:700; cursor:pointer; margin-left:4px;">🔍 Zoom</button>`;
-
-  bar.innerHTML = buttonsHtml;
-  document.body.prepend(bar);
-
-  bar.querySelectorAll('.vip-color-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      applyVIPTheme(btn.getAttribute('data-theme'));
-    });
+  // Handle Username Save
+  panel.querySelector('#vip-save-username').addEventListener('click', () => {
+    const val = panel.querySelector('#vip-username-input').value.trim() || 'Owner';
+    const existing = JSON.parse(localStorage.getItem('aeron_user_v10') || 'null') || {};
+    localStorage.setItem('aeron_user_v10', JSON.stringify({ ...existing, username: val, verified: true }));
+    const title = document.getElementById('welcome-user-title');
+    if (title) title.textContent = 'Welcome, ' + val + ' ✈️';
+    const msg = panel.querySelector('#vip-name-saved');
+    msg.style.display = 'block';
+    setTimeout(() => { msg.style.display = 'none'; }, 2000);
   });
 
-  const zoomBtn = bar.querySelector('#vip-zoom-btn');
-  const zoomLevels = ['85', '100', '75'];
-  zoomBtn.addEventListener('click', () => {
-    const current = localStorage.getItem(VIP_ZOOM_KEY) || '85';
-    const nextIdx = (zoomLevels.indexOf(current) + 1) % zoomLevels.length;
-    applyVIPZoom(zoomLevels[nextIdx]);
+  // Tab switching handler
+  vipBtn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    vipBtn.classList.add('active');
+    panel.classList.add('active');
+  });
+
+  // Also hook original tabs to hide VIP panel when switching away
+  document.querySelectorAll('.tab-btn:not(#tab-vip-btn)').forEach(btn => {
+    btn.addEventListener('click', () => {
+      vipBtn.classList.remove('active');
+      panel.classList.remove('active');
+    });
   });
 }
 
 function setup() {
+  enableFingerPinchZoom();
+
   // Hide Pro Plans buttons from public visitors
   document.getElementById('open-pro-plans')?.remove();
   document.querySelectorAll('.pro-entry').forEach(el => el.remove());
@@ -282,10 +327,9 @@ function setup() {
     }
     localStorage.setItem(OWNER_KEY, JSON.stringify({ plan: 'lifetime', owner: true, since: Date.now() }));
     localStorage.setItem(VIP_THEME_KEY, 'gold');
-    localStorage.setItem(VIP_ZOOM_KEY, '85');
     const profile = JSON.parse(localStorage.getItem('aeron_user_v10') || 'null') || { username: 'Owner', phone: '' };
     localStorage.setItem('aeron_user_v10', JSON.stringify({ ...profile, verified: true }));
-    msg.textContent = '👑 Lifetime Pass unlocked! Activating Rich Gold...';
+    msg.textContent = '👑 Lifetime Pass unlocked!';
     setTimeout(() => location.reload(), 700);
   });
 
@@ -303,13 +347,11 @@ function setup() {
     }
   }));
 
-  // If Lifetime Pass is active: Show Settings Bar, Enable Isolated Color Slider & Default to 85% Zoom
+  // If Lifetime Pass is active: Mount 5th VIP tab & apply theme
   if (hasOwnerPass(localStorage)) {
-    mountVIPSettingsBar();
+    mountVIPTab();
     const currentTheme = localStorage.getItem(VIP_THEME_KEY) || 'gold';
     applyVIPTheme(currentTheme);
-    const currentZoom = localStorage.getItem(VIP_ZOOM_KEY) || '85';
-    applyVIPZoom(currentZoom);
   }
 }
 
