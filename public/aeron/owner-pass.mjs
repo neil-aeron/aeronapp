@@ -1,8 +1,9 @@
-// AERON VIP Settings Bar & Rich Color Themes
+// AERON VIP Settings Bar, 8 Luxury Themes & Zoom Deck
 // Secret Code: aeron2026 (stored as SHA-256 hash)
 export const OWNER_CODE_HASH = '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb';
 export const OWNER_KEY = 'aeron_owner_pass_v1';
 export const VIP_THEME_KEY = 'aeron_vip_theme_v1';
+export const VIP_ZOOM_KEY = 'aeron_vip_zoom_v1';
 
 export function normalizeCode(code) {
   return String(code || '').trim().toUpperCase().replace(/\s+/g, '');
@@ -33,7 +34,7 @@ const THEMES = {
     tabBorder: '#fbbf24',
     tabActive: 'linear-gradient(135deg, #f59e0b, #fbbf24, #d97706)',
     tabActiveText: '#000000',
-    title: '🪙 Rich Gold'
+    title: '🪙 Gold'
   },
   obsidian: {
     bgPrimary: '#000000',
@@ -57,7 +58,7 @@ const THEMES = {
     tabBorder: 'rgba(56, 189, 248, 0.4)',
     tabActive: 'rgba(56, 189, 248, 0.2)',
     tabActiveText: '#38BDF8',
-    title: '🔷 AERON Blue'
+    title: '🔷 Blue'
   },
   emerald: {
     bgPrimary: '#041f14',
@@ -69,7 +70,7 @@ const THEMES = {
     tabBorder: '#10b981',
     tabActive: 'linear-gradient(135deg, #10b981, #34d399)',
     tabActiveText: '#000000',
-    title: '🟢 Money Emerald'
+    title: '🟢 Emerald'
   },
   purple: {
     bgPrimary: '#180826',
@@ -81,7 +82,43 @@ const THEMES = {
     tabBorder: '#c084fc',
     tabActive: 'linear-gradient(135deg, #a855f7, #c084fc)',
     tabActiveText: '#000000',
-    title: '🟣 Royal Velvet'
+    title: '🟣 Purple'
+  },
+  ruby: {
+    bgPrimary: '#240608',
+    bgCard: '#3b0b0e',
+    border: '#f43f5e',
+    accent: '#f43f5e',
+    text: '#fff1f2',
+    tabBg: '#3b0b0e',
+    tabBorder: '#f43f5e',
+    tabActive: 'linear-gradient(135deg, #f43f5e, #fb7185)',
+    tabActiveText: '#ffffff',
+    title: '🔴 Ruby'
+  },
+  rose: {
+    bgPrimary: '#261215',
+    bgCard: '#3b1d22',
+    border: '#f472b6',
+    accent: '#f472b6',
+    text: '#fdf2f8',
+    tabBg: '#3b1d22',
+    tabBorder: '#f472b6',
+    tabActive: 'linear-gradient(135deg, #f472b6, #fb7185)',
+    tabActiveText: '#000000',
+    title: '🌸 Rose Gold'
+  },
+  platinum: {
+    bgPrimary: '#0f172a',
+    bgCard: '#1e293b',
+    border: '#94a3b8',
+    accent: '#e2e8f0',
+    text: '#f8fafc',
+    tabBg: '#1e293b',
+    tabBorder: '#94a3b8',
+    tabActive: 'linear-gradient(135deg, #e2e8f0, #cbd5e1)',
+    tabActiveText: '#000000',
+    title: '⚪ Platinum'
   }
 };
 
@@ -132,7 +169,6 @@ function applyVIPTheme(key) {
     }
   `;
 
-  // Highlight active button in settings bar
   document.querySelectorAll('.vip-color-btn').forEach(btn => {
     if (btn.getAttribute('data-theme') === key) {
       btn.style.outline = '2px solid #fff';
@@ -144,6 +180,20 @@ function applyVIPTheme(key) {
   });
 }
 
+function applyVIPZoom(zoomLevel) {
+  localStorage.setItem(VIP_ZOOM_KEY, zoomLevel);
+  document.body.style.zoom = zoomLevel + '%';
+  const zoomBtn = document.getElementById('vip-zoom-btn');
+  if (zoomBtn) zoomBtn.textContent = '🔍 ' + zoomLevel + '%';
+}
+
+function unlockPinchZoom() {
+  const vp = document.querySelector('meta[name="viewport"]');
+  if (vp) {
+    vp.content = 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes';
+  }
+}
+
 function mountVIPSettingsBar() {
   if (document.getElementById('vip-settings-bar')) return;
 
@@ -153,8 +203,8 @@ function mountVIPSettingsBar() {
     position: sticky;
     top: 0;
     z-index: 9999;
-    background: rgba(10, 10, 12, 0.95);
-    backdrop-filter: blur(10px);
+    background: rgba(10, 10, 14, 0.96);
+    backdrop-filter: blur(12px);
     border-bottom: 2px solid rgba(245, 158, 11, 0.5);
     padding: 8px 12px;
     display: flex;
@@ -162,24 +212,33 @@ function mountVIPSettingsBar() {
     gap: 8px;
     overflow-x: auto;
     white-space: nowrap;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    box-shadow: 0 4px 18px rgba(0,0,0,0.5);
+    -webkit-overflow-scrolling: touch;
   `;
 
-  bar.innerHTML = `
-    <span style="font-size:0.75rem; font-weight:800; color:#fbbf24; margin-right:4px;">👑 VIP BAR:</span>
-    <button type="button" class="vip-color-btn" data-theme="gold" style="background:#2c1f05; color:#fbbf24; border:1.5px solid #fbbf24; padding:5px 11px; border-radius:20px; font-size:0.74rem; font-weight:700; cursor:pointer;">🪙 Gold</button>
-    <button type="button" class="vip-color-btn" data-theme="obsidian" style="background:#000000; color:#fff; border:1.5px solid #444; padding:5px 11px; border-radius:20px; font-size:0.74rem; font-weight:700; cursor:pointer;">⬛ Obsidian</button>
-    <button type="button" class="vip-color-btn" data-theme="blue" style="background:#0B1120; color:#38bdf8; border:1.5px solid #38bdf8; padding:5px 11px; border-radius:20px; font-size:0.74rem; font-weight:700; cursor:pointer;">🔷 Blue</button>
-    <button type="button" class="vip-color-btn" data-theme="emerald" style="background:#041f14; color:#34d399; border:1.5px solid #10b981; padding:5px 11px; border-radius:20px; font-size:0.74rem; font-weight:700; cursor:pointer;">🟢 Emerald</button>
-    <button type="button" class="vip-color-btn" data-theme="purple" style="background:#180826; color:#c084fc; border:1.5px solid #a855f7; padding:5px 11px; border-radius:20px; font-size:0.74rem; font-weight:700; cursor:pointer;">🟣 Purple</button>
-  `;
+  let buttonsHtml = '<span style="font-size:0.75rem; font-weight:800; color:#fbbf24; margin-right:2px;">👑 VIP BAR:</span>';
+  for (const [key, theme] of Object.entries(THEMES)) {
+    buttonsHtml += `<button type="button" class="vip-color-btn" data-theme="${key}" style="background:${theme.bgPrimary}; color:${theme.accent}; border:1.5px solid ${theme.border}; padding:5px 11px; border-radius:20px; font-size:0.73rem; font-weight:700; cursor:pointer;">${theme.title}</button>`;
+  }
 
+  // Zoom Button
+  buttonsHtml += `<button type="button" id="vip-zoom-btn" style="background:#1e293b; color:#38bdf8; border:1.5px solid #38bdf8; padding:5px 11px; border-radius:20px; font-size:0.73rem; font-weight:700; cursor:pointer; margin-left:4px;">🔍 Zoom</button>`;
+
+  bar.innerHTML = buttonsHtml;
   document.body.prepend(bar);
 
   bar.querySelectorAll('.vip-color-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       applyVIPTheme(btn.getAttribute('data-theme'));
     });
+  });
+
+  const zoomBtn = bar.querySelector('#vip-zoom-btn');
+  const zoomLevels = ['100', '90', '80'];
+  zoomBtn.addEventListener('click', () => {
+    const current = localStorage.getItem(VIP_ZOOM_KEY) || '100';
+    const nextIdx = (zoomLevels.indexOf(current) + 1) % zoomLevels.length;
+    applyVIPZoom(zoomLevels[nextIdx]);
   });
 }
 
@@ -236,11 +295,14 @@ function setup() {
     }
   }));
 
-  // If Lifetime Pass is active: Show Settings Bar & Apply Rich Gold
+  // If Lifetime Pass is active: Show Settings Bar, Enable Zoom & Apply Theme
   if (hasOwnerPass(localStorage)) {
+    unlockPinchZoom();
     mountVIPSettingsBar();
-    const current = localStorage.getItem(VIP_THEME_KEY) || 'gold';
-    applyVIPTheme(current);
+    const currentTheme = localStorage.getItem(VIP_THEME_KEY) || 'gold';
+    applyVIPTheme(currentTheme);
+    const currentZoom = localStorage.getItem(VIP_ZOOM_KEY) || '100';
+    applyVIPZoom(currentZoom);
   }
 }
 
