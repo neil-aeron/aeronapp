@@ -164,6 +164,7 @@ function applyVIPTheme(key) {
       border: 1.5px solid ${theme.border} !important;
     }
     .tab-dock {
+      grid-template-columns: repeat(5, 1fr) !important;
       background: ${theme.tabBg} !important;
       border: 2px solid ${theme.tabBorder} !important;
       box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
@@ -197,7 +198,10 @@ function mountVIPTab() {
   const appShell = document.querySelector('.app-shell');
   if (!dock || !appShell || document.getElementById('tab-vip-btn')) return;
 
-  // 1. Add 5th Tab Button
+  // 1. Configure dock for 5 side-by-side tabs in a single row
+  dock.style.setProperty('grid-template-columns', 'repeat(5, 1fr)', 'important');
+
+  // 2. Add 5th VIP Tab Button next to Cockpit
   const vipBtn = document.createElement('button');
   vipBtn.className = 'tab-btn';
   vipBtn.id = 'tab-vip-btn';
@@ -208,21 +212,22 @@ function mountVIPTab() {
   `;
   dock.append(vipBtn);
 
-  // 2. Add VIP Settings Panel
+  // 3. Add VIP Settings & Color Panel inside the tab
   const profile = JSON.parse(localStorage.getItem('aeron_user_v10') || 'null') || { username: 'Owner' };
   const currentTheme = localStorage.getItem(VIP_THEME_KEY) || 'gold';
 
   const panel = document.createElement('section');
   panel.className = 'tab-panel';
   panel.id = 'tab-vip-settings';
+  panel.style.paddingBottom = '110px';
   panel.innerHTML = `
     <div class="dash-card vip-card" style="padding:16px; margin-bottom:14px; border-radius:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h2 style="font-size:1.1rem; margin:0; display:flex; align-items:center; gap:6px;">👑 VIP Owner Studio</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h2 style="font-size:1.15rem; margin:0; display:flex; align-items:center; gap:8px;">👑 VIP Owner Studio</h2>
         <span class="pill-btn" style="background:rgba(245,158,11,0.2); border:1px solid #fbbf24; color:#fbbf24; font-size:0.72rem; font-weight:700;">LIFETIME PASS</span>
       </div>
       
-      <div style="margin-bottom:16px;">
+      <div style="margin-bottom:18px;">
         <label style="display:block; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:6px;">Owner Username / Callsign</label>
         <div style="display:flex; gap:8px;">
           <input type="text" id="vip-username-input" value="${profile.username || 'Owner'}" style="flex:1; background:rgba(0,0,0,0.3); border:1px solid var(--border); color:#fff; padding:8px 12px; border-radius:8px; font-size:0.9rem;">
@@ -232,14 +237,14 @@ function mountVIPTab() {
       </div>
 
       <div>
-        <label style="display:block; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:8px;">App Background & Colors</label>
+        <label style="display:block; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:10px;">Select Theme & Background</label>
         <div id="vip-theme-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
       </div>
     </div>
   `;
   appShell.append(panel);
 
-  // Populate color theme cards
+  // Populate color theme cards inside VIP tab
   const grid = panel.querySelector('#vip-theme-grid');
   for (const [key, theme] of Object.entries(THEMES)) {
     const card = document.createElement('button');
@@ -275,7 +280,7 @@ function mountVIPTab() {
     setTimeout(() => { msg.style.display = 'none'; }, 2000);
   });
 
-  // Tab switching handler
+  // Tab switching: clicking VIP activates VIP tab and panel
   vipBtn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -283,7 +288,7 @@ function mountVIPTab() {
     panel.classList.add('active');
   });
 
-  // Also hook original tabs to hide VIP panel when switching away
+  // Clicking any other tab hides VIP panel
   document.querySelectorAll('.tab-btn:not(#tab-vip-btn)').forEach(btn => {
     btn.addEventListener('click', () => {
       vipBtn.classList.remove('active');
@@ -295,13 +300,13 @@ function mountVIPTab() {
 function setup() {
   enableFingerPinchZoom();
 
-  // Hide Pro Plans buttons from public visitors
+  // Hide Pro Plans button from public visitors
   document.getElementById('open-pro-plans')?.remove();
   document.querySelectorAll('.pro-entry').forEach(el => el.remove());
 
   // Secret Owner Pass Dialog
   const dialog = document.createElement('dialog');
-  dialog.className = 'pro-dialog';
+  dialog.className = 'pro-dialog owner-dialog';
   dialog.innerHTML = `
     <div class="pro-heading">
       <div><span class="pro-eyebrow">VIP OWNER ACCESS</span><h2>Owner Lifetime Pass</h2></div>
@@ -330,10 +335,10 @@ function setup() {
     const profile = JSON.parse(localStorage.getItem('aeron_user_v10') || 'null') || { username: 'Owner', phone: '' };
     localStorage.setItem('aeron_user_v10', JSON.stringify({ ...profile, verified: true }));
     msg.textContent = '👑 Lifetime Pass unlocked!';
-    setTimeout(() => location.reload(), 700);
+    setTimeout(() => location.reload(), 600);
   });
 
-  // Triple-tap on any AERON logo
+  // Triple-tap on any AERON logo opens owner unlock dialog
   let taps = 0, timer;
   document.querySelectorAll('.brand-logo').forEach(logo => logo.addEventListener('click', () => {
     taps += 1;
@@ -347,8 +352,16 @@ function setup() {
     }
   }));
 
-  // If Lifetime Pass is active: Mount 5th VIP tab & apply theme
+  // If Lifetime Pass is active: Dismiss overlay, mount 5th VIP tab, and apply theme
   if (hasOwnerPass(localStorage)) {
+    const overlay = document.getElementById('auth-overlay');
+    if (overlay) {
+      overlay.classList.remove('open');
+      overlay.style.display = 'none';
+    }
+    const trial = document.getElementById('trial-badge');
+    if (trial) trial.style.display = 'none';
+
     mountVIPTab();
     const currentTheme = localStorage.getItem(VIP_THEME_KEY) || 'gold';
     applyVIPTheme(currentTheme);
