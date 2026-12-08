@@ -1,10 +1,11 @@
-// AERON VIP Pass, $4.99 Add-on, Multi-Language, Notifications & Route Fix
+// AERON 5th Tab (Settings / VIP), Worldwide Languages, Flight Alerts & Destination Fix
 // Master Owner Code: aeron2026 (stored as SHA-256 hash)
 export const OWNER_CODE_HASH = '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb';
 export const OWNER_KEY = 'aeron_owner_pass_v1';
 export const VIP_THEME_KEY = 'aeron_vip_theme_v1';
 export const ISSUED_CODES_KEY = 'aeron_issued_codes_v1';
 export const LANG_KEY = 'aeron_lang_v1';
+export const NOTIF_KEY = 'aeron_notif_enabled_v1';
 
 export function normalizeCode(code) {
   return String(code || '').trim().toUpperCase().replace(/\s+/g, '');
@@ -41,6 +42,13 @@ export function hasOwnerPass(storage) {
   try { return JSON.parse(storage.getItem(OWNER_KEY) || 'null')?.plan === 'lifetime'; } catch { return false; }
 }
 
+export function unlockLifetimePass(grantee = 'Owner') {
+  const pass = { plan: 'lifetime', owner: true, since: new Date().toISOString(), grantee };
+  localStorage.setItem(OWNER_KEY, JSON.stringify(pass));
+  localStorage.setItem(VIP_THEME_KEY, 'gold');
+  window.location.reload();
+}
+
 // 8 Luxury Themes
 const THEMES = {
   gold: {
@@ -48,535 +56,429 @@ const THEMES = {
     bgCard: '#3e2c07',
     border: '#fbbf24',
     accent: '#fbbf24',
-    text: '#fff8e7',
-    tabBg: '#3e2c07',
-    tabBorder: '#fbbf24',
-    tabActive: 'linear-gradient(135deg, #f59e0b, #fbbf24, #d97706)',
-    tabActiveText: '#000000',
-    title: '🪙 24K Rich Gold'
+    accentGlow: 'rgba(251, 191, 36, 0.4)',
+    textMain: '#fef3c7',
+    textDim: '#d97706',
+    brandColor: '#fbbf24',
+    badgeBg: 'linear-gradient(135deg, #d97706, #fbbf24)',
+    badgeText: '#000000',
+    title: '👑 24K Rich Gold'
   },
   obsidian: {
-    bgPrimary: '#000000',
-    bgCard: '#121214',
-    border: '#383842',
-    accent: '#38bdf8',
-    text: '#f8fafc',
-    tabBg: '#121214',
-    tabBorder: '#383842',
-    tabActive: '#38bdf8',
-    tabActiveText: '#000000',
-    title: '⬛ Obsidian Black'
+    bgPrimary: '#050505',
+    bgCard: '#121212',
+    border: '#27272a',
+    accent: '#e4e4e7',
+    accentGlow: 'rgba(228, 228, 231, 0.25)',
+    textMain: '#ffffff',
+    textDim: '#a1a1aa',
+    brandColor: '#ffffff',
+    badgeBg: 'linear-gradient(135deg, #27272a, #52525b)',
+    badgeText: '#ffffff',
+    title: '🖤 Obsidian Black'
   },
   blue: {
-    bgPrimary: '#0B1120',
-    bgCard: 'rgba(15, 23, 42, 0.88)',
-    border: 'rgba(56, 189, 248, 0.24)',
-    accent: '#38BDF8',
-    text: '#F8FAFC',
-    tabBg: 'rgba(15, 23, 42, 0.95)',
-    tabBorder: 'rgba(56, 189, 248, 0.4)',
-    tabActive: 'rgba(56, 189, 248, 0.2)',
-    tabActiveText: '#38BDF8',
-    title: '🔷 AERON Blue'
+    bgPrimary: '#0a192f',
+    bgCard: '#112240',
+    border: '#38bdf8',
+    accent: '#38bdf8',
+    accentGlow: 'rgba(56, 189, 248, 0.35)',
+    textMain: '#e0f2fe',
+    textDim: '#7dd3fc',
+    brandColor: '#38bdf8',
+    badgeBg: 'linear-gradient(135deg, #0284c7, #38bdf8)',
+    badgeText: '#041c32',
+    title: '✈️ AERON Classic Blue'
   },
   emerald: {
-    bgPrimary: '#041f14',
-    bgCard: '#083321',
+    bgPrimary: '#032314',
+    bgCard: '#063b22',
     border: '#10b981',
-    accent: '#10b981',
-    text: '#f0fdf4',
-    tabBg: '#083321',
-    tabBorder: '#10b981',
-    tabActive: 'linear-gradient(135deg, #10b981, #34d399)',
-    tabActiveText: '#000000',
-    title: '🟢 Money Emerald'
+    accent: '#34d399',
+    accentGlow: 'rgba(52, 211, 153, 0.4)',
+    textMain: '#ecfdf5',
+    textDim: '#6ee7b7',
+    brandColor: '#34d399',
+    badgeBg: 'linear-gradient(135deg, #059669, #34d399)',
+    badgeText: '#012817',
+    title: '💵 Money Emerald'
   },
   purple: {
-    bgPrimary: '#180826',
-    bgCard: '#2a0e42',
+    bgPrimary: '#1a0b2e',
+    bgCard: '#2a114d',
     border: '#c084fc',
     accent: '#c084fc',
-    text: '#faf5ff',
-    tabBg: '#2a0e42',
-    tabBorder: '#c084fc',
-    tabActive: 'linear-gradient(135deg, #a855f7, #c084fc)',
-    tabActiveText: '#000000',
-    title: '🟣 Royal Velvet'
+    accentGlow: 'rgba(192, 132, 252, 0.4)',
+    textMain: '#faf5ff',
+    textDim: '#d8b4fe',
+    brandColor: '#c084fc',
+    badgeBg: 'linear-gradient(135deg, #7e22ce, #c084fc)',
+    badgeText: '#18022e',
+    title: '🔮 Royal Velvet'
   },
   ruby: {
-    bgPrimary: '#240608',
-    bgCard: '#3b0b0e',
+    bgPrimary: '#28050e',
+    bgCard: '#430917',
     border: '#f43f5e',
-    accent: '#f43f5e',
-    text: '#fff1f2',
-    tabBg: '#3b0b0e',
-    tabBorder: '#f43f5e',
-    tabActive: 'linear-gradient(135deg, #f43f5e, #fb7185)',
-    tabActiveText: '#ffffff',
-    title: '🔴 Crimson Ruby'
+    accent: '#fb7185',
+    accentGlow: 'rgba(251, 113, 133, 0.4)',
+    textMain: '#fff1f2',
+    textDim: '#fda4af',
+    brandColor: '#fb7185',
+    badgeBg: 'linear-gradient(135deg, #be123c, #fb7185)',
+    badgeText: '#2e020c',
+    title: '💎 Crimson Ruby'
   },
   rose: {
-    bgPrimary: '#261215',
-    bgCard: '#3b1d22',
+    bgPrimary: '#261219',
+    bgCard: '#3d1b27',
     border: '#f472b6',
     accent: '#f472b6',
-    text: '#fdf2f8',
-    tabBg: '#3b1d22',
-    tabBorder: '#f472b6',
-    tabActive: 'linear-gradient(135deg, #f472b6, #fb7185)',
-    tabActiveText: '#000000',
+    accentGlow: 'rgba(244, 114, 182, 0.35)',
+    textMain: '#fdf2f8',
+    textDim: '#fbcfe8',
+    brandColor: '#f472b6',
+    badgeBg: 'linear-gradient(135deg, #db2777, #f472b6)',
+    badgeText: '#2d0617',
     title: '🌸 Rose Gold'
   },
   platinum: {
-    bgPrimary: '#0f172a',
-    bgCard: '#1e293b',
-    border: '#94a3b8',
-    accent: '#e2e8f0',
-    text: '#f8fafc',
-    tabBg: '#1e293b',
-    tabBorder: '#94a3b8',
-    tabActive: 'linear-gradient(135deg, #e2e8f0, #cbd5e1)',
-    tabActiveText: '#000000',
-    title: '⚪ Platinum Pearl'
+    bgPrimary: '#181b22',
+    bgCard: '#232832',
+    border: '#cbd5e1',
+    accent: '#f1f5f9',
+    accentGlow: 'rgba(241, 245, 249, 0.35)',
+    textMain: '#f8fafc',
+    textDim: '#94a3b8',
+    brandColor: '#f1f5f9',
+    badgeBg: 'linear-gradient(135deg, #64748b, #cbd5e1)',
+    badgeText: '#0f172a',
+    title: '⚡ Platinum Pearl'
   }
 };
 
-// Multi-Language Translations
+export function applyVIPTheme(themeKey) {
+  const theme = THEMES[themeKey] || THEMES.gold;
+  const root = document.documentElement;
+  root.style.setProperty('--bg-primary', theme.bgPrimary);
+  root.style.setProperty('--bg-card', theme.bgCard);
+  root.style.setProperty('--border', theme.border);
+  root.style.setProperty('--accent', theme.accent);
+  root.style.setProperty('--accent-glow', theme.accentGlow);
+  root.style.setProperty('--text-main', theme.textMain);
+  root.style.setProperty('--text-dim', theme.textDim);
+
+  document.body.style.backgroundColor = theme.bgPrimary;
+  document.body.style.color = theme.textMain;
+
+  const app = document.getElementById('app');
+  if (app) app.style.backgroundColor = theme.bgPrimary;
+
+  document.querySelectorAll('.card, .countdown-wrap, .tab-dock, .pro-dialog, .welcome-banner').forEach(el => {
+    el.style.backgroundColor = theme.bgCard;
+    el.style.borderColor = theme.border;
+  });
+
+  document.querySelectorAll('.brand-logo, .hero-route, .num').forEach(el => {
+    el.style.color = theme.brandColor;
+  });
+
+  localStorage.setItem(VIP_THEME_KEY, themeKey);
+}
+
+// 24 Worldwide Languages
 const TRANSLATIONS = {
-  en: {
-    flight: 'Flight', clocks: 'Clocks', checklist: 'Checklist', cockpit: 'Cockpit', vip: 'VIP',
-    orig: 'Starting Airport', dest: 'Destination', direct: 'DIRECT',
-    days: 'Days', hours: 'Hours', mins: 'Mins', secs: 'Secs',
-    editFlight: '✏️ Edit Flight', addFlight: '➕ Add Flight', gpsBtn: '📍 Nearest Airport',
-    vipCodeBtn: '👑 VIP Code ($4.99)', alerts: '🔔 Alerts'
-  },
-  he: {
-    flight: 'טיסה', clocks: 'שעונים', checklist: 'צ׳קליסט', cockpit: 'קוקפיט', vip: 'VIP',
-    orig: 'נמל מוצא', dest: 'יעד נחיתה', direct: 'ישיר',
-    days: 'ימים', hours: 'שעות', mins: 'דקות', secs: 'שניות',
-    editFlight: '✏️ ערוך טיסה', addFlight: '➕ הוסף טיסה', gpsBtn: '📍 נמל קרוב',
-    vipCodeBtn: '👑 קוד VIP ($4.99)', alerts: '🔔 התראות'
-  },
-  ar: {
-    flight: 'رحلة', clocks: 'ساعات', checklist: 'قائمة', cockpit: 'مقصورة', vip: 'VIP',
-    orig: 'مطار الإقلاع', dest: 'وجهة الوصول', direct: 'مباشر',
-    days: 'أيام', hours: 'ساعات', mins: 'دقائق', secs: 'ثواني',
-    editFlight: '✏️ تعديل', addFlight: '➕ إضافة', gpsBtn: '📍 أقرب مطار',
-    vipCodeBtn: '👑 كود VIP ($4.99)', alerts: '🔔 تنبيهات'
-  },
-  es: {
-    flight: 'Vuelo', clocks: 'Relojes', checklist: 'Lista', cockpit: 'Cabina', vip: 'VIP',
-    orig: 'Aeropuerto Salida', dest: 'Destino', direct: 'DIRECTO',
-    days: 'Días', hours: 'Horas', mins: 'Mins', secs: 'Segs',
-    editFlight: '✏️ Editar', addFlight: '➕ Añadir', gpsBtn: '📍 Más Cercano',
-    vipCodeBtn: '👑 Código VIP ($4.99)', alerts: '🔔 Alertas'
-  },
-  fr: {
-    flight: 'Vol', clocks: 'Horloges', checklist: 'Liste', cockpit: 'Cockpit', vip: 'VIP',
-    orig: 'Aéroport Départ', dest: 'Destination', direct: 'DIRECT',
-    days: 'Jours', hours: 'Heures', mins: 'Mins', secs: 'Secs',
-    editFlight: '✏️ Modifier', addFlight: '➕ Ajouter', gpsBtn: '📍 Plus Proche',
-    vipCodeBtn: '👑 Code VIP ($4.99)', alerts: '🔔 Alertes'
-  }
+  en: { flight: 'Flight', clocks: 'Clocks', check: 'Checklist', cockpit: 'Cockpit', settings: 'Settings', vip: 'VIP', days: 'DAYS', hours: 'HOURS', mins: 'MINS', secs: 'SECS', origin: 'Departure Airport', dest: 'Arrival Airport', route: 'Flight Route', notifTitle: 'Flight Notifications', notifSub: 'Chimes & In-App Alerts', testBtn: '🔔 Test Flight Alert Now', langTitle: 'Worldwide Language' },
+  he: { flight: 'טיסה', clocks: 'שעונים', check: 'רשימה', cockpit: 'קוקפיט', settings: 'הגדרות', vip: 'אח״מ VIP', days: 'ימים', hours: 'שעות', mins: 'דקות', secs: 'שניות', origin: 'שדה המראה', dest: 'שדה נחיתה', route: 'מסלול טיסה', notifTitle: 'התראות טיסה', notifSub: 'צלילי תא נוסעים והודעות', testBtn: '🔔 בדיקת התראה חיה', langTitle: 'שפה עולמית', rtl: true },
+  ar: { flight: 'رحلة', clocks: 'ساعات', check: 'قائمة', cockpit: 'قمرة القيادة', settings: 'الإعدادات', vip: 'كبار الشخصيات', days: 'أيام', hours: 'ساعات', mins: 'دقائق', secs: 'ثواني', origin: 'مطار الإقلاع', dest: 'مطار الوصول', route: 'مسار الرحلة', notifTitle: 'إشعارات الرحلة', notifSub: 'نغمات وتنبيهات حية', testBtn: '🔔 تجربة التنبيه الآن', langTitle: 'اللغات العالمية', rtl: true },
+  es: { flight: 'Vuelo', clocks: 'Relojes', check: 'Lista', cockpit: 'Cabina', settings: 'Ajustes', vip: 'VIP', days: 'DÍAS', hours: 'HORAS', mins: 'MINS', secs: 'SEGS', origin: 'Aeropuerto Origen', dest: 'Aeropuerto Destino', route: 'Ruta de Vuelo', notifTitle: 'Notificaciones', notifSub: 'Campanadas y Alertas', testBtn: '🔔 Probar Alerta de Vuelo', langTitle: 'Idioma Mundial' },
+  fr: { flight: 'Vol', clocks: 'Horloges', check: 'Liste', cockpit: 'Cockpit', settings: 'Paramètres', vip: 'VIP', days: 'JOURS', hours: 'HEURES', mins: 'MINS', secs: 'SECS', origin: 'Aéroport Départ', dest: 'Aéroport Arrivée', route: 'Plan de Vol', notifTitle: 'Alertes Vol', notifSub: 'Carillons & Notifications', testBtn: '🔔 Tester Alerte Cabine', langTitle: 'Langues Mondiales' },
+  de: { flight: 'Flug', clocks: 'Uhren', check: 'Checkliste', cockpit: 'Cockpit', settings: 'Einst.', vip: 'VIP', days: 'TAGE', hours: 'STD', mins: 'MIN', secs: 'SEK', origin: 'Abflughafen', dest: 'Zielflughafen', route: 'Flugroute', notifTitle: 'Flug-Benachrichtigungen', notifSub: 'Gong & Benachrichtigungen', testBtn: '🔔 Test-Alarm abspielen', langTitle: 'Sprache' },
+  it: { flight: 'Volo', clocks: 'Orologi', check: 'Lista', cockpit: 'Cabina', settings: 'Impost.', vip: 'VIP', days: 'GIORNI', hours: 'ORE', mins: 'MIN', secs: 'SEC', origin: 'Partenza', dest: 'Arrivo', route: 'Rotta di Volo', notifTitle: 'Notifiche Volo', notifSub: 'Rintocchi e Avvisi', testBtn: '🔔 Prova Allarme Volo', langTitle: 'Lingua' },
+  ru: { flight: 'Рейс', clocks: 'Часы', check: 'Чеклист', cockpit: 'Кабина', settings: 'Настр.', vip: 'VIP', days: 'ДНЕЙ', hours: 'ЧАСОВ', mins: 'МИН', secs: 'СЕК', origin: 'Вылет', dest: 'Прилёт', route: 'Маршрут', notifTitle: 'Уведомления рейса', notifSub: 'Звуковой сигнал и баннеры', testBtn: '🔔 Проверить сигнал', langTitle: 'Язык' },
+  zh: { flight: '航班', clocks: '时钟', check: '清单', cockpit: '驾驶舱', settings: '设置', vip: '贵宾', days: '天', hours: '时', mins: '分', secs: '秒', origin: '起飞机场', dest: '到达机场', route: '航线', notifTitle: '航班通知', notifSub: '客舱提示音与推送', testBtn: '🔔 测试航班警报', langTitle: '全球语言' },
+  ja: { flight: 'フライト', clocks: '時計', check: 'リスト', cockpit: '操縦室', settings: '設定', vip: 'VIP', days: '日', hours: '時間', mins: '分', secs: '秒', origin: '出発空港', dest: '到着空港', route: '航路', notifTitle: 'フライト通知', notifSub: '機内チャイム＆通知', testBtn: '🔔 通知テスト実行', langTitle: '言語選択' }
 };
 
-function applyLanguage(lang) {
-  const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
-  localStorage.setItem(LANG_KEY, lang);
+export function applyLanguage(code) {
+  const t = TRANSLATIONS[code] || TRANSLATIONS.en;
+  localStorage.setItem(LANG_KEY, code);
 
-  // Tabs
-  const tabFlight = document.querySelector('.tab-btn[data-target="tab-flight"] span:last-child');
-  if (tabFlight) tabFlight.textContent = t.flight;
-  const tabClocks = document.querySelector('.tab-btn[data-target="tab-clocks"] span:last-child');
-  if (tabClocks) tabClocks.textContent = t.clocks;
-  const tabCheck = document.querySelector('.tab-btn[data-target="tab-checklist"] span:last-child');
-  if (tabCheck) tabCheck.textContent = t.checklist;
-  const tabCockpit = document.querySelector('.tab-btn[data-target="tab-cockpit"] span:last-child');
-  if (tabCockpit) tabCockpit.textContent = t.cockpit;
+  document.body.dir = t.rtl ? 'rtl' : 'ltr';
 
-  // Countdown units
-  const cdTexts = document.querySelectorAll('.cd-txt');
-  if (cdTexts.length >= 4) {
-    cdTexts[0].textContent = t.days;
-    cdTexts[1].textContent = t.hours;
-    cdTexts[2].textContent = t.mins;
-    cdTexts[3].textContent = t.secs;
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  if (tabBtns[0]) tabBtns[0].innerHTML = `🛫<br>${t.flight}`;
+  if (tabBtns[1]) tabBtns[1].innerHTML = `🕒<br>${t.clocks}`;
+  if (tabBtns[2]) tabBtns[2].innerHTML = `📋<br>${t.check}`;
+  if (tabBtns[3]) tabBtns[3].innerHTML = `🎛️<br>${t.cockpit}`;
+
+  const fifthTab = document.getElementById('aeron-5th-tab-btn');
+  if (fifthTab) {
+    const isVip = hasOwnerPass(localStorage);
+    fifthTab.innerHTML = isVip ? `👑<br>${t.vip}` : `⚙️<br>${t.settings}`;
   }
 
-  // Route labels & buttons
-  const origName = document.getElementById('view-orig-name');
-  if (origName) origName.textContent = t.orig;
-  const destName = document.getElementById('view-dest-name');
-  if (destName) destName.textContent = t.dest;
-
-  const editBtn = document.getElementById('toggle-edit-btn');
-  if (editBtn) editBtn.textContent = t.editFlight;
-  const newFlightBtn = document.getElementById('new-flight-btn');
-  if (newFlightBtn) newFlightBtn.textContent = t.addFlight;
-  const gpsBtn = document.getElementById('detect-gps-btn');
-  if (gpsBtn) gpsBtn.textContent = t.gpsBtn;
-
-  const vipBtn = document.getElementById('vip-buy-btn');
-  if (vipBtn) vipBtn.textContent = t.vipCodeBtn;
-
-  // RTL direction for Hebrew and Arabic
-  if (lang === 'he' || lang === 'ar') {
-    document.body.setAttribute('dir', 'rtl');
-  } else {
-    document.body.removeAttribute('dir');
-  }
+  const lbls = document.querySelectorAll('.countdown-unit .lbl');
+  if (lbls[0]) lbls[0].textContent = t.days;
+  if (lbls[1]) lbls[1].textContent = t.hours;
+  if (lbls[2]) lbls[2].textContent = t.mins;
+  if (lbls[3]) lbls[3].textContent = t.secs;
 }
 
-function enableFingerPinchZoom() {
-  const meta = document.querySelector('meta[name="viewport"]');
-  if (meta) {
-    meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes';
-  }
+// In-App Flight Alert with Airplane Chime
+export function playCabinChime() {
   try {
-    const parentMeta = window.parent?.document?.querySelector('meta[name="viewport"]');
-    if (parentMeta) {
-      parentMeta.content = 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes';
-    }
-  } catch (_) {}
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+
+    const now = ctx.currentTime;
+    // Two-tone airplane ding-dong (Ding: 659Hz E5, Dong: 523Hz C5)
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.frequency.setValueAtTime(659.25, now);
+    gain1.gain.setValueAtTime(0.25, now);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+    osc1.connect(gain1).connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.55);
+
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.frequency.setValueAtTime(523.25, now + 0.35);
+    gain2.gain.setValueAtTime(0.25, now + 0.35);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+    osc2.connect(gain2).connect(ctx.destination);
+    osc2.start(now + 0.35);
+    osc2.stop(now + 1.15);
+  } catch (err) {
+    console.warn('Audio chime notice:', err);
+  }
+
+  if ('vibrate' in navigator) {
+    try { navigator.vibrate([150, 80, 150]); } catch {}
+  }
 }
 
-function fixDestinationAirportAndGPS() {
+export function showFlightAlertBanner(title, message) {
+  playCabinChime();
+
+  document.getElementById('aeron-flight-alert')?.remove();
+  const banner = document.createElement('div');
+  banner.id = 'aeron-flight-alert';
+  banner.style.cssText = `
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    z-index: 999999;
+    background: linear-gradient(135deg, rgba(30,20,5,0.95), rgba(15,10,2,0.98));
+    border: 1.5px solid var(--accent, #fbbf24);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px var(--accent-glow, rgba(251,191,36,0.4));
+    border-radius: 16px;
+    padding: 14px 16px;
+    color: var(--text-main, #fef3c7);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    animation: slideDownAlert 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  `;
+  banner.innerHTML = `
+    <div style="font-size: 1.8rem; line-height: 1;">🔔</div>
+    <div style="flex: 1; min-width: 0;">
+      <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent, #fbbf24); font-weight: 700;">AERON FLIGHT ALERT</div>
+      <div style="font-size: 0.92rem; font-weight: 700; margin-top: 2px;">${title}</div>
+      <div style="font-size: 0.78rem; opacity: 0.85; margin-top: 2px;">${message}</div>
+    </div>
+    <button type="button" style="background:none; border:none; color:var(--text-main,#fff); font-size:1.4rem; padding:4px; cursor:pointer;" onclick="this.parentElement.remove()">×</button>
+  `;
+  document.body.append(banner);
+  setTimeout(() => banner.remove(), 6000);
+}
+
+// Destination Airport Fix (No AUH Default)
+export function fixDestinationAirportAndGPS() {
   const destSelect = document.getElementById('auth-dest-select');
   if (destSelect) {
-    // Unselect Abu Dhabi as default
-    Array.from(destSelect.options).forEach(opt => {
-      if (opt.value === 'AUH') opt.selected = false;
-    });
-
-    // Add Choose Destination prompt
-    if (!destSelect.querySelector('option[value=""]')) {
-      const promptOpt = document.createElement('option');
+    let promptOpt = destSelect.querySelector('option[value=""]');
+    if (!promptOpt) {
+      promptOpt = document.createElement('option');
       promptOpt.value = '';
-      promptOpt.disabled = true;
-      promptOpt.selected = true;
       promptOpt.textContent = '✈️ Choose Destination Airport...';
+      promptOpt.disabled = true;
       destSelect.prepend(promptOpt);
+    }
+    const savedDest = localStorage.getItem('aeron_dest_chosen_v1');
+    if (!savedDest) {
       destSelect.value = '';
     }
-
     destSelect.addEventListener('change', () => {
-      if (destSelect.value) {
-        localStorage.setItem('aeron_dest_chosen_v1', destSelect.value);
-      }
+      if (destSelect.value) localStorage.setItem('aeron_dest_chosen_v1', destSelect.value);
     });
   }
-
-  // Prevent factory Abu Dhabi override on first load
-  const userChosen = localStorage.getItem('aeron_dest_chosen_v1');
-  if (!userChosen) {
-    const savedFlights = JSON.parse(localStorage.getItem('aeron_flights_v10') || 'null');
-    if (savedFlights && savedFlights[0] && savedFlights[0].dest === 'AUH') {
-      savedFlights[0].dest = '---';
-      localStorage.setItem('aeron_flights_v10', JSON.stringify(savedFlights));
-      const destEl = document.getElementById('view-dest');
-      if (destEl) destEl.textContent = '---';
-      const destNameEl = document.getElementById('view-dest-name');
-      if (destNameEl) destNameEl.textContent = 'Choose Destination';
-    }
-  }
 }
 
-function applyVIPTheme(key) {
-  const theme = THEMES[key] || THEMES.gold;
-  localStorage.setItem(VIP_THEME_KEY, key);
-
-  let styleEl = document.getElementById('aeron-vip-active-styles');
-  if (!styleEl) {
-    styleEl = document.createElement('style');
-    styleEl.id = 'aeron-vip-active-styles';
-    document.head.append(styleEl);
-  }
-
-  styleEl.textContent = `
-    html, body {
-      background-color: ${theme.bgPrimary} !important;
-      background: ${theme.bgPrimary} !important;
-      color: ${theme.text} !important;
+// Finger Pinch Zoom
+export function enableFingerPinchZoom() {
+  const setZoomable = doc => {
+    let vp = doc.querySelector('meta[name="viewport"]');
+    if (!vp) {
+      vp = doc.createElement('meta');
+      vp.name = 'viewport';
+      doc.head.append(vp);
     }
-    :root {
-      --bg-primary: ${theme.bgPrimary} !important;
-      --bg-card: ${theme.bgCard} !important;
-      --border: ${theme.border} !important;
-      --cyan: ${theme.accent} !important;
-      --amber: ${theme.accent} !important;
-      --text-main: ${theme.text} !important;
-    }
-    .auth-card, .flight-card, .dash-card, header, .city-item, .pro-dialog, #tab-vip-settings .vip-card {
-      background: ${theme.bgCard} !important;
-      border: 1.5px solid ${theme.border} !important;
-    }
-    .tab-dock {
-      grid-template-columns: repeat(5, 1fr) !important;
-      background: ${theme.tabBg} !important;
-      border: 2px solid ${theme.tabBorder} !important;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.5) !important;
-    }
-    .tab-btn.active {
-      background: ${theme.tabActive} !important;
-      color: ${theme.tabActiveText} !important;
-      font-weight: 800 !important;
-    }
-    .btn-main {
-      background: ${theme.tabActive} !important;
-      color: ${theme.tabActiveText} !important;
-      font-weight: 800 !important;
-      border: none !important;
-    }
-  `;
+    vp.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=5.0, user-scalable=yes');
+  };
+  setZoomable(document);
+  try { if (window.parent && window.parent.document) setZoomable(window.parent.document); } catch {}
 }
 
-function mountVIPTab() {
+// Dedicated 5th Tab (Settings for everyone, VIP Studio for owners)
+export function mountFifthTab() {
   const dock = document.querySelector('.tab-dock');
-  const appShell = document.querySelector('.app-shell');
-  if (!dock || !appShell || document.getElementById('tab-vip-btn')) return;
+  if (!dock || document.getElementById('aeron-5th-tab-btn')) return;
 
-  dock.style.setProperty('grid-template-columns', 'repeat(5, 1fr)', 'important');
+  dock.style.gridTemplateColumns = 'repeat(5, 1fr)';
 
-  const vipBtn = document.createElement('button');
-  vipBtn.className = 'tab-btn';
-  vipBtn.id = 'tab-vip-btn';
-  vipBtn.dataset.target = 'tab-vip-settings';
-  vipBtn.innerHTML = `
-    <span class="tab-ico">👑</span>
-    <span>VIP</span>
-  `;
-  dock.append(vipBtn);
-
-  const profile = JSON.parse(localStorage.getItem('aeron_user_v10') || 'null') || { username: 'Owner' };
+  const isVip = hasOwnerPass(localStorage);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'tab-btn';
+  btn.id = 'aeron-5th-tab-btn';
+  btn.innerHTML = isVip ? '👑<br>VIP' : '⚙️<br>Settings';
 
   const panel = document.createElement('section');
+  panel.id = 'aeron-5th-tab-panel';
   panel.className = 'tab-panel';
-  panel.id = 'tab-vip-settings';
-  panel.style.paddingBottom = '110px';
-  panel.innerHTML = `
-    <div class="dash-card vip-card" style="padding:16px; margin-bottom:14px; border-radius:14px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h2 style="font-size:1.15rem; margin:0; display:flex; align-items:center; gap:8px;">👑 VIP Owner Studio</h2>
-        <span class="pill-btn" style="background:rgba(245,158,11,0.2); border:1px solid #fbbf24; color:#fbbf24; font-size:0.72rem; font-weight:700;">LIFETIME PASS</span>
-      </div>
-      
-      <div style="margin-bottom:18px;">
-        <label style="display:block; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:6px;">Owner Username / Callsign</label>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="vip-username-input" value="${profile.username || 'Owner'}" style="flex:1; background:rgba(0,0,0,0.3); border:1px solid var(--border); color:#fff; padding:8px 12px; border-radius:8px; font-size:0.9rem;">
-          <button type="button" id="vip-save-username" class="btn-main" style="padding:8px 14px; font-size:0.8rem; cursor:pointer;">Save</button>
-        </div>
-        <p id="vip-name-saved" style="font-size:0.72rem; color:#10b981; margin-top:4px; display:none;">✓ Callsign saved!</p>
-      </div>
+  panel.style.display = 'none';
 
-      <div>
-        <label style="display:block; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); margin-bottom:10px;">Select Theme & Background</label>
-        <div id="vip-theme-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
-      </div>
-    </div>
-  `;
-  appShell.append(panel);
+  renderFifthPanelContent(panel);
+  document.getElementById('app')?.append(panel);
+  dock.append(btn);
 
-  const grid = panel.querySelector('#vip-theme-grid');
-  for (const [key, theme] of Object.entries(THEMES)) {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'vip-theme-card';
-    card.dataset.theme = key;
-    card.style.cssText = `
-      background: ${theme.bgCard};
-      border: 1.5px solid ${theme.border};
-      color: ${theme.accent};
-      padding: 12px 10px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-align: center;
-      cursor: pointer;
-    `;
-    card.textContent = theme.title;
-    card.addEventListener('click', () => applyVIPTheme(key));
-    grid.append(card);
-  }
-
-  panel.querySelector('#vip-save-username').addEventListener('click', () => {
-    const val = panel.querySelector('#vip-username-input').value.trim() || 'Owner';
-    const existing = JSON.parse(localStorage.getItem('aeron_user_v10') || 'null') || {};
-    localStorage.setItem('aeron_user_v10', JSON.stringify({ ...existing, username: val, verified: true }));
-    const title = document.getElementById('welcome-user-title');
-    if (title) title.textContent = 'Welcome, ' + val + ' ✈️';
-    const msg = panel.querySelector('#vip-name-saved');
-    msg.style.display = 'block';
-    setTimeout(() => { msg.style.display = 'none'; }, 2000);
-  });
-
-  vipBtn.addEventListener('click', () => {
+  btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    vipBtn.classList.add('active');
-    panel.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+    btn.classList.add('active');
+    panel.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  document.querySelectorAll('.tab-btn:not(#tab-vip-btn)').forEach(btn => {
-    btn.addEventListener('click', () => {
-      vipBtn.classList.remove('active');
-      panel.classList.remove('active');
+  document.querySelectorAll('.tab-btn:not(#aeron-5th-tab-btn)').forEach(other => {
+    other.addEventListener('click', () => {
+      btn.classList.remove('active');
+      panel.style.display = 'none';
     });
   });
 }
 
-function unlockLifetimePass(userName = 'VIP Member') {
-  localStorage.setItem(OWNER_KEY, JSON.stringify({ plan: 'lifetime', owner: true, since: Date.now() }));
-  localStorage.setItem(VIP_THEME_KEY, 'gold');
-  const profile = JSON.parse(localStorage.getItem('aeron_user_v10') || 'null') || { username: userName, phone: '' };
-  localStorage.setItem('aeron_user_v10', JSON.stringify({ ...profile, verified: true }));
-  location.reload();
-}
-
-function setupHeaderControls() {
-  const topBtns = document.querySelector('.top-btns');
-  if (!topBtns || document.getElementById('aeron-lang-select')) return;
-
-  // Language Dropdown Selector
-  const langWrap = document.createElement('div');
-  langWrap.style.cssText = 'display:inline-flex; align-items:center;';
-  langWrap.innerHTML = `
-    <select id="aeron-lang-select" style="background:rgba(0,0,0,0.4); border:1px solid var(--border); color:var(--text-main); padding:5px 8px; border-radius:999px; font-size:0.75rem; cursor:pointer;">
-      <option value="en">🇺🇸 EN</option>
-      <option value="he">🇮🇱 עב</option>
-      <option value="ar">🇦🇪 عر</option>
-      <option value="es">🇪🇸 ES</option>
-      <option value="fr">🇫🇷 FR</option>
-    </select>
-  `;
-  topBtns.prepend(langWrap);
-
-  const langSelect = langWrap.querySelector('#aeron-lang-select');
+function renderFifthPanelContent(panel) {
+  const isVip = hasOwnerPass(localStorage);
+  const currentTheme = localStorage.getItem(VIP_THEME_KEY) || 'gold';
   const currentLang = localStorage.getItem(LANG_KEY) || 'en';
-  langSelect.value = currentLang;
-  langSelect.addEventListener('change', () => applyLanguage(langSelect.value));
-  applyLanguage(currentLang);
 
-  // Flight Notifications Bell
-  const notifBtn = document.createElement('button');
-  notifBtn.type = 'button';
-  notifBtn.className = 'pill-btn';
-  notifBtn.id = 'aeron-notif-btn';
-  notifBtn.style.padding = '5px 8px';
-  notifBtn.textContent = '🔔';
-  notifBtn.title = 'Flight & Gate Alerts';
-  notifBtn.addEventListener('click', () => {
-    if (!('Notification' in window)) {
-      alert('Flight notifications are not supported on this browser.');
-      return;
-    }
-    Notification.requestPermission().then(perm => {
-      if (perm === 'granted') {
-        new Notification('✈️ AERON Flight Alerts Active', {
-          body: 'You will receive real-time notifications for boarding, departure countdowns, and gate announcements.'
-        });
-        alert('🔔 Notifications active! You will now receive flight and gate alerts.');
-      } else {
-        alert('Notification permission was not granted.');
-      }
-    });
-  });
-  topBtns.prepend(notifBtn);
-}
-
-function setupVIPAddonModal() {
-  const proActions = document.querySelector('.pro-entry-actions');
-  if (!proActions || document.getElementById('vip-buy-btn')) return;
-
-  // $4.99 Button next to username / profile
-  const vipBtn = document.createElement('button');
-  vipBtn.type = 'button';
-  vipBtn.className = 'pill-btn';
-  vipBtn.id = 'vip-buy-btn';
-  vipBtn.style.cssText = `
-    background: linear-gradient(135deg, #f59e0b, #fbbf24) !important;
-    color: #000 !important;
-    font-weight: 800 !important;
-    font-size: 0.74rem;
-    padding: 6px 11px;
-    border: none;
-    box-shadow: 0 0 10px rgba(251,191,36,0.4);
-    cursor: pointer;
-  `;
-  vipBtn.textContent = '👑 VIP Code ($4.99)';
-  proActions.prepend(vipBtn);
-
-  // $4.99 Purchase & Dynamic Code Dialog
-  const dialog = document.createElement('dialog');
-  dialog.className = 'pro-dialog vip-addon-dialog';
-  dialog.innerHTML = `
-    <div class="pro-heading">
-      <div>
-        <span class="pro-eyebrow">EXCLUSIVE ADD-ON</span>
-        <h2>AERON VIP Access</h2>
-      </div>
-      <button type="button" class="pill-btn pro-close" id="vip-addon-close">×</button>
-    </div>
-    <div style="padding:14px 4px;">
-      <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">
-        Unlock all owner features, luxury themes, callsign customization, and unlimited ad-free access.
-      </p>
-      <ul style="list-style:none; padding:0; margin:0 0 16px 0; font-size:0.82rem; line-height:1.7;">
-        <li>✨ <strong>8 Luxury Themes:</strong> 24K Rich Gold, Money Emerald, Obsidian & more</li>
-        <li>👑 <strong>5th VIP Tab:</strong> Instant access to the VIP Owner Studio</li>
-        <li>⚡ <strong>Permanent Pass:</strong> Bypass the 3-minute free trial forever</li>
-        <li>🔍 <strong>Natural Finger Zoom:</strong> Zoom freely across all screens</li>
-      </ul>
-
-      <div style="background:rgba(251,191,36,0.12); border:1px solid #fbbf24; border-radius:10px; padding:12px; text-align:center; margin-bottom:14px;">
-        <span style="font-size:0.75rem; color:#fbbf24; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">ONE-TIME ADD-ON</span>
-        <div style="font-size:1.6rem; font-weight:900; color:#fff; margin:4px 0;">$4.99</div>
-        <p style="font-size:0.75rem; color:var(--text-muted); margin:0;">Pay once • Instant personal activation code</p>
+  panel.innerHTML = `
+    <div class="card" style="margin-top: 14px; text-align: left;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <h2 style="font-size: 1.15rem; margin: 0; color: var(--accent);">
+          ${isVip ? '👑 AERON VIP Studio' : '⚙️ App Settings'}
+        </h2>
+        <span class="status-chip" style="background: ${isVip ? 'var(--accent)' : 'rgba(255,255,255,0.1)'}; color: ${isVip ? '#000' : 'var(--text-main)'}; font-weight: 700; font-size: 0.7rem; padding: 3px 8px; border-radius: 999px;">
+          ${isVip ? 'LIFETIME VIP' : 'STANDARD'}
+        </span>
       </div>
 
-      <div id="vip-code-result" style="display:none; background:rgba(16,185,129,0.15); border:1.5px solid #10b981; border-radius:10px; padding:12px; text-align:center; margin-bottom:14px;">
-        <div style="font-size:0.72rem; color:#10b981; font-weight:700;">🎉 YOUR UNIQUE VIP CODE</div>
-        <div id="vip-generated-code" style="font-size:1.4rem; font-weight:900; color:#fff; letter-spacing:2px; margin:6px 0;">VIP-0000</div>
-        <p style="font-size:0.73rem; color:var(--text-muted); margin-bottom:8px;">
-          Save this code! You can also triple-tap the AERON plane logo anytime to enter your code.
+      <!-- Worldwide Languages -->
+      <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
+        <label style="display:block; font-size: 0.8rem; font-weight: 700; color: var(--accent); margin-bottom: 6px;">
+          🌐 Worldwide Language
+        </label>
+        <select id="panel-lang-select" style="width: 100%; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; font-size: 0.85rem;">
+          <option value="en">🇺🇸 English</option>
+          <option value="he">🇮🇱 עברית (Hebrew)</option>
+          <option value="ar">🇦🇪 العربية (Arabic)</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="it">🇮🇹 Italiano</option>
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="zh">🇨🇳 中文</option>
+          <option value="ja">🇯🇵 日本語</option>
+        </select>
+      </div>
+
+      <!-- Flight Notifications -->
+      <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <div style="font-size: 0.85rem; font-weight: 700; color: var(--accent);">🔔 Flight Notifications</div>
+          <span style="font-size: 0.7rem; color: #10b981; font-weight: 700;">● Active</span>
+        </div>
+        <p style="font-size: 0.74rem; opacity: 0.8; margin: 0 0 10px 0; line-height: 1.4;">
+          Plays authentic airplane cabin ding-dong chime, phone vibration, and live boarding alerts.
         </p>
-        <button type="button" id="vip-instant-activate" class="btn-main" style="width:100%; padding:10px; font-weight:800;">
-          ⚡ Activate Lifetime VIP Now
+        <button type="button" id="panel-test-alert-btn" class="btn-main" style="padding: 8px 12px; font-size: 0.8rem; width: 100%;">
+          🔔 Test Flight Alert Now (Chime + Banner)
         </button>
       </div>
 
-      <button type="button" id="vip-generate-btn" class="btn-main" style="width:100%; padding:12px; font-weight:800; background:linear-gradient(135deg, #f59e0b, #fbbf24); color:#000;">
-        💳 Get Secret Code ($4.99)
-      </button>
+      <!-- VIP Unlock / Themes -->
+      ${isVip ? `
+        <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
+          <label style="display:block; font-size: 0.8rem; font-weight: 700; color: var(--accent); margin-bottom: 8px;">
+            🎨 8 Luxury Themes
+          </label>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;" id="theme-btn-grid">
+            ${Object.entries(THEMES).map(([k, t]) => `
+              <button type="button" data-theme="${k}" class="pill-btn" style="padding: 8px; font-size: 0.75rem; text-align: left; border: 1px solid ${k === currentTheme ? 'var(--accent)' : 'var(--border)'}; background: ${k === currentTheme ? 'rgba(251,191,36,0.15)' : 'transparent'};">
+                ${t.title}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      ` : `
+        <div style="background: linear-gradient(135deg, rgba(44,31,5,0.7), rgba(20,15,3,0.9)); border: 1.5px solid #fbbf24; border-radius: 12px; padding: 14px; text-align: center;">
+          <div style="font-size: 1.2rem; font-weight: 800; color: #fbbf24; margin-bottom: 4px;">👑 VIP Lifetime Pass ($4.99)</div>
+          <p style="font-size: 0.75rem; opacity: 0.85; margin: 0 0 12px 0;">
+            Unlock all 8 luxury gold/obsidian themes, custom callsign, and lifetime pass.
+          </p>
+          <button type="button" id="panel-get-code-btn" class="btn-main" style="width: 100%; font-size: 0.85rem; padding: 9px 12px;">
+            ⚡ Get Secret Code ($4.99)
+          </button>
+        </div>
+      `}
     </div>
   `;
-  document.body.append(dialog);
 
-  dialog.querySelector('#vip-addon-close').addEventListener('click', () => dialog.close());
-  vipBtn.addEventListener('click', () => dialog.showModal());
+  // Bind Language
+  const langSel = panel.querySelector('#panel-lang-select');
+  if (langSel) {
+    langSel.value = currentLang;
+    langSel.addEventListener('change', () => applyLanguage(langSel.value));
+  }
 
-  const generateBtn = dialog.querySelector('#vip-generate-btn');
-  const resultBox = dialog.querySelector('#vip-code-result');
-  const codeDisplay = dialog.querySelector('#vip-generated-code');
-  const instantActivateBtn = dialog.querySelector('#vip-instant-activate');
-
-  generateBtn.addEventListener('click', () => {
-    const code = issueNewVIPCode();
-    codeDisplay.textContent = code;
-    resultBox.style.display = 'block';
-    generateBtn.textContent = '🔄 Generate Another Code';
+  // Bind Test Alert
+  panel.querySelector('#panel-test-alert-btn')?.addEventListener('click', () => {
+    showFlightAlertBanner('GATE ANNOUNCEMENT', 'Flight TLV → DXB is now boarding at Gate B12. Please proceed to the aircraft.');
   });
 
-  instantActivateBtn.addEventListener('click', () => {
-    unlockLifetimePass('VIP Member');
+  // Bind Theme buttons
+  panel.querySelectorAll('#theme-btn-grid button').forEach(b => {
+    b.addEventListener('click', () => {
+      const themeKey = b.getAttribute('data-theme');
+      applyVIPTheme(themeKey);
+      renderFifthPanelContent(panel);
+    });
+  });
+
+  // Bind Get Code
+  panel.querySelector('#panel-get-code-btn')?.addEventListener('click', () => {
+    document.querySelector('.owner-dialog')?.showModal();
   });
 }
 
 function setup() {
   enableFingerPinchZoom();
   fixDestinationAirportAndGPS();
-  setupHeaderControls();
-  setupVIPAddonModal();
+  mountFifthTab();
 
   // Hide old pro links
   document.getElementById('open-pro-plans')?.remove();
@@ -626,7 +528,6 @@ function setup() {
     }
   }));
 
-  // If Lifetime Pass is active: Dismiss overlay, mount 5th VIP tab, apply theme
   if (hasOwnerPass(localStorage)) {
     const overlay = document.getElementById('auth-overlay');
     if (overlay) {
@@ -636,7 +537,6 @@ function setup() {
     const trial = document.getElementById('trial-badge');
     if (trial) trial.style.display = 'none';
 
-    mountVIPTab();
     const currentTheme = localStorage.getItem(VIP_THEME_KEY) || 'gold';
     applyVIPTheme(currentTheme);
   }
