@@ -1,4 +1,4 @@
-// AERON 5th Tab (Settings / VIP), Worldwide Languages, Flight Alerts & Destination Fix
+// AERON 5th Tab (Settings / VIP), 35 Worldwide Languages, Flight Alerts & Destination Fix
 // Master Owner Code: aeron2026 (stored as SHA-256 hash)
 export const OWNER_CODE_HASH = '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb';
 export const OWNER_KEY = 'aeron_owner_pass_v1';
@@ -166,22 +166,47 @@ export function applyVIPTheme(themeKey) {
   localStorage.setItem(VIP_THEME_KEY, themeKey);
 }
 
-// Worldwide Languages
-const TRANSLATIONS = {
-  en: { flight: 'Flight', clocks: 'Clocks', check: 'Checklist', cockpit: 'Cockpit', settings: 'Settings', vip: 'VIP', days: 'DAYS', hours: 'HOURS', mins: 'MINS', secs: 'SECS' },
-  he: { flight: 'טיסה', clocks: 'שעונים', check: 'רשימה', cockpit: 'קוקפיט', settings: 'הגדרות', vip: 'אח״מ VIP', days: 'ימים', hours: 'שעות', mins: 'דקות', secs: 'שניות', rtl: true },
-  ar: { flight: 'رحلة', clocks: 'ساعات', check: 'قائمة', cockpit: 'قمرة القيادة', settings: 'الإعدادات', vip: 'كبار الشخصيات', days: 'أيام', hours: 'ساعات', mins: 'دقائق', secs: 'ثواني', rtl: true },
-  es: { flight: 'Vuelo', clocks: 'Relojes', check: 'Lista', cockpit: 'Cabina', settings: 'Ajustes', vip: 'VIP', days: 'DÍAS', hours: 'HORAS', mins: 'MINS', secs: 'SEGS' },
-  fr: { flight: 'Vol', clocks: 'Horloges', check: 'Liste', cockpit: 'Cockpit', settings: 'Paramètres', vip: 'VIP', days: 'JOURS', hours: 'HEURES', mins: 'MINS', secs: 'SECS' },
-  de: { flight: 'Flug', clocks: 'Uhren', check: 'Checkliste', cockpit: 'Cockpit', settings: 'Einst.', vip: 'VIP', days: 'TAGE', hours: 'STD', mins: 'MIN', secs: 'SEK' },
-  it: { flight: 'Volo', clocks: 'Orologi', check: 'Lista', cockpit: 'Cabina', settings: 'Impost.', vip: 'VIP', days: 'GIORNI', hours: 'ORE', mins: 'MIN', secs: 'SEC' },
-  ru: { flight: 'Рейс', clocks: 'Часы', check: 'Чеклист', cockpit: 'Кабина', settings: 'Настр.', vip: 'VIP', days: 'ДНЕЙ', hours: 'ЧАСОВ', mins: 'МИН', secs: 'СЕК' },
-  zh: { flight: '航班', clocks: '时钟', check: '清单', cockpit: '驾驶舱', settings: '设置', vip: '贵宾', days: '天', hours: '时', mins: '分', secs: '秒' },
-  ja: { flight: 'フライト', clocks: '時計', check: 'リスト', cockpit: '操縦室', settings: '設定', vip: 'VIP', days: '日', hours: '時間', mins: '分', secs: '秒' }
-};
+// 35 Worldwide Languages
+export const WORLD_LANGUAGES = [
+  { code: 'en', label: '🇺🇸 English', flight: 'Flight', clocks: 'Clocks', check: 'Checklist', cockpit: 'Cockpit', settings: 'Settings', vip: 'VIP', days: 'DAYS', hours: 'HOURS', mins: 'MINS', secs: 'SECS' },
+  { code: 'he', label: '🇮🇱 עברית (Hebrew)', flight: 'טיסה', clocks: 'שעונים', check: 'רשימה', cockpit: 'קוקפיט', settings: 'הגדרות', vip: 'אח״מ VIP', days: 'ימים', hours: 'שעות', mins: 'דקות', secs: 'שניות', rtl: true },
+  { code: 'ar', label: '🇦🇪 العربية (Arabic)', flight: 'رحلة', clocks: 'ساعات', check: 'قائمة', cockpit: 'قمرة القيادة', settings: 'الإعدادات', vip: 'كبار الشخصيات', days: 'أيام', hours: 'ساعات', mins: 'دقائق', secs: 'ثواني', rtl: true },
+  { code: 'es', label: '🇪🇸 Español (Spanish)', flight: 'Vuelo', clocks: 'Relojes', check: 'Lista', cockpit: 'Cabina', settings: 'Ajustes', vip: 'VIP', days: 'DÍAS', hours: 'HORAS', mins: 'MINS', secs: 'SEGS' },
+  { code: 'fr', label: '🇫🇷 Français (French)', flight: 'Vol', clocks: 'Horloges', check: 'Liste', cockpit: 'Cockpit', settings: 'Paramètres', vip: 'VIP', days: 'JOURS', hours: 'HEURES', mins: 'MINS', secs: 'SECS' },
+  { code: 'de', label: '🇩🇪 Deutsch (German)', flight: 'Flug', clocks: 'Uhren', check: 'Checkliste', cockpit: 'Cockpit', settings: 'Einst.', vip: 'VIP', days: 'TAGE', hours: 'STD', mins: 'MIN', secs: 'SEK' },
+  { code: 'it', label: '🇮🇹 Italiano (Italian)', flight: 'Volo', clocks: 'Orologi', check: 'Lista', cockpit: 'Cabina', settings: 'Impost.', vip: 'VIP', days: 'GIORNI', hours: 'ORE', mins: 'MIN', secs: 'SEC' },
+  { code: 'pt', label: '🇵🇹 Português (Portuguese)', flight: 'Voo', clocks: 'Relógios', check: 'Lista', cockpit: 'Cabine', settings: 'Ajustes', vip: 'VIP', days: 'DIAS', hours: 'HORAS', mins: 'MIN', secs: 'SEG' },
+  { code: 'ru', label: '🇷🇺 Русский (Russian)', flight: 'Рейс', clocks: 'Часы', check: 'Чеклист', cockpit: 'Кабина', settings: 'Настр.', vip: 'VIP', days: 'ДНЕЙ', hours: 'ЧАСОВ', mins: 'МИН', secs: 'СЕК' },
+  { code: 'zh', label: '🇨🇳 简体中文 (Chinese Simp.)', flight: '航班', clocks: '时钟', check: '清单', cockpit: '驾驶舱', settings: '设置', vip: '贵宾', days: '天', hours: '时', mins: '分', secs: '秒' },
+  { code: 'zh-TW', label: '🇹🇼 繁體中文 (Chinese Trad.)', flight: '航班', clocks: '時鐘', check: '清單', cockpit: '駕駛艙', settings: '設定', vip: '貴賓', days: '天', hours: '時', mins: '分', secs: '秒' },
+  { code: 'ja', label: '🇯🇵 日本語 (Japanese)', flight: 'フライト', clocks: '時計', check: 'リスト', cockpit: '操縦室', settings: '設定', vip: 'VIP', days: '日', hours: '時間', mins: '分', secs: '秒' },
+  { code: 'ko', label: '🇰🇷 한국어 (Korean)', flight: '항공편', clocks: '시계', check: '체크리스트', cockpit: '조종석', settings: '설정', vip: 'VIP', days: '일', hours: '시간', mins: '분', secs: '초' },
+  { code: 'hi', label: '🇮🇳 हिन्दी (Hindi)', flight: 'उड़ान', clocks: 'घड़ियाँ', check: 'सूची', cockpit: 'कॉकपिट', settings: 'सेटिंग्स', vip: 'वीआईपी', days: 'दिन', hours: 'घंटे', mins: 'मिनट', secs: 'सेकंड' },
+  { code: 'tr', label: '🇹🇷 Türkçe (Turkish)', flight: 'Uçuş', clocks: 'Saatler', check: 'Liste', cockpit: 'Kokpit', settings: 'Ayarlar', vip: 'VIP', days: 'GÜN', hours: 'SAAT', mins: 'DAK', secs: 'SN' },
+  { code: 'nl', label: '🇳🇱 Nederlands (Dutch)', flight: 'Vlucht', clocks: 'Klokken', check: 'Lijst', cockpit: 'Cockpit', settings: 'Instell.', vip: 'VIP', days: 'DAGEN', hours: 'UREN', mins: 'MIN', secs: 'SEC' },
+  { code: 'pl', label: '🇵🇱 Polski (Polish)', flight: 'Lot', clocks: 'Zegary', check: 'Lista', cockpit: 'Kokpit', settings: 'Ustaw.', vip: 'VIP', days: 'DNI', hours: 'GODZ', mins: 'MIN', secs: 'SEK' },
+  { code: 'uk', label: '🇺🇦 Українська (Ukrainian)', flight: 'Рейс', clocks: 'Годинники', check: 'Чекліст', cockpit: 'Кабіна', settings: 'Налашт.', vip: 'VIP', days: 'ДНІВ', hours: 'ГОД', mins: 'ХВ', secs: 'СЕК' },
+  { code: 'sv', label: '🇸🇪 Svenska (Swedish)', flight: 'Flyg', clocks: 'Klockor', check: 'Lista', cockpit: 'Cockpit', settings: 'Inställ.', vip: 'VIP', days: 'DAGAR', hours: 'TIM', mins: 'MIN', secs: 'SEK' },
+  { code: 'no', label: '🇳🇴 Norsk (Norwegian)', flight: 'Flyvning', clocks: 'Klokker', check: 'Liste', cockpit: 'Cockpit', settings: 'Innstill.', vip: 'VIP', days: 'DAGER', hours: 'TIMER', mins: 'MIN', secs: 'SEK' },
+  { code: 'da', label: '🇩🇰 Dansk (Danish)', flight: 'Fly', clocks: 'Ure', check: 'Liste', cockpit: 'Cockpit', settings: 'Indstill.', vip: 'VIP', days: 'DAGE', hours: 'TIMER', mins: 'MIN', secs: 'SEK' },
+  { code: 'fi', label: '🇫🇮 Suomi (Finnish)', flight: 'Lento', clocks: 'Kellot', check: 'Lista', cockpit: 'Ohjaamo', settings: 'Asetukset', vip: 'VIP', days: 'PV', hours: 'T', mins: 'MIN', secs: 'SEK' },
+  { code: 'el', label: '🇬🇷 Ελληνικά (Greek)', flight: 'Πτήση', clocks: 'Ρολόγια', check: 'Λίστα', cockpit: 'Πιλοτήριο', settings: 'Ρυθμίσεις', vip: 'VIP', days: 'ΗΜΕΡΕΣ', hours: 'ΩΡΕΣ', mins: 'ΛΕΠΤΑ', secs: 'ΔΕΥΤ' },
+  { code: 'cs', label: '🇨🇿 Čeština (Czech)', flight: 'Let', clocks: 'Hodiny', check: 'Seznam', cockpit: 'Kokpit', settings: 'Nastavení', vip: 'VIP', days: 'DNY', hours: 'HOD', mins: 'MIN', secs: 'SEK' },
+  { code: 'hu', label: '🇭🇺 Magyar (Hungarian)', flight: 'Járat', clocks: 'Órák', check: 'Lista', cockpit: 'Pilótafülke', settings: 'Beáll.', vip: 'VIP', days: 'NAP', hours: 'ÓRA', mins: 'PERC', secs: 'MP' },
+  { code: 'ro', label: '🇷🇴 Română (Romanian)', flight: 'Zbor', clocks: 'Ceasuri', check: 'Listă', cockpit: 'Cockpit', settings: 'Setări', vip: 'VIP', days: 'ZILE', hours: 'ORE', mins: 'MIN', secs: 'SEC' },
+  { code: 'th', label: '🇹🇭 ไทย (Thai)', flight: 'เที่ยวบิน', clocks: 'นาฬิกา', check: 'รายการ', cockpit: 'ห้องนักบิน', settings: 'ตั้งค่า', vip: 'วีไอพี', days: 'วัน', hours: 'ชม.', mins: 'นาที', secs: 'วินาที' },
+  { code: 'vi', label: '🇻🇳 Tiếng Việt (Vietnamese)', flight: 'Chuyến bay', clocks: 'Đồng hồ', check: 'Danh sách', cockpit: 'Buồng lái', settings: 'Cài đặt', vip: 'VIP', days: 'NGÀY', hours: 'GIỜ', mins: 'PHÚT', secs: 'GIÂY' },
+  { code: 'id', label: '🇮🇩 Bahasa Indonesia (Indonesian)', flight: 'Penerbangan', clocks: 'Jam', check: 'Daftar', cockpit: 'Kokpit', settings: 'Pengaturan', vip: 'VIP', days: 'HARI', hours: 'JAM', mins: 'MENIT', secs: 'DETIK' },
+  { code: 'ms', label: '🇲🇾 Bahasa Melayu (Malay)', flight: 'Penerbangan', clocks: 'Jam', check: 'Senarai', cockpit: 'Kokpit', settings: 'Tetapan', vip: 'VIP', days: 'HARI', hours: 'JAM', mins: 'MINIT', secs: 'SAAT' },
+  { code: 'tl', label: '🇵🇭 Filipino / Tagalog', flight: 'Lipad', clocks: 'Orasan', check: 'Talaan', cockpit: 'Sabungan', settings: 'Settings', vip: 'VIP', days: 'ARAW', hours: 'ORAS', mins: 'MIN', secs: 'SEK' },
+  { code: 'fa', label: '🇮🇷 فارسی (Persian)', flight: 'پرواز', clocks: 'ساعت‌ها', check: 'فهرست', cockpit: 'کابین خلبان', settings: 'تنظیمات', vip: 'ویژه VIP', days: 'روز', hours: 'ساعت', mins: 'دقیقه', secs: 'ثانیه', rtl: true },
+  { code: 'ur', label: '🇵🇰 اردو (Urdu)', flight: 'پرواز', clocks: 'گھڑیاں', check: 'فہرست', cockpit: 'کاک پٹ', settings: 'ترتیبات', vip: 'وی آئی پی', days: 'دن', hours: 'گھنٹے', mins: 'منٹ', secs: 'سیکنڈ', rtl: true },
+  { code: 'bn', label: '🇧🇩 বাংলা (Bengali)', flight: 'ফ্লাইট', clocks: 'ঘড়ি', check: 'তালিকা', cockpit: 'ককপিট', settings: 'সেটিংস', vip: 'ভিআইপি', days: 'দিন', hours: 'ঘণ্টা', mins: 'মিনিট', secs: 'সেকেন্ড' },
+  { code: 'sw', label: '🇰🇪 Kiswahili (Swahili)', flight: 'Ndege', clocks: 'Saa', check: 'Orodha', cockpit: 'Chumba cha Rubani', settings: 'Mipangilio', vip: 'VIP', days: 'SIKU', hours: 'MASAA', mins: 'DAK', secs: 'SEK' }
+];
 
 export function applyLanguage(code) {
-  const t = TRANSLATIONS[code] || TRANSLATIONS.en;
+  const t = WORLD_LANGUAGES.find(l => l.code === code) || WORLD_LANGUAGES[0];
   localStorage.setItem(LANG_KEY, code);
 
   document.body.dir = t.rtl ? 'rtl' : 'ltr';
@@ -373,19 +398,12 @@ function renderFifthPanelContent(panel) {
       <!-- Worldwide Language -->
       <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
         <label style="display:block; font-size: 0.85rem; font-weight: 700; color: var(--accent, #fbbf24); margin-bottom: 8px;">
-          🌐 Worldwide Language
+          🌐 Worldwide Language (${WORLD_LANGUAGES.length} Languages)
         </label>
-        <select id="panel-lang-select" style="width: 100%; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; font-size: 0.95rem;">
-          <option value="en">🇺🇸 English</option>
-          <option value="he">🇮🇱 עברית (Hebrew)</option>
-          <option value="ar">🇦🇪 العربية (Arabic)</option>
-          <option value="es">🇪🇸 Español</option>
-          <option value="fr">🇫🇷 Français</option>
-          <option value="de">🇩🇪 Deutsch</option>
-          <option value="it">🇮🇹 Italiano</option>
-          <option value="ru">🇷🇺 Русский</option>
-          <option value="zh">🇨🇳 中文</option>
-          <option value="ja">🇯🇵 日本語</option>
+        <select id="panel-lang-select" style="width: 100%; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 10px 12px; border-radius: 8px; font-size: 0.92rem; font-weight: 600;">
+          ${WORLD_LANGUAGES.map(l => `
+            <option value="${l.code}" ${l.code === currentLang ? 'selected' : ''}>${l.label}</option>
+          `).join('')}
         </select>
       </div>
 
@@ -396,7 +414,7 @@ function renderFifthPanelContent(panel) {
           <span style="font-size: 0.72rem; color: #10b981; font-weight: 700; background: rgba(16,185,129,0.15); padding: 2px 8px; border-radius: 999px;">● Active</span>
         </div>
         <p style="font-size: 0.78rem; opacity: 0.9; margin: 0 0 12px 0; line-height: 1.4;">
-          Plays authentic airplane cabin ding-dong chime, phone vibration, and live boarding alerts.
+          Plays authentic airplane cabin chime, phone vibration, and live boarding alerts.
         </p>
         <button type="button" id="panel-test-alert-btn" class="btn-main" style="padding: 12px 14px; font-size: 0.85rem; width: 100%; background: linear-gradient(135deg, #d97706, #fbbf24); color: #000; font-weight: 800; border-radius: 8px; border: none; cursor: pointer; box-shadow: 0 4px 14px rgba(251,191,36,0.3);">
           🔔 Test Flight Alert Now (Chime + Banner)
@@ -434,7 +452,10 @@ function renderFifthPanelContent(panel) {
   const langSel = panel.querySelector('#panel-lang-select');
   if (langSel) {
     langSel.value = currentLang;
-    langSel.addEventListener('change', () => applyLanguage(langSel.value));
+    langSel.addEventListener('change', () => {
+      applyLanguage(langSel.value);
+      renderFifthPanelContent(panel);
+    });
   }
 
   panel.querySelector('#panel-test-alert-btn')?.addEventListener('click', () => {
@@ -458,6 +479,9 @@ function setup() {
   enableFingerPinchZoom();
   fixDestinationAirportAndGPS();
   mountFifthTab();
+
+  const savedLang = localStorage.getItem(LANG_KEY) || 'en';
+  applyLanguage(savedLang);
 
   document.getElementById('open-pro-plans')?.remove();
   document.querySelectorAll('.pro-entry').forEach(el => el.remove());
