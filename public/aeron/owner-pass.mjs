@@ -166,7 +166,7 @@ export function applyVIPTheme(themeKey) {
   localStorage.setItem(VIP_THEME_KEY, themeKey);
 }
 
-// 24 Worldwide Languages
+// Worldwide Languages
 const TRANSLATIONS = {
   en: { flight: 'Flight', clocks: 'Clocks', check: 'Checklist', cockpit: 'Cockpit', settings: 'Settings', vip: 'VIP', days: 'DAYS', hours: 'HOURS', mins: 'MINS', secs: 'SECS' },
   he: { flight: 'טיסה', clocks: 'שעונים', check: 'רשימה', cockpit: 'קוקפיט', settings: 'הגדרות', vip: 'אח״מ VIP', days: 'ימים', hours: 'שעות', mins: 'דקות', secs: 'שניות', rtl: true },
@@ -308,7 +308,7 @@ export function enableFingerPinchZoom() {
   try { if (window.parent && window.parent.document) setZoomable(window.parent.document); } catch {}
 }
 
-// Dedicated 5th Tab (Mounted cleanly into .app-shell)
+// Dedicated 5th Tab (Mounted cleanly into .app-shell with safe switching)
 export function mountFifthTab() {
   const dock = document.querySelector('.tab-dock');
   const shell = document.querySelector('.app-shell');
@@ -332,23 +332,24 @@ export function mountFifthTab() {
   shell.append(panel);
   dock.append(btn);
 
+  // When tapping the 5th Tab (VIP / Settings)
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-panel').forEach(p => {
       p.classList.remove('active');
-      p.style.display = 'none';
+      p.style.removeProperty('display');
     });
     btn.classList.add('active');
     panel.classList.add('active');
-    panel.style.display = 'flex';
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
+  // When tapping any original tab (Flight, Clocks, Checklist, Cockpit)
   document.querySelectorAll('.tab-btn:not(#aeron-5th-tab-btn)').forEach(other => {
     other.addEventListener('click', () => {
       btn.classList.remove('active');
       panel.classList.remove('active');
-      panel.style.display = 'none';
+      document.querySelectorAll('.tab-panel').forEach(p => p.style.removeProperty('display'));
     });
   });
 }
