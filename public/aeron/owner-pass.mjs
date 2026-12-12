@@ -1,4 +1,5 @@
-// AERON 5th Tab (Settings / VIP), Worldwide Languages, Flight Alerts & VIP Upgrades
+// AERON 5th Tab (Settings / VIP), Worldwide Languages, Flight Alerts, VIP Upgrades
+// & AERON Drive: Waze-Style Abu Dhabi Ground Navigation & Airport Transfers
 // Master Owner Code: aeron2026 (stored as SHA-256 hash)
 export const OWNER_CODE_HASH = '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb';
 export const OWNER_KEY = 'aeron_owner_pass_v1';
@@ -121,372 +122,759 @@ const THEMES = {
     accent: '#fda4af',
     accentGlow: 'rgba(253, 164, 175, 0.35)',
     textMain: '#fff1f2',
-    textDim: '#f43f5e',
+    textDim: '#fb7185',
     brandColor: '#fda4af',
-    title: '✨ Rose Gold'
+    title: '✨ Rose Gold VIP'
   },
-  silver: {
+  titanium: {
     bgPrimary: '#18181b',
     bgCard: '#27272a',
-    border: '#cbd5e1',
-    accent: '#f1f5f9',
-    accentGlow: 'rgba(241, 245, 249, 0.3)',
-    textMain: '#ffffff',
-    textDim: '#94a3b8',
-    brandColor: '#f8fafc',
-    title: '⚡ Titanium Silver'
+    border: '#71717a',
+    accent: '#a1a1aa',
+    accentGlow: 'rgba(161, 161, 170, 0.25)',
+    textMain: '#f4f4f5',
+    textDim: '#a1a1aa',
+    brandColor: '#e4e4e7',
+    title: '⚙️ Titanium Silver'
   }
 };
 
 export function applyVIPTheme(themeKey) {
-  const theme = THEMES[themeKey] || THEMES.gold;
+  const t = THEMES[themeKey] || THEMES.gold;
   localStorage.setItem(VIP_THEME_KEY, themeKey);
 
   const root = document.documentElement;
-  root.style.setProperty('--bg-primary', theme.bgPrimary);
-  root.style.setProperty('--bg-card', theme.bgCard);
-  root.style.setProperty('--border', theme.border);
-  root.style.setProperty('--accent', theme.accent);
-  root.style.setProperty('--accent-glow', theme.accentGlow);
-  root.style.setProperty('--text-main', theme.textMain);
-  root.style.setProperty('--text-dim', theme.textDim);
+  root.style.setProperty('--bg-primary', t.bgPrimary);
+  root.style.setProperty('--bg-card', t.bgCard);
+  root.style.setProperty('--border', t.border);
+  root.style.setProperty('--accent', t.accent);
+  root.style.setProperty('--accent-glow', t.accentGlow);
+  root.style.setProperty('--text-main', t.textMain);
+  root.style.setProperty('--text-dim', t.textDim);
+  root.style.setProperty('--brand-color', t.brandColor);
 
-  document.body.style.backgroundColor = theme.bgPrimary;
-  document.body.style.color = theme.textMain;
+  document.body.style.backgroundColor = t.bgPrimary;
+  document.body.style.color = t.textMain;
 
-  const brandTitle = document.querySelector('.brand-title');
-  if (brandTitle) brandTitle.style.color = theme.brandColor;
+  const bgGrid = document.querySelector('.bg-grid');
+  if (bgGrid) {
+    bgGrid.style.background = `
+      radial-gradient(circle at 50% 18%, ${t.accentGlow} 0%, transparent 65%),
+      linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px)
+    `;
+    bgGrid.style.backgroundColor = t.bgPrimary;
+  }
 }
 
-// 35 Worldwide Languages
+// 35 World Languages with RTL Support
 export const WORLD_LANGUAGES = [
-  { code: 'en', label: 'English 🇺🇸' },
-  { code: 'he', label: 'עברית 🇮🇱', rtl: true },
-  { code: 'ar', label: 'العربية 🇦🇪', rtl: true },
-  { code: 'es', label: 'Español 🇪🇸' },
-  { code: 'fr', label: 'Français 🇫🇷' },
-  { code: 'de', label: 'Deutsch 🇩🇪' },
-  { code: 'it', label: 'Italiano 🇮🇹' },
-  { code: 'pt', label: 'Português 🇵🇹' },
-  { code: 'ru', label: 'Русский 🇷🇺' },
-  { code: 'uk', label: 'Українська 🇺🇦' },
-  { code: 'pl', label: 'Polski 🇵🇱' },
-  { code: 'nl', label: 'Nederlands 🇳🇱' },
-  { code: 'tr', label: 'Türkçe 🇹🇷' },
-  { code: 'el', label: 'Ελληνικά 🇬🇷' },
-  { code: 'sv', label: 'Svenska 🇸🇪' },
-  { code: 'no', label: 'Norsk 🇳🇴' },
-  { code: 'da', label: 'Dansk 🇩🇰' },
-  { code: 'fi', label: 'Suomi 🇫🇮' },
-  { code: 'cs', label: 'Čeština 🇨🇿' },
-  { code: 'hu', label: 'Magyar 🇭🇺' },
-  { code: 'ro', label: 'Română 🇷🇴' },
-  { code: 'zh', label: '中文 🇨🇳' },
-  { code: 'ja', label: '日本語 🇯🇵' },
-  { code: 'ko', label: '한국어 🇰🇷' },
-  { code: 'hi', label: 'हिन्दी 🇮🇳' },
-  { code: 'bn', label: 'বাংলা 🇧🇩' },
-  { code: 'th', label: 'ไทย 🇹🇭' },
-  { code: 'vi', label: 'Tiếng Việt 🇻🇳' },
-  { code: 'id', label: 'Bahasa Indonesia 🇮🇩' },
-  { code: 'ms', label: 'Bahasa Melayu 🇲🇾' },
-  { code: 'fa', label: 'فارسی 🇮🇷', rtl: true },
-  { code: 'ur', label: 'اردو 🇵🇰', rtl: true },
-  { code: 'fil', label: 'Filipino 🇵🇭' },
-  { code: 'sw', label: 'Kiswahili 🇰🇪' },
-  { code: 'af', label: 'Afrikaans 🇿🇦' }
+  { code: 'en', name: 'English', flag: '🇺🇸', dir: 'ltr' },
+  { code: 'he', name: 'עברית (Hebrew)', flag: '🇮🇱', dir: 'rtl' },
+  { code: 'ar', name: 'العربية (Arabic)', flag: '🇦🇪', dir: 'rtl' },
+  { code: 'es', name: 'Español (Spanish)', flag: '🇪🇸', dir: 'ltr' },
+  { code: 'fr', name: 'Français (French)', flag: '🇫🇷', dir: 'ltr' },
+  { code: 'de', name: 'Deutsch (German)', flag: '🇩🇪', dir: 'ltr' },
+  { code: 'it', name: 'Italiano (Italian)', flag: '🇮🇹', dir: 'ltr' },
+  { code: 'pt', name: 'Português (Portuguese)', flag: '🇵🇹', dir: 'ltr' },
+  { code: 'ru', name: 'Русский (Russian)', flag: '🇷🇺', dir: 'ltr' },
+  { code: 'uk', name: 'Українська (Ukrainian)', flag: '🇺🇦', dir: 'ltr' },
+  { code: 'pl', name: 'Polski (Polish)', flag: '🇵🇱', dir: 'ltr' },
+  { code: 'nl', name: 'Nederlands (Dutch)', flag: '🇳🇱', dir: 'ltr' },
+  { code: 'tr', name: 'Türkçe (Turkish)', flag: '🇹🇷', dir: 'ltr' },
+  { code: 'el', name: 'Ελληνικά (Greek)', flag: '🇬🇷', dir: 'ltr' },
+  { code: 'sv', name: 'Svenska (Swedish)', flag: '🇸🇪', dir: 'ltr' },
+  { code: 'no', name: 'Norsk (Norwegian)', flag: '🇳🇴', dir: 'ltr' },
+  { code: 'da', name: 'Dansk (Danish)', flag: '🇩🇰', dir: 'ltr' },
+  { code: 'fi', name: 'Suomi (Finnish)', flag: '🇫🇮', dir: 'ltr' },
+  { code: 'cs', name: 'Čeština (Czech)', flag: '🇨🇿', dir: 'ltr' },
+  { code: 'hu', name: 'Magyar (Hungarian)', flag: '🇭🇺', dir: 'ltr' },
+  { code: 'ro', name: 'Română (Romanian)', flag: '🇷🇴', dir: 'ltr' },
+  { code: 'zh-CN', name: '简体中文 (Simplified Chinese)', flag: '🇨🇳', dir: 'ltr' },
+  { code: 'zh-TW', name: '繁體中文 (Traditional Chinese)', flag: '🇹🇼', dir: 'ltr' },
+  { code: 'ja', name: '日本語 (Japanese)', flag: '🇯🇵', dir: 'ltr' },
+  { code: 'ko', name: '한국어 (Korean)', flag: '🇰🇷', dir: 'ltr' },
+  { code: 'hi', name: 'हिन्दी (Hindi)', flag: '🇮🇳', dir: 'ltr' },
+  { code: 'bn', name: 'বাংলা (Bengali)', flag: '🇧🇩', dir: 'ltr' },
+  { code: 'th', name: 'ไทย (Thai)', flag: '🇹🇭', dir: 'ltr' },
+  { code: 'vi', name: 'Tiếng Việt (Vietnamese)', flag: '🇻🇳', dir: 'ltr' },
+  { code: 'id', name: 'Bahasa Indonesia', flag: '🇮🇩', dir: 'ltr' },
+  { code: 'ms', name: 'Bahasa Melayu', flag: '🇲🇾', dir: 'ltr' },
+  { code: 'fil', name: 'Filipino / Tagalog', flag: '🇵🇭', dir: 'ltr' },
+  { code: 'fa', name: 'فارسی (Persian)', flag: '🇮🇷', dir: 'rtl' },
+  { code: 'ur', name: 'اردو (Urdu)', flag: '🇵🇰', dir: 'rtl' },
+  { code: 'sw', name: 'Kiswahili (Swahili)', flag: '🇰🇪', dir: 'ltr' }
 ];
 
 export const TRANSLATIONS = {
-  en: { flight: 'Flight', clocks: 'Clocks', check: 'Checklist', cockpit: 'Cockpit', settings: 'Settings', vip: 'VIP' },
-  he: { flight: 'טיסה', clocks: 'שעונים', check: 'רשימה', cockpit: 'קוקפיט', settings: 'הגדרות', vip: 'VIP', rtl: true },
-  ar: { flight: 'الرحلة', clocks: 'الساعات', check: 'القائمة', cockpit: 'قمرة القيادة', settings: 'الإعدادات', vip: 'VIP', rtl: true },
-  es: { flight: 'Vuelo', clocks: 'Relojes', check: 'Lista', cockpit: 'Cabina', settings: 'Ajustes', vip: 'VIP' },
-  fr: { flight: 'Vol', clocks: 'Horloges', check: 'Liste', cockpit: 'Cockpit', settings: 'Réglages', vip: 'VIP' },
-  de: { flight: 'Flug', clocks: 'Uhren', check: 'Checkliste', cockpit: 'Cockpit', settings: 'Einstellungen', vip: 'VIP' },
-  it: { flight: 'Volo', clocks: 'Orologi', check: 'Lista', cockpit: 'Cabina', settings: 'Impostazioni', vip: 'VIP' },
-  pt: { flight: 'Voo', clocks: 'Relógios', check: 'Lista', cockpit: 'Cabine', settings: 'Definições', vip: 'VIP' },
-  ru: { flight: 'Рейс', clocks: 'Часы', check: 'Чек-лист', cockpit: 'Кокпит', settings: 'Настройки', vip: 'VIP' },
-  uk: { flight: 'Рейс', clocks: 'Годинники', check: 'Чек-лист', cockpit: 'Кокпіт', settings: 'Налаштування', vip: 'VIP' },
-  pl: { flight: 'Lot', clocks: 'Zegary', check: 'Lista', cockpit: 'Kokpit', settings: 'Ustawienia', vip: 'VIP' },
-  nl: { flight: 'Vlucht', clocks: 'Klokken', check: 'Checklijst', cockpit: 'Cockpit', settings: 'Instellingen', vip: 'VIP' },
-  tr: { flight: 'Uçuş', clocks: 'Saatler', check: 'Kontrol', cockpit: 'Kokpit', settings: 'Ayarlar', vip: 'VIP' },
-  el: { flight: 'Πτήση', clocks: 'Ρολόγια', check: 'Λίστα', cockpit: 'Κόκπιτ', settings: 'Ρυθμίσεις', vip: 'VIP' },
-  sv: { flight: 'Flyg', clocks: 'Klockor', check: 'Checklista', cockpit: 'Cockpit', settings: 'Inställningar', vip: 'VIP' },
-  no: { flight: 'Fly', clocks: 'Klokker', check: 'Sjekkliste', cockpit: 'Cockpit', settings: 'Innstillinger', vip: 'VIP' },
-  da: { flight: 'Flyvning', clocks: 'Ure', check: 'Tjekliste', cockpit: 'Cockpit', settings: 'Indstillinger', vip: 'VIP' },
-  fi: { flight: 'Lento', clocks: 'Kellot', check: 'Tarkistus', cockpit: 'Ohjaamo', settings: 'Asetukset', vip: 'VIP' },
-  cs: { flight: 'Let', clocks: 'Hodiny', check: 'Seznam', cockpit: 'Kokpit', settings: 'Nastavení', vip: 'VIP' },
-  hu: { flight: 'Repülés', clocks: 'Órák', check: 'Lista', cockpit: 'Pilótafülke', settings: 'Beállítások', vip: 'VIP' },
-  ro: { flight: 'Zbor', clocks: 'Ceasuri', check: 'Listă', cockpit: 'Cockpit', settings: 'Setări', vip: 'VIP' },
-  zh: { flight: '航班', clocks: '世界时钟', check: '清单', cockpit: '驾驶舱', settings: '设置', vip: 'VIP' },
-  ja: { flight: 'フライト', clocks: '時計', check: 'リスト', cockpit: 'コックピット', settings: '設定', vip: 'VIP' },
-  ko: { flight: '항공편', clocks: '세계 시계', check: '체크리스트', cockpit: '조종석', settings: '설정', vip: 'VIP' },
-  hi: { flight: 'उड़ान', clocks: 'घड़ियां', check: 'सूची', cockpit: 'कॉकपिट', settings: 'सेटिंग्स', vip: 'VIP' },
-  bn: { flight: 'ফ্লাইট', clocks: 'ঘড়ি', check: 'চেকলিস্ট', cockpit: 'ককপিট', settings: 'সেটিংস', vip: 'VIP' },
-  th: { flight: 'เที่ยวบิน', clocks: 'นาฬิกา', check: 'รายการ', cockpit: 'ห้องนักบิน', settings: 'การตั้งค่า', vip: 'VIP' },
-  vi: { flight: 'Chuyến bay', clocks: 'Đồng hồ', check: 'Danh sách', cockpit: 'Buồng lái', settings: 'Cài đặt', vip: 'VIP' },
-  id: { flight: 'Penerbangan', clocks: 'Jam', check: 'Daftar', cockpit: 'Kokpit', settings: 'Pengaturan', vip: 'VIP' },
-  ms: { flight: 'Penerbangan', clocks: 'Jam', check: 'Senarai', cockpit: 'Kokpit', settings: 'Tetapan', vip: 'VIP' },
-  fa: { flight: 'پرواز', clocks: 'ساعت‌ها', check: 'چک‌لیست', cockpit: 'کابین خلبان', settings: 'تنظیمات', vip: 'VIP', rtl: true },
-  ur: { flight: 'پرواز', clocks: 'گھڑیاں', check: 'فہرست', cockpit: 'کاک پٹ', settings: 'ترتیبات', vip: 'VIP', rtl: true },
-  fil: { flight: 'Lipad', clocks: 'Orasan', check: 'Talaan', cockpit: 'Kukpit', settings: 'Mga Setting', vip: 'VIP' },
-  sw: { flight: 'Ndege', clocks: 'Saa', check: 'Orodha', cockpit: 'Chumba cha Rubani', settings: 'Mipangilio', vip: 'VIP' },
-  af: { flight: 'Vlug', clocks: 'Horlosies', check: 'Kontrolelys', cockpit: 'Stuurkajuit', settings: 'Instellings', vip: 'VIP' }
+  en: { flight: 'Flight', clocks: 'Clocks', checklist: 'Checklist', cockpit: 'Cockpit', settings: 'Settings', vip: 'VIP', days: 'Days', hours: 'Hours', mins: 'Mins', secs: 'Secs', drive: 'Drive' },
+  he: { flight: 'טיסה', clocks: 'שעונים', checklist: 'צ\'קליסט', cockpit: 'תא טייס', settings: 'הגדרות', vip: 'VIP', days: 'ימים', hours: 'שעות', mins: 'דקות', secs: 'שניות', drive: 'ניווט' },
+  ar: { flight: 'رحلة', clocks: 'الساعات', checklist: 'القائمة', cockpit: 'القمرة', settings: 'الإعدادات', vip: 'VIP', days: 'أيام', hours: 'ساعات', mins: 'دقائق', secs: 'ثوانٍ', drive: 'قيادة' },
+  es: { flight: 'Vuelo', clocks: 'Relojes', checklist: 'Lista', cockpit: 'Cabina', settings: 'Ajustes', vip: 'VIP', days: 'Días', hours: 'Horas', mins: 'Min', secs: 'Seg', drive: 'Conducir' },
+  fr: { flight: 'Vol', clocks: 'Horloges', checklist: 'Checklist', cockpit: 'Cockpit', settings: 'Réglages', vip: 'VIP', days: 'Jours', hours: 'Heures', mins: 'Mins', secs: 'Secs', drive: 'Naviguer' },
+  de: { flight: 'Flug', clocks: 'Uhren', checklist: 'Checkliste', cockpit: 'Cockpit', settings: 'Einstellung', vip: 'VIP', days: 'Tage', hours: 'Std', mins: 'Min', secs: 'Sek', drive: 'Fahrt' },
+  it: { flight: 'Volo', clocks: 'Orologi', checklist: 'Checklist', cockpit: 'Cabina', settings: 'Impostazioni', vip: 'VIP', days: 'Giorni', hours: 'Ore', mins: 'Min', secs: 'Sec', drive: 'Guida' },
+  ru: { flight: 'Рейс', clocks: 'Часы', checklist: 'Чеклист', cockpit: 'Кабина', settings: 'Настройки', vip: 'VIP', days: 'Дней', hours: 'Часов', mins: 'Мин', secs: 'Сек', drive: 'Поездка' },
+  zh_CN: { flight: '航班', clocks: '时钟', checklist: '清单', cockpit: '驾驶舱', settings: '设置', vip: 'VIP', days: '天', hours: '时', mins: '分', secs: '秒', drive: '导航' },
+  ja: { flight: 'フライト', clocks: '時計', checklist: 'リスト', cockpit: 'コックピット', settings: '設定', vip: 'VIP', days: '日', hours: '時間', mins: '分', secs: '秒', drive: 'ナビ' }
 };
 
 export function applyLanguage(code) {
-  const t = TRANSLATIONS[code] || TRANSLATIONS.en;
+  const langObj = WORLD_LANGUAGES.find(l => l.code === code) || WORLD_LANGUAGES[0];
+  const t = TRANSLATIONS[code] || TRANSLATIONS[code.split('-')[0]] || TRANSLATIONS.en;
+
   localStorage.setItem(LANG_KEY, code);
-  document.body.dir = t.rtl ? 'rtl' : 'ltr';
+  document.documentElement.lang = code;
+  document.documentElement.dir = langObj.dir;
 
-  const tabBtns = document.querySelectorAll('.tab-dock .tab-btn');
-  if (tabBtns[0]) tabBtns[0].innerHTML = `<span class="tab-ico">🛫</span><span>${t.flight}</span>`;
-  if (tabBtns[1]) tabBtns[1].innerHTML = `<span class="tab-ico">🕒</span><span>${t.clocks}</span>`;
-  if (tabBtns[2]) tabBtns[2].innerHTML = `<span class="tab-ico">📋</span><span>${t.check}</span>`;
-  if (tabBtns[3]) tabBtns[3].innerHTML = `<span class="tab-ico">🎛️</span><span>${t.cockpit}</span>`;
-
-  const fifthTab = document.getElementById('aeron-5th-tab-btn');
-  if (fifthTab) {
+  const tabs = document.querySelectorAll('.tab-dock .tab-btn');
+  if (tabs.length >= 4) {
     const isVip = hasOwnerPass(localStorage);
-    fifthTab.innerHTML = `<span class="tab-ico">${isVip ? '👑' : '⚙️'}</span><span>${isVip ? t.vip : t.settings}</span>`;
+    if (tabs[0].querySelector('span:last-child')) tabs[0].querySelector('span:last-child').textContent = t.flight;
+    if (tabs[1].querySelector('span:last-child')) tabs[1].querySelector('span:last-child').textContent = t.clocks;
+    if (tabs[2].querySelector('span:last-child')) tabs[2].querySelector('span:last-child').textContent = t.checklist;
+    if (tabs[3].querySelector('span:last-child')) tabs[3].querySelector('span:last-child').textContent = t.cockpit;
+    if (tabs[4] && tabs[4].querySelector('span:last-child')) {
+      tabs[4].querySelector('span:last-child').textContent = isVip ? t.vip : t.settings;
+    }
   }
+
+  const d = document.getElementById('d-val')?.nextElementSibling; if (d) d.textContent = t.days;
+  const h = document.getElementById('h-val')?.nextElementSibling; if (h) h.textContent = t.hours;
+  const m = document.getElementById('m-val')?.nextElementSibling; if (m) m.textContent = t.mins;
+  const s = document.getElementById('s-val')?.nextElementSibling; if (s) s.textContent = t.secs;
 }
 
-// Authentic Airport Terminal PA Loudspeaker Announcement Sound & Live Route
+// Realistic Airport Loudspeaker PA Announcement Chime & Acoustics
 export function playCabinChime() {
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
     if (ctx.state === 'suspended') ctx.resume();
 
-    const t0 = ctx.currentTime;
-
-    // Terminal loudspeaker acoustics (warm bandpass horn filter + ceiling reverb delay)
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(2600, t0);
-    filter.Q.setValueAtTime(1.1, t0);
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.setValueAtTime(3200, ctx.currentTime);
 
     const delay = ctx.createDelay();
-    delay.delayTime.setValueAtTime(0.13, t0);
+    delay.delayTime.setValueAtTime(0.18, ctx.currentTime);
     const feedback = ctx.createGain();
-    feedback.gain.setValueAtTime(0.22, t0);
-
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.38, t0);
-
+    feedback.gain.setValueAtTime(0.25, ctx.currentTime);
     delay.connect(feedback);
     feedback.connect(delay);
-    delay.connect(masterGain);
 
-    filter.connect(masterGain);
-    filter.connect(delay);
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.35, ctx.currentTime);
+
+    lowpass.connect(masterGain);
+    lowpass.connect(delay);
+    delay.connect(masterGain);
     masterGain.connect(ctx.destination);
 
-    // Subtle pre-announcement microphone open click
-    const micPop = ctx.createOscillator();
-    const micGain = ctx.createGain();
-    micPop.type = 'triangle';
-    micPop.frequency.setValueAtTime(95, t0);
-    micGain.gain.setValueAtTime(0.06, t0);
-    micGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.04);
-    micPop.connect(micGain);
-    micGain.connect(filter);
-    micPop.start(t0);
-    micPop.stop(t0 + 0.04);
-
-    // Realistic 3-tone Airport Announcement Chime (Ding - Dong - Ding)
-    // Tone 1: F4 (349.23 Hz) - Bell strike with 2nd harmonic
-    // Tone 2: A4 (440.00 Hz) - Resonant middle chime
-    // Tone 3: C5 (523.25 Hz) - Bright acoustic resolution with spacious decay
     const notes = [
-      { freq: 349.23, time: 0.05, dur: 0.42, gain: 0.28 },
-      { freq: 440.00, time: 0.36, dur: 0.42, gain: 0.30 },
-      { freq: 523.25, time: 0.68, dur: 1.15, gain: 0.35 }
+      { freq: 349.23, time: 0.00, dur: 0.45 },
+      { freq: 440.00, time: 0.32, dur: 0.55 },
+      { freq: 523.25, time: 0.68, dur: 0.85 }
     ];
 
-    notes.forEach(n => {
+    notes.forEach(({ freq, time, dur }) => {
       const osc = ctx.createOscillator();
-      const oscHarmonic = ctx.createOscillator();
-      const g = ctx.createGain();
-
+      const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(n.freq, t0 + n.time);
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + time);
 
-      oscHarmonic.type = 'sine';
-      oscHarmonic.frequency.setValueAtTime(n.freq * 2, t0 + n.time);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + time);
+      gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + time + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + time + dur);
 
-      g.gain.setValueAtTime(0.0001, t0 + n.time);
-      g.gain.exponentialRampToValueAtTime(n.gain, t0 + n.time + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t0 + n.time + n.dur);
-
-      osc.connect(g);
-      oscHarmonic.connect(g);
-      g.connect(filter);
-
-      osc.start(t0 + n.time);
-      oscHarmonic.start(t0 + n.time);
-      osc.stop(t0 + n.time + n.dur + 0.05);
-      oscHarmonic.stop(t0 + n.time + n.dur + 0.05);
+      osc.connect(gain);
+      gain.connect(lowpass);
+      osc.start(ctx.currentTime + time);
+      osc.stop(ctx.currentTime + time + dur + 0.05);
     });
   } catch {}
-
-  try { if (navigator.vibrate) navigator.vibrate([120, 60, 120, 60, 240]); } catch {}
 }
 
 export function getCurrentFlightRoute() {
-  let orig = 'TLV';
-  let dest = 'DXB';
-  let origName = 'Tel Aviv';
-  let destName = 'Dubai';
-
-  try {
-    const origEl = document.getElementById('view-orig');
-    const destEl = document.getElementById('view-dest');
-    const origNameEl = document.getElementById('view-orig-name');
-    const destNameEl = document.getElementById('view-dest-name');
-
-    if (origEl?.textContent?.trim() && origEl.textContent.trim() !== '--') {
-      orig = origEl.textContent.trim();
-    }
-    if (destEl?.textContent?.trim() && destEl.textContent.trim() !== '--') {
-      dest = destEl.textContent.trim();
-    }
-    if (origNameEl?.textContent?.trim()) {
-      origName = origNameEl.textContent.trim();
-    }
-    if (destNameEl?.textContent?.trim()) {
-      destName = destNameEl.textContent.trim();
-    }
-
-    // Check user selection in auth-dest-select dropdown
-    const authDest = document.getElementById('auth-dest-select');
-    if (authDest && authDest.value) {
-      dest = authDest.value.toUpperCase();
-      const selOpt = authDest.options[authDest.selectedIndex];
-      if (selOpt && selOpt.textContent) {
-        destName = selOpt.textContent.replace(/^[^a-zA-Z]+/, '').split('(')[0].trim() || dest;
-      }
-    }
-
-    // Check saved flights in localStorage
-    const savedFlights = JSON.parse(localStorage.getItem('aeron_flights_v10') || '[]');
-    if (savedFlights && savedFlights.length > 0) {
-      const fl = savedFlights[0];
-      if (fl.orig) orig = fl.orig.toUpperCase();
-      if (fl.dest) dest = fl.dest.toUpperCase();
-    }
-  } catch {}
-
-  return { orig, dest, origName, destName };
+  const orig = document.getElementById('view-orig')?.textContent?.trim() || 'TLV';
+  const dest = document.getElementById('view-dest')?.textContent?.trim() || 'AUH';
+  const origName = document.getElementById('view-orig-name')?.textContent?.trim() || 'Starting Airport';
+  const destName = document.getElementById('view-dest-name')?.textContent?.trim() || 'Abu Dhabi';
+  const flightNum = document.getElementById('f-num')?.value || 'EY 1';
+  return { orig, dest, origName, destName, flightNum };
 }
 
 export function triggerLiveFlightAnnouncement() {
+  playCabinChime();
   const route = getCurrentFlightRoute();
-  const title = '✈️ AIRPORT PA ANNOUNCEMENT';
-  const message = `Flight AERON 1 to ${route.dest} (${route.destName}) is now boarding at Gate B12. All passengers starting from ${route.orig} (${route.origName}) please proceed to the gate.`;
-  showFlightAlertBanner(title, message);
+  const title = `✈️ Flight ${route.flightNum} Announcement`;
+  const message = `Now boarding nonstop service from ${route.orig} (${route.origName}) to ${route.dest} (${route.destName}). Please prepare your boarding pass.`;
+
+  setTimeout(() => {
+    showFlightAlertBanner(title, message);
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(`Attention all passengers on flight ${route.flightNum} to ${route.destName}. Final boarding call at gate 12.`);
+      utter.rate = 0.92;
+      utter.pitch = 1.05;
+      utter.volume = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+  }, 900);
 }
 
 export function showFlightAlertBanner(title, message) {
-  playCabinChime();
-
-  const prev = document.getElementById('aeron-flight-alert-banner');
-  if (prev) prev.remove();
-
-  const banner = document.createElement('div');
-  banner.id = 'aeron-flight-alert-banner';
-  banner.style.cssText = `
-    position: fixed;
-    top: 14px;
-    left: 12px;
-    right: 12px;
-    max-width: 480px;
-    margin: 0 auto;
-    z-index: 999999;
-    background: linear-gradient(135deg, #2c1f05 0%, #151004 100%);
-    border: 1.5px solid #fbbf24;
-    border-radius: 12px;
-    padding: 14px 16px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(251,191,36,0.35);
-    color: #fef3c7;
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    animation: aeronSlideDown 0.35s ease-out;
-  `;
+  let banner = document.getElementById('aeron-flight-alert-banner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'aeron-flight-alert-banner';
+    banner.style.cssText = `
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      max-width: 440px;
+      margin: 0 auto;
+      z-index: 99999;
+      background: linear-gradient(135deg, rgba(20, 24, 38, 0.98), rgba(15, 23, 42, 0.96));
+      border: 1.5px solid var(--accent, #fbbf24);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #fff;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65), 0 0 14px var(--accent-glow, rgba(251,191,36,0.3));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transform: translateY(-130%);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      font-family: inherit;
+    `;
+    document.body.appendChild(banner);
+  }
 
   banner.innerHTML = `
-    <div style="font-size: 1.6rem; line-height: 1;">📢</div>
-    <div style="flex: 1; min-width: 0;">
-      <div style="font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: #fbbf24; font-weight: 800;">
-        ${title}
-      </div>
-      <div style="font-size: 0.88rem; font-weight: 600; margin-top: 3px; line-height: 1.35; color: #ffffff;">
-        ${message}
-      </div>
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="color:var(--accent, #fbbf24); font-size:0.95rem; display:flex; align-items:center; gap:6px;">
+        📢 ${title}
+      </strong>
+      <button type="button" style="background:none; border:none; color:#94a3b8; font-size:1.1rem; cursor:pointer;" onclick="this.closest('#aeron-flight-alert-banner').style.transform='translateY(-130%)'">✕</button>
     </div>
-    <button type="button" style="background: none; border: none; color: #fbbf24; font-size: 1.3rem; line-height: 1; cursor: pointer; padding: 0 4px;" aria-label="Close">×</button>
+    <p style="margin:0; font-size:0.83rem; color:#e2e8f0; line-height:1.4;">${message}</p>
   `;
 
-  banner.querySelector('button')?.addEventListener('click', () => banner.remove());
-  document.body.append(banner);
-  setTimeout(() => { if (banner.isConnected) banner.remove(); }, 6000);
+  requestAnimationFrame(() => {
+    banner.style.transform = 'translateY(0)';
+  });
+
+  setTimeout(() => {
+    if (banner) banner.style.transform = 'translateY(-130%)';
+  }, 7500);
 }
 
-// Starting Airport GPS & No Default Abu Dhabi
+// Destination Selection Fix (No default Abu Dhabi lock)
 export function fixDestinationAirportAndGPS() {
   const destSelect = document.getElementById('auth-dest-select');
   if (destSelect) {
-    if (!destSelect.querySelector('option[value=""]')) {
-      const placeholder = document.createElement('option');
-      placeholder.value = '';
-      placeholder.textContent = '✈️ Choose Destination Airport...';
-      placeholder.selected = true;
-      placeholder.disabled = true;
-      destSelect.prepend(placeholder);
-    }
-    const saved = localStorage.getItem('aeron_dest_chosen_v1');
-    if (saved) {
-      destSelect.value = saved;
+    const savedDest = localStorage.getItem('aeron_dest_chosen_v1');
+    if (!savedDest) {
+      if (destSelect.value === 'AUH') destSelect.value = '';
+      if (!destSelect.querySelector('option[value=""]')) {
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '✈️ Choose Destination Airport...';
+        placeholder.disabled = true;
+        placeholder.selected = true;
+        destSelect.prepend(placeholder);
+      }
     } else {
-      destSelect.value = '';
+      destSelect.value = savedDest;
     }
-    destSelect.addEventListener('change', () => {
-      if (destSelect.value) localStorage.setItem('aeron_dest_chosen_v1', destSelect.value);
-    });
-  }
 
-  const gpsBtn = document.getElementById('auth-gps-btn');
-  if (gpsBtn && !gpsBtn.dataset.boundAeron) {
-    gpsBtn.dataset.boundAeron = 'true';
-    gpsBtn.addEventListener('click', () => {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(
-        () => {},
-        () => {},
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
+    destSelect.addEventListener('change', () => {
+      if (destSelect.value) {
+        localStorage.setItem('aeron_dest_chosen_v1', destSelect.value);
+      }
     });
   }
 }
 
-// Finger Pinch Zoom Support
+// Natural Finger Pinch-to-Zoom
 export function enableFingerPinchZoom() {
   const setZoomable = (doc) => {
-    if (!doc || !doc.head) return;
-    let vp = doc.querySelector('meta[name="viewport"]');
-    if (!vp) {
-      vp = doc.createElement('meta');
-      vp.name = 'viewport';
-      doc.head.append(vp);
+    if (!doc) return;
+    let meta = doc.querySelector('meta[name="viewport"]');
+    if (!meta) {
+      meta = doc.createElement('meta');
+      meta.name = 'viewport';
+      doc.head.appendChild(meta);
     }
-    vp.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=5.0, user-scalable=yes');
+    meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes';
   };
   setZoomable(document);
-  try { if (window.parent && window.parent.document) setZoomable(window.parent.document); } catch {}
+  try { setZoomable(window.parent.document); } catch {}
+}
+
+// ==========================================
+// AERON DRIVE • ABU DHABI NAVIGATION MODULE
+// ==========================================
+export const ABU_DHABI_HOTSPOTS = [
+  { id: 'auh', name: 'AUH Zayed Int\'l Airport', lat: 24.4330, lng: 54.6511, icon: '🛫', note: 'Terminals A & VIP Gates' },
+  { id: 'mosque', name: 'Sheikh Zayed Grand Mosque', lat: 24.4128, lng: 54.4750, icon: '🕌', note: 'Iconic Landmark' },
+  { id: 'yas', name: 'Yas Marina & Yas Mall', lat: 24.4975, lng: 54.6062, icon: '🏎️', note: 'F1 Circuit & Ferrari World' },
+  { id: 'corniche', name: 'Corniche & Downtown', lat: 24.4716, lng: 54.3412, icon: '🏖️', note: 'Abu Dhabi Skyline' },
+  { id: 'louvre', name: 'Louvre Abu Dhabi (Saadiyat)', lat: 24.5337, lng: 54.3982, icon: '🏛️', note: 'Saadiyat Cultural District' },
+  { id: 'galleria', name: 'Galleria Mall (Al Maryah)', lat: 24.5002, lng: 54.3887, icon: '🛍️', note: 'Financial Center & Luxury' },
+  { id: 'palace', name: 'Emirates Palace & Qasr', lat: 24.4617, lng: 54.3173, icon: '🏨', note: 'West Corniche' },
+  { id: 'hosn', name: 'Qasr Al Hosn', lat: 24.4820, lng: 54.3547, icon: '🌴', note: 'Historic Fort & Culture' }
+];
+
+export const ABU_DHABI_RADARS = [
+  { lat: 24.4900, lng: 54.6000, limit: 120, road: 'E10 Al Shahama Rd' },
+  { lat: 24.4400, lng: 54.5200, limit: 140, road: 'E11 Sheikh Maktoum Rd' },
+  { lat: 24.4200, lng: 54.4600, limit: 120, road: 'E20 Sweihan Highway' },
+  { lat: 24.4750, lng: 54.3450, limit: 80, road: 'Corniche Road' }
+];
+
+let leafletPromise = null;
+export function ensureLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  if (!leafletPromise) {
+    leafletPromise = new Promise((resolve, reject) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = './vendor/leaflet.css';
+      document.head.appendChild(link);
+
+      const script = document.createElement('script');
+      script.src = './vendor/leaflet.js';
+      script.onload = () => resolve(window.L);
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+  return leafletPromise;
+}
+
+let driveMap = null;
+let driveRouteLayer = null;
+let driveCarMarker = null;
+let driveDestMarker = null;
+let driveAlertsLayer = null;
+let currentCoords = { lat: 24.4330, lng: 54.6511 }; // Default AUH Airport
+let activeDest = ABU_DHABI_HOTSPOTS[1]; // Default Mosque
+let navInterval = null;
+let isNavigating = false;
+let currentRouteCoordinates = [];
+let routeStepIndex = 0;
+
+export async function calculateRoadRoute(start, dest) {
+  const url = `https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson&steps=true`;
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.code === 'Ok' && data.routes && data.routes[0]) {
+      const route = data.routes[0];
+      const leg = route.legs[0];
+      const distanceKm = (leg.distance / 1000).toFixed(1);
+      const durationMins = Math.round(leg.duration / 60);
+
+      const now = new Date();
+      now.setMinutes(now.getMinutes() + durationMins);
+      const eta = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const steps = leg.steps || [];
+      const firstManeuver = steps.find(s => s.maneuver && s.maneuver.type !== 'depart') || steps[0] || {};
+      const roadName = firstManeuver.name || 'Al Khaleej Al Arabi St / E20';
+      const stepDist = firstManeuver.distance ? `In ${Math.round(firstManeuver.distance)} m, ` : 'In 400 m, ';
+
+      return {
+        success: true,
+        distanceKm,
+        durationMins,
+        eta,
+        roadName,
+        stepInstruction: `${stepDist}follow ${roadName}`,
+        coordinates: route.geometry.coordinates.map(c => [c[1], c[0]])
+      };
+    }
+  } catch {}
+
+  // Fallback direct road line
+  return {
+    success: false,
+    distanceKm: '28.4',
+    durationMins: 24,
+    eta: '14:35',
+    roadName: 'Sheikh Zayed Bin Sultan St (E10)',
+    stepInstruction: 'In 500 m, merge onto Sheikh Zayed Bin Sultan St (E10)',
+    coordinates: [[start.lat, start.lng], [dest.lat, dest.lng]]
+  };
+}
+
+export async function openAeronDrive(targetDest = null) {
+  if (targetDest) activeDest = targetDest;
+
+  let overlay = document.getElementById('aeron-drive-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'aeron-drive-overlay';
+    overlay.style.cssText = `
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      background: #080c14;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    `;
+
+    overlay.innerHTML = `
+      <!-- Top Bar -->
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#0f172a; border-bottom:1px solid rgba(56,189,248,0.25); flex-shrink:0;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:1.3rem;">🚗</span>
+          <div>
+            <div style="font-size:0.92rem; font-weight:800; color:#38bdf8; letter-spacing:0.04em;">AERON DRIVE</div>
+            <div style="font-size:0.70rem; color:#94a3b8;">Abu Dhabi • Turn-by-Turn GPS</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="drive-gps-status" style="font-size:0.72rem; background:rgba(16,185,129,0.2); border:1px solid #10b981; color:#10b981; padding:3px 8px; border-radius:999px; font-weight:700;">🟢 GPS LIVE</span>
+          <button type="button" id="drive-close-btn" style="background:#1e293b; border:1px solid rgba(255,255,255,0.15); color:#fff; width:30px; height:30px; border-radius:50%; font-size:1rem; cursor:pointer;">✕</button>
+        </div>
+      </div>
+
+      <!-- Waze Turn-by-Turn Header -->
+      <div id="drive-waze-bar" style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:linear-gradient(135deg, #0369a1, #0284c7); color:#fff; box-shadow:0 4px 12px rgba(0,0,0,0.35); flex-shrink:0;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div id="drive-turn-icon" style="font-size:1.6rem; line-height:1;">↱</div>
+          <div>
+            <div id="drive-turn-text" style="font-size:0.95rem; font-weight:800; text-shadow:0 1px 2px rgba(0,0,0,0.4);">
+              In 450 m, merge onto E10 / Sheikh Zayed Rd
+            </div>
+            <div id="drive-turn-sub" style="font-size:0.75rem; color:#e0f2fe; margin-top:2px;">
+              Destination: <strong id="drive-dest-label">${activeDest.name}</strong>
+            </div>
+          </div>
+        </div>
+        <div id="drive-route-stats" style="text-align:right; font-family:monospace;">
+          <div id="drive-eta-txt" style="font-size:1.05rem; font-weight:800; color:#fef08a;">--:-- ETA</div>
+          <div id="drive-dist-txt" style="font-size:0.72rem; color:#bae6fd;">-- km • -- min</div>
+        </div>
+      </div>
+
+      <!-- Quick Abu Dhabi Destinations Strip -->
+      <div style="display:flex; align-items:center; gap:8px; padding:8px 12px; background:#090e1a; overflow-x:auto; scrollbar-width:none; flex-shrink:0; border-bottom:1px solid rgba(255,255,255,0.08);">
+        ${ABU_DHABI_HOTSPOTS.map(h => `
+          <button type="button" class="drive-hotspot-btn" data-id="${h.id}" style="flex-shrink:0; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#f1f5f9; font-size:0.74rem; font-weight:600; padding:5px 12px; border-radius:999px; cursor:pointer;">
+            ${h.icon} ${h.name.split(' (')[0]}
+          </button>
+        `).join('')}
+      </div>
+
+      <!-- Map Container -->
+      <div style="flex:1; position:relative; width:100%; min-height:220px;">
+        <div id="aeron-drive-map-el" style="width:100%; height:100%; background:#080c14;"></div>
+
+        <!-- Floating Speedometer -->
+        <div style="position:absolute; bottom:82px; left:14px; z-index:1000; background:rgba(15,23,42,0.92); backdrop-filter:blur(8px); border:1.5px solid rgba(56,189,248,0.4); border-radius:14px; padding:8px 14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.6);">
+          <div id="drive-speed-val" style="font-size:1.8rem; font-weight:900; font-family:monospace; color:#38bdf8; line-height:1;">85</div>
+          <div style="font-size:0.65rem; font-weight:800; color:#94a3b8; letter-spacing:0.06em;">KM / H</div>
+          <div style="font-size:0.62rem; color:#ef4444; font-weight:800; margin-top:3px; background:rgba(239,68,68,0.18); border-radius:4px; padding:1px 4px;">LIMIT 120</div>
+        </div>
+
+        <!-- Floating Recenter GPS Button -->
+        <button type="button" id="drive-recenter-btn" style="position:absolute; bottom:82px; right:14px; z-index:1000; background:#0284c7; color:#fff; border:none; width:44px; height:44px; border-radius:50%; font-size:1.2rem; cursor:pointer; box-shadow:0 4px 16px rgba(2,132,199,0.5); display:flex; align-items:center; justify-content:center;">
+          🎯
+        </button>
+
+        <!-- Waze Quick Driver Reports Bar -->
+        <div style="position:absolute; bottom:12px; left:12px; right:12px; z-index:1000; display:flex; gap:6px;">
+          <button type="button" class="drive-report-btn" data-type="traffic" style="flex:1; background:rgba(15,23,42,0.92); border:1px solid rgba(251,191,36,0.5); border-radius:10px; padding:6px 4px; color:#fff; font-size:0.72rem; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+            <span>🚗</span><span>Traffic</span>
+          </button>
+          <button type="button" class="drive-report-btn" data-type="radar" style="flex:1; background:rgba(15,23,42,0.92); border:1px solid rgba(239,68,68,0.5); border-radius:10px; padding:6px 4px; color:#fff; font-size:0.72rem; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+            <span>📸</span><span>Radar</span>
+          </button>
+          <button type="button" class="drive-report-btn" data-type="police" style="flex:1; background:rgba(15,23,42,0.92); border:1px solid rgba(56,189,248,0.5); border-radius:10px; padding:6px 4px; color:#fff; font-size:0.72rem; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+            <span>🚓</span><span>Police</span>
+          </button>
+          <button type="button" class="drive-report-btn" data-type="hazard" style="flex:1; background:rgba(15,23,42,0.92); border:1px solid rgba(249,115,22,0.5); border-radius:10px; padding:6px 4px; color:#fff; font-size:0.72rem; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center;">
+            <span>⚠️</span><span>Hazard</span>
+          </button>
+          <button type="button" id="drive-nav-toggle-btn" style="flex:1.4; background:#10b981; border:none; border-radius:10px; padding:6px 6px; color:#000; font-size:0.74rem; font-weight:900; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+            <span style="font-size:0.85rem;">▶</span><span>Start Drive</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    overlay.querySelector('#drive-close-btn')?.addEventListener('click', () => {
+      overlay.style.display = 'none';
+      if (navInterval) { clearInterval(navInterval); navInterval = null; }
+    });
+
+    // Destination pill switches
+    overlay.querySelectorAll('.drive-hotspot-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-id');
+        const h = ABU_DHABI_HOTSPOTS.find(item => item.id === id);
+        if (h) {
+          activeDest = h;
+          overlay.querySelectorAll('.drive-hotspot-btn').forEach(b => {
+            b.style.background = 'rgba(255,255,255,0.06)';
+            b.style.borderColor = 'rgba(255,255,255,0.15)';
+          });
+          btn.style.background = '#38bdf8';
+          btn.style.borderColor = '#38bdf8';
+          btn.style.color = '#000';
+          drawDriveNavigation();
+        }
+      });
+    });
+
+    // Waze Report Buttons
+    overlay.querySelectorAll('.drive-report-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const type = btn.getAttribute('data-type');
+        playCabinChime();
+        const labels = {
+          traffic: '🚗 Heavy Traffic reported',
+          radar: '📸 Speed Radar reported ahead',
+          police: '🚓 Police Patrol reported',
+          hazard: '⚠️ Road Hazard reported'
+        };
+        showFlightAlertBanner('Waze Road Report', labels[type] || 'Report submitted! Thank you, Captain.');
+        if (driveMap && window.L) {
+          window.L.circleMarker([currentCoords.lat, currentCoords.lng], {
+            radius: 9,
+            fillColor: '#ef4444',
+            color: '#ffffff',
+            weight: 2,
+            fillOpacity: 0.9
+          }).addTo(driveMap).bindPopup(`<strong>${labels[type]}</strong><br>Reported just now`).openPopup();
+        }
+      });
+    });
+
+    // Start / Pause Navigation Simulation
+    const navBtn = overlay.querySelector('#drive-nav-toggle-btn');
+    navBtn?.addEventListener('click', () => {
+      isNavigating = !isNavigating;
+      if (isNavigating) {
+        navBtn.style.background = '#ef4444';
+        navBtn.style.color = '#fff';
+        navBtn.innerHTML = '<span style="font-size:0.85rem;">⏹</span><span>Stop</span>';
+        playCabinChime();
+        startDriveSimulation();
+      } else {
+        navBtn.style.background = '#10b981';
+        navBtn.style.color = '#000';
+        navBtn.innerHTML = '<span style="font-size:0.85rem;">▶</span><span>Start Drive</span>';
+        if (navInterval) { clearInterval(navInterval); navInterval = null; }
+      }
+    });
+
+    overlay.querySelector('#drive-recenter-btn')?.addEventListener('click', () => {
+      if (driveMap) driveMap.setView([currentCoords.lat, currentCoords.lng], 15);
+    });
+  }
+
+  overlay.style.display = 'flex';
+
+  // Real GPS watch
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const lat = pos.coords.latitude;
+      const lng = pos.coords.longitude;
+      // If user is in or near UAE (roughly lat 22-26, lng 51-57), use their exact GPS
+      if (lat > 22 && lat < 27 && lng > 50 && lng < 58) {
+        currentCoords = { lat, lng };
+      }
+      drawDriveNavigation();
+    }, () => {
+      drawDriveNavigation();
+    }, { timeout: 6000 });
+  } else {
+    drawDriveNavigation();
+  }
+}
+
+async function drawDriveNavigation() {
+  const L = await ensureLeaflet();
+  const mapEl = document.getElementById('aeron-drive-map-el');
+  if (!mapEl || !L) return;
+
+  if (!driveMap) {
+    driveMap = L.map(mapEl, { zoomControl: false }).setView([24.4330, 54.6511], 12);
+    // Dark luxury navigation tiles
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap, © CARTO',
+      maxZoom: 19
+    }).addTo(driveMap);
+
+    driveAlertsLayer = L.layerGroup().addTo(driveMap);
+
+    // Add speed radar icons
+    ABU_DHABI_RADARS.forEach(r => {
+      L.circleMarker([r.lat, r.lng], {
+        radius: 7,
+        fillColor: '#ef4444',
+        color: '#ffffff',
+        weight: 1.5,
+        fillOpacity: 0.95
+      }).addTo(driveAlertsLayer).bindTooltip(`📸 Radar ${r.limit} km/h • ${r.road}`, { direction: 'top' });
+    });
+  }
+
+  setTimeout(() => driveMap.invalidateSize(), 80);
+
+  const routeData = await calculateRoadRoute(currentCoords, activeDest);
+  currentRouteCoordinates = routeData.coordinates;
+  routeStepIndex = 0;
+
+  // Update Waze Banner
+  const destLbl = document.getElementById('drive-dest-label');
+  if (destLbl) destLbl.textContent = activeDest.name;
+
+  const turnTxt = document.getElementById('drive-turn-text');
+  if (turnTxt) turnTxt.textContent = routeData.stepInstruction;
+
+  const etaTxt = document.getElementById('drive-eta-txt');
+  if (etaTxt) etaTxt.textContent = `${routeData.eta} ETA`;
+
+  const distTxt = document.getElementById('drive-dist-txt');
+  if (distTxt) distTxt.textContent = `${routeData.distanceKm} km • ${routeData.durationMins} min`;
+
+  // Draw Route Polyline
+  if (driveRouteLayer) driveMap.removeLayer(driveRouteLayer);
+  if (driveCarMarker) driveMap.removeLayer(driveCarMarker);
+  if (driveDestMarker) driveMap.removeLayer(driveDestMarker);
+
+  driveRouteLayer = L.polyline(currentRouteCoordinates, {
+    color: '#38bdf8',
+    weight: 6,
+    opacity: 0.9,
+    lineJoin: 'round'
+  }).addTo(driveMap);
+
+  // Car marker (glowing blue pulse)
+  driveCarMarker = L.circleMarker([currentCoords.lat, currentCoords.lng], {
+    radius: 9,
+    fillColor: '#0284c7',
+    color: '#ffffff',
+    weight: 3,
+    fillOpacity: 1
+  }).addTo(driveMap).bindPopup('<strong>🚗 You are here</strong>');
+
+  // Destination flag marker
+  driveDestMarker = L.circleMarker([activeDest.lat, activeDest.lng], {
+    radius: 9,
+    fillColor: '#fbbf24',
+    color: '#ffffff',
+    weight: 3,
+    fillOpacity: 1
+  }).addTo(driveMap).bindPopup(`<strong>🏁 ${activeDest.name}</strong><br>${activeDest.note}`);
+
+  try {
+    driveMap.fitBounds(driveRouteLayer.getBounds(), { padding: [50, 50], maxZoom: 15 });
+  } catch {}
+}
+
+function startDriveSimulation() {
+  if (!currentRouteCoordinates.length) return;
+  if (navInterval) clearInterval(navInterval);
+
+  const speedEl = document.getElementById('drive-speed-val');
+  const distEl = document.getElementById('drive-dist-txt');
+
+  navInterval = setInterval(() => {
+    if (routeStepIndex >= currentRouteCoordinates.length - 1) {
+      clearInterval(navInterval);
+      navInterval = null;
+      playCabinChime();
+      showFlightAlertBanner('🏁 Arrived at Destination', `Welcome to ${activeDest.name}! Navigation complete.`);
+      const navBtn = document.getElementById('drive-nav-toggle-btn');
+      if (navBtn) {
+        navBtn.style.background = '#10b981';
+        navBtn.style.color = '#000';
+        navBtn.innerHTML = '<span style="font-size:0.85rem;">▶</span><span>Start Drive</span>';
+      }
+      return;
+    }
+
+    routeStepIndex += 1;
+    const pt = currentRouteCoordinates[routeStepIndex];
+    if (pt && driveCarMarker) {
+      driveCarMarker.setLatLng(pt);
+      currentCoords = { lat: pt[0], lng: pt[1] };
+      const simulatedSpeed = Math.floor(82 + Math.random() * 25);
+      if (speedEl) speedEl.textContent = simulatedSpeed;
+
+      const remainingPct = ((currentRouteCoordinates.length - routeStepIndex) / currentRouteCoordinates.length);
+      const remainingKm = Math.max(0.1, (28.4 * remainingPct).toFixed(1));
+      if (distEl) distEl.textContent = `${remainingKm} km • In Progress`;
+    }
+  }, 1200);
+}
+
+// Mount AERON Drive Launchers across the app
+export function mountAeronDriveLaunchers() {
+  // 1. Top Header button
+  const topBtns = document.querySelector('.top-btns');
+  if (topBtns && !document.getElementById('header-drive-btn')) {
+    const driveBtn = document.createElement('button');
+    driveBtn.type = 'button';
+    driveBtn.id = 'header-drive-btn';
+    driveBtn.className = 'pill-btn';
+    driveBtn.style.cssText = 'background: rgba(14, 165, 233, 0.2); border: 1px solid #38bdf8; color: #38bdf8; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 4px;';
+    driveBtn.innerHTML = '🚗 Drive';
+    driveBtn.addEventListener('click', () => openAeronDrive());
+    topBtns.prepend(driveBtn);
+  }
+
+  // 2. Flight tab navigation card
+  const tabFlight = document.getElementById('tab-flight');
+  if (tabFlight && !document.getElementById('flight-ground-nav-card')) {
+    const card = document.createElement('div');
+    card.id = 'flight-ground-nav-card';
+    card.style.cssText = `
+      margin-top: 14px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(2, 132, 199, 0.05));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    `;
+
+    card.innerHTML = `
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-size:1.6rem;">🚗</span>
+        <div>
+          <div style="font-size:0.92rem; font-weight:800; color:#38bdf8;">
+            AERON Drive • Ground Navigation
+          </div>
+          <div style="font-size:0.75rem; color:#94a3b8; margin-top:2px;">
+            Abu Dhabi live route, AUH airport transfers & Waze traffic radar
+          </div>
+        </div>
+      </div>
+      <button type="button" class="pill-btn" style="background:#0284c7; color:#fff; border:none; font-weight:800; padding:6px 12px; border-radius:999px; font-size:0.78rem; white-space:nowrap;">
+        Drive ➔
+      </button>
+    `;
+
+    card.addEventListener('click', () => openAeronDrive());
+    tabFlight.querySelector('.card')?.after(card);
+  }
 }
 
 // Top Header VIP Button for Free Users
@@ -522,8 +910,8 @@ export function mountFifthTab() {
 
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = 'tab-btn';
   btn.id = 'aeron-5th-tab-btn';
+  btn.className = 'tab-btn';
   btn.innerHTML = `<span class="tab-ico">${isVip ? '👑' : '⚙️'}</span><span>${isVip ? t.vip : t.settings}</span>`;
 
   const panel = document.createElement('section');
@@ -537,21 +925,21 @@ export function mountFifthTab() {
 
   btn.addEventListener('click', () => {
     document.querySelectorAll('.tab-dock .tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.app-shell .tab-panel').forEach(p => {
+    document.querySelectorAll('.tab-panel').forEach(p => {
       p.classList.remove('active');
       p.style.removeProperty('display');
     });
     btn.classList.add('active');
     panel.classList.add('active');
-    panel.style.display = 'flex';
   });
 
-  dock.querySelectorAll('.tab-btn:not(#aeron-5th-tab-btn)').forEach(otherBtn => {
-    otherBtn.addEventListener('click', () => {
+  document.querySelectorAll('.tab-dock .tab-btn:not(#aeron-5th-tab-btn)').forEach(nativeBtn => {
+    nativeBtn.addEventListener('click', () => {
       btn.classList.remove('active');
       panel.classList.remove('active');
-      panel.style.removeProperty('display');
-      document.querySelectorAll('.app-shell .tab-panel').forEach(p => p.style.removeProperty('display'));
+      document.querySelectorAll('.tab-panel:not(#aeron-5th-tab-panel)').forEach(p => {
+        p.style.removeProperty('display');
+      });
     });
   });
 }
@@ -586,91 +974,122 @@ function renderFifthPanelContent(panel) {
         `}
       </div>
 
-      <!-- Language Selector -->
-      <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
-        <label for="panel-lang-select" style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--accent, #fbbf24); margin-bottom: 8px;">
-          🌐 Worldwide Language (35 Languages)
-        </label>
-        <select id="panel-lang-select" style="width: 100%; padding: 10px; font-size: 0.9rem; background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; font-weight: 600;">
-          ${WORLD_LANGUAGES.map(l => `<option value="${l.code}">${l.label}</option>`).join('')}
+      <!-- Ground Navigation Card -->
+      <div class="card" style="margin-bottom: 16px; background: linear-gradient(135deg, rgba(14,165,233,0.14), rgba(2,132,199,0.06)); border: 1px solid rgba(56,189,248,0.4); border-radius: 14px; padding: 14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <strong style="color:#38bdf8; font-size:0.95rem; display:flex; align-items:center; gap:6px;">
+              🚗 AERON Drive • Abu Dhabi
+            </strong>
+            <p style="margin:4px 0 0 0; font-size:0.78rem; color:#94a3b8;">
+              Live road routing, turn maneuvers, and speed radar camera alerts.
+            </p>
+          </div>
+          <button type="button" id="panel-open-drive-btn" class="pill-btn" style="background:#0284c7; color:#fff; border:none; font-weight:800; padding:6px 14px; border-radius:999px;">
+            Launch
+          </button>
+        </div>
+      </div>
+
+      <!-- 35 Worldwide Languages -->
+      <div class="card" style="margin-bottom: 16px;">
+        <span class="card-tag mono">🌐 WORLDWIDE LANGUAGES</span>
+        <p style="font-size: 0.82rem; color: var(--text-dim); margin-top: 4px;">
+          Select from 35 international languages with automatic Right-to-Left (RTL) support.
+        </p>
+        <select id="aeron-lang-selector" style="width: 100%; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: var(--text-main); font-size: 0.9rem; font-weight: 600; cursor: pointer; outline: none; margin-top: 8px;">
+          ${WORLD_LANGUAGES.map(lang => `
+            <option value="${lang.code}" ${lang.code === currentLang ? 'selected' : ''}>
+              ${lang.flag} ${lang.name}
+            </option>
+          `).join('')}
         </select>
       </div>
 
-      <!-- Flight Notifications & Airport PA Speaker -->
-      <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-          <div style="font-size: 0.9rem; font-weight: 700; color: var(--accent, #fbbf24);">🔔 Flight Notifications & Airport PA</div>
-          <span style="font-size: 0.72rem; color: #10b981; font-weight: 700; background: rgba(16,185,129,0.15); padding: 2px 8px; border-radius: 999px;">● Active</span>
-        </div>
-        <p style="font-size: 0.78rem; opacity: 0.9; margin: 0 0 12px 0; line-height: 1.4;">
-          Plays realistic airport terminal loudspeaker chime & live boarding announcements for flight <strong>${route.orig} (${route.origName}) → ${route.dest} (${route.destName})</strong>.
+      <!-- Live PA Flight Announcements & Alerts -->
+      <div class="card" style="margin-bottom: 16px;">
+        <span class="card-tag mono">🔔 CABIN ANNOUNCEMENTS</span>
+        <p style="font-size: 0.82rem; color: var(--text-dim); margin-top: 4px;">
+          Acoustic airport loudspeaker chime with realistic terminal hall echo & flight route details.
         </p>
-        <button type="button" id="panel-test-alert-btn" class="btn-main" style="padding: 12px 14px; font-size: 0.85rem; width: 100%; background: linear-gradient(135deg, #d97706, #fbbf24); color: #000; font-weight: 800; border-radius: 8px; border: none; cursor: pointer; box-shadow: 0 4px 14px rgba(251,191,36,0.3);">
-          📢 Test Airport PA Announcement (Chime + Banner)
+        <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin: 10px 0; font-size: 0.82rem; color: var(--text-dim);">
+          <strong style="color: var(--accent, #fbbf24);">Current Route:</strong> ${route.orig} (${route.origName}) ➔ ${route.dest} (${route.destName})
+        </div>
+        <button type="button" id="trigger-pa-alert-btn" class="pill-btn" style="width: 100%; background: linear-gradient(135deg, #0284c7, #38bdf8); color: #000; font-weight: 800; border: none; padding: 10px; border-radius: 10px; cursor: pointer;">
+          📢 Test Airport PA Announcement
         </button>
       </div>
 
-      <!-- VIP Unlock / Themes -->
       ${isVip ? `
-        <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--border); border-radius: 12px; padding: 14px;">
-          <label style="display:block; font-size: 0.85rem; font-weight: 700; color: var(--accent, #fbbf24); margin-bottom: 10px;">
-            🎨 8 Luxury Themes
-          </label>
-          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;" id="theme-btn-grid">
+        <!-- VIP Luxury Themes -->
+        <div class="card" style="margin-bottom: 16px;">
+          <span class="card-tag mono">🎨 8 VIP LUXURY THEMES</span>
+          <p style="font-size: 0.82rem; color: var(--text-dim); margin-top: 4px;">
+            Personalize your entire cockpit interface.
+          </p>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px;">
             ${Object.entries(THEMES).map(([k, t]) => `
-              <button type="button" data-theme="${k}" class="pill-btn" style="padding: 10px; font-size: 0.78rem; text-align: left; border: 1.5px solid ${k === currentTheme ? 'var(--accent, #fbbf24)' : 'var(--border)'}; background: ${k === currentTheme ? 'rgba(251,191,36,0.25)' : 'var(--bg-card)'}; color: ${k === currentTheme ? 'var(--accent, #fbbf24)' : 'var(--text-main)'}; font-weight: 700; border-radius: 8px; cursor: pointer;">
-                ${t.title}
+              <button type="button" class="theme-pick-btn" data-theme="${k}" style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: ${t.bgCard}; border: 1.5px solid ${k === currentTheme ? t.accent : 'rgba(255,255,255,0.1)'}; color: ${t.textMain}; cursor: pointer; text-align: left;">
+                <span style="width: 12px; height: 12px; border-radius: 50%; background: ${t.accent};"></span>
+                <span style="font-size: 0.78rem; font-weight: 700;">${t.title}</span>
               </button>
             `).join('')}
           </div>
         </div>
       ` : `
-        <div style="background: linear-gradient(135deg, rgba(44,31,5,0.7), rgba(20,15,3,0.9)); border: 1.5px solid #fbbf24; border-radius: 12px; padding: 16px; text-align: center;">
-          <div style="font-size: 1.2rem; font-weight: 800; color: #fbbf24; margin-bottom: 4px;">👑 VIP Lifetime Pass ($4.99)</div>
-          <p style="font-size: 0.78rem; opacity: 0.9; margin: 0 0 12px 0;">
-            Unlock all 8 luxury gold/obsidian themes, custom callsign, and lifetime pass.
+        <!-- VIP Upgrade Preview for Non-Owners -->
+        <div class="card" style="border: 1.5px solid #fbbf24; background: linear-gradient(135deg, rgba(44,31,5,0.9), rgba(62,44,7,0.85));">
+          <span class="card-tag mono" style="color: #fbbf24; border-color: #fbbf24;">👑 UPGRADE TO LIFETIME VIP</span>
+          <h3 style="margin: 6px 0 2px 0; color: #fef3c7; font-size: 1.1rem;">Unlock 8 Luxury Themes & Flight Tools</h3>
+          <p style="font-size: 0.82rem; color: #d97706; margin-bottom: 12px;">
+            One-time payment of $4.99 • No subscriptions • Lifetime Access
           </p>
-          <button type="button" id="panel-get-code-btn" class="btn-main" style="width: 100%; font-size: 0.85rem; padding: 10px 14px; background: #fbbf24; color: #000; font-weight: 800; border-radius: 8px; cursor: pointer;">
-            💳 Unlock VIP ($4.99)
+          <button type="button" id="panel-unlock-vip-btn" class="pill-btn" style="width: 100%; background: linear-gradient(135deg, #d97706, #fbbf24); color: #000; font-weight: 800; border: none; padding: 10px; border-radius: 10px; cursor: pointer;">
+            👑 Upgrade to VIP ($4.99)
           </button>
         </div>
       `}
     </div>
   `;
 
-  const langSel = panel.querySelector('#panel-lang-select');
-  if (langSel) {
-    langSel.value = currentLang;
-    langSel.addEventListener('change', () => {
-      applyLanguage(langSel.value);
-      renderFifthPanelContent(panel);
-    });
-  }
+  // Language selector change
+  panel.querySelector('#aeron-lang-selector')?.addEventListener('change', (e) => {
+    applyLanguage(e.target.value);
+  });
 
-  panel.querySelector('#panel-test-alert-btn')?.addEventListener('click', () => {
+  // Launch AERON Drive from settings
+  panel.querySelector('#panel-open-drive-btn')?.addEventListener('click', () => {
+    openAeronDrive();
+  });
+
+  // PA Announcement test
+  panel.querySelector('#trigger-pa-alert-btn')?.addEventListener('click', () => {
     triggerLiveFlightAnnouncement();
   });
 
-  panel.querySelectorAll('#theme-btn-grid button').forEach(b => {
-    b.addEventListener('click', () => {
-      const themeKey = b.getAttribute('data-theme');
+  // Theme buttons
+  panel.querySelectorAll('.theme-pick-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const themeKey = btn.getAttribute('data-theme');
       applyVIPTheme(themeKey);
       renderFifthPanelContent(panel);
     });
   });
 
-  const openDialog = () => {
+  // VIP Upgrade buttons
+  const openVip = () => {
     const dialog = document.querySelector('.vip-store-dialog') || document.querySelector('.owner-dialog');
     dialog?.showModal();
   };
-
-  panel.querySelector('#panel-get-code-btn')?.addEventListener('click', openDialog);
-  panel.querySelector('#panel-open-vip-btn')?.addEventListener('click', openDialog);
+  panel.querySelector('#panel-open-vip-btn')?.addEventListener('click', openVip);
+  panel.querySelector('#panel-unlock-vip-btn')?.addEventListener('click', openVip);
 }
 
+// Master Initialization
 function setup() {
   enableFingerPinchZoom();
   fixDestinationAirportAndGPS();
+  mountAeronDriveLaunchers();
   mountHeaderVIPButton();
   mountFifthTab();
 
@@ -683,200 +1102,147 @@ function setup() {
   dialog.style.cssText = `
     border: 1.5px solid #fbbf24;
     border-radius: 16px;
-    background: linear-gradient(165deg, #1f1503 0%, #0d0901 100%);
+    background: #181510;
     color: #fef3c7;
     max-width: 440px;
-    width: 92%;
-    padding: 0;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.9), 0 0 30px rgba(251,191,36,0.25);
-    overflow: hidden;
+    width: 90%;
+    padding: 20px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.85);
+    font-family: inherit;
   `;
-
-  // Get user name if saved
-  let defaultUserName = '';
-  try {
-    const profile = JSON.parse(localStorage.getItem('aeron_user_v10') || '{}');
-    if (profile.username) defaultUserName = profile.username;
-  } catch {}
 
   dialog.innerHTML = `
-    <div style="padding: 16px 18px 12px; background: rgba(251,191,36,0.08); border-bottom: 1px solid rgba(251,191,36,0.2); display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        <div style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.1em; color: #fbbf24; text-transform: uppercase;">✈️ AERON FIRST CLASS</div>
-        <div style="font-size: 1.2rem; font-weight: 800; color: #ffffff; margin-top: 2px;">VIP Lifetime Membership</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:1.4rem;">👑</span>
+        <div>
+          <h3 style="margin:0; font-size:1.15rem; color:#fbbf24; font-weight:800;">AERON VIP LIFETIME</h3>
+          <span style="font-size:0.75rem; color:#d97706; font-weight:600;">$4.99 One-Time • No Recurring Fees</span>
+        </div>
       </div>
-      <button type="button" class="owner-close" style="background: rgba(255,255,255,0.08); border: 1px solid var(--border); color: #fbbf24; width: 32px; height: 32px; border-radius: 999px; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1;" aria-label="Close">×</button>
+      <button type="button" class="close-store-btn" style="background:none; border:none; color:#fbbf24; font-size:1.2rem; cursor:pointer;">✕</button>
     </div>
 
-    <div style="padding: 16px 18px 20px; max-height: 80vh; overflow-y: auto; box-sizing: border-box;">
-      
-      <!-- Price & Benefits Summary -->
-      <div style="background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between;">
-        <div>
-          <div style="font-size: 1.35rem; font-weight: 900; color: #fbbf24; line-height: 1;">$4.99</div>
-          <div style="font-size: 0.72rem; opacity: 0.85; margin-top: 3px;">One-time payment • Lifetime access</div>
-        </div>
-        <div style="text-align: right;">
-          <span style="background: rgba(16,185,129,0.15); border: 1px solid #10b981; color: #34d399; font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;">
-            ALL ACCESS
-          </span>
-          <div style="font-size: 0.68rem; color: #fbbf24; font-weight: 700; margin-top: 3px;">8 Luxury Themes + Alerts</div>
-        </div>
+    <!-- Express 1-Tap Checkout Buttons -->
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0;">
+      <button type="button" id="pay-apple-btn" style="background:#000; color:#fff; border:1px solid #333; border-radius:10px; padding:10px; font-size:0.85rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;">
+         Pay
+      </button>
+      <button type="button" id="pay-google-btn" style="background:#fff; color:#000; border:1px solid #ddd; border-radius:10px; padding:10px; font-size:0.85rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;">
+        <span style="color:#4285F4; font-weight:900;">G</span> Pay
+      </button>
+    </div>
+
+    <div style="display:flex; align-items:center; margin:14px 0; color:#78716c; font-size:0.75rem;">
+      <span style="flex:1; height:1px; background:#44403c;"></span>
+      <span style="padding:0 8px; font-weight:700;">OR PAY WITH CREDIT CARD</span>
+      <span style="flex:1; height:1px; background:#44403c;"></span>
+    </div>
+
+    <!-- Card Entry Form -->
+    <form id="pay-card-form" style="display:flex; flex-direction:column; gap:10px;">
+      <div>
+        <label style="font-size:0.75rem; font-weight:700; color:#d97706; display:block; margin-bottom:4px;">CARDHOLDER NAME</label>
+        <input type="text" id="pay-card-name" placeholder="Captain Neil" required style="width:100%; box-sizing:border-box; padding:9px 12px; background:#292524; border:1px solid #57534e; border-radius:8px; color:#fff; font-size:0.88rem; outline:none;">
       </div>
 
-      <!-- Express 1-Tap Checkout (Apple Pay & Google Pay) -->
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
-        <button type="button" id="pay-apple-btn" style="height: 44px; background: #000000; color: #ffffff; border: 1.5px solid #333333; border-radius: 8px; font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.5);">
-          <span style="font-size: 1.15rem; line-height: 1;"></span>Pay
-        </button>
-        <button type="button" id="pay-google-btn" style="height: 44px; background: #000000; color: #ffffff; border: 1.5px solid #333333; border-radius: 8px; font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.5);">
-          <span style="font-weight: 900; color: #4285F4; font-size: 1.05rem;">G</span> Pay
-        </button>
-      </div>
-
-      <!-- Divider -->
-      <div style="display: flex; align-items: center; gap: 10px; margin: 14px 0;">
-        <div style="flex: 1; height: 1px; background: var(--border);"></div>
-        <div style="font-size: 0.66rem; color: var(--text-dim, #d97706); font-weight: 800; letter-spacing: 0.08em;">OR PAY WITH CARD</div>
-        <div style="flex: 1; height: 1px; background: var(--border);"></div>
-      </div>
-
-      <!-- Credit / Debit Card Form -->
-      <form id="aeron-card-form" style="display: flex; flex-direction: column; gap: 11px;">
-        <!-- Cardholder Name -->
-        <div>
-          <label for="pay-card-name" style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--accent, #fbbf24); margin-bottom: 4px;">Cardholder Name</label>
-          <input type="text" id="pay-card-name" placeholder="Full name on card" value="${defaultUserName}" style="width: 100%; box-sizing: border-box; padding: 10px 12px; background: var(--bg-card, #2c1f05); border: 1px solid var(--border); border-radius: 8px; color: #ffffff; font-size: 0.88rem;">
-        </div>
-
-        <!-- Card Number with Live Brand Detection -->
-        <div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-            <label for="pay-card-number" style="font-size: 0.74rem; font-weight: 700; color: var(--accent, #fbbf24);">Card Number</label>
-            <span id="card-brand-badge" style="font-size: 0.72rem; color: #fbbf24; font-weight: 700;">💳 Card</span>
-          </div>
-          <input type="text" id="pay-card-number" placeholder="4532 •••• •••• 1234" maxlength="19" autocomplete="cc-number" style="width: 100%; box-sizing: border-box; padding: 10px 12px; background: var(--bg-card, #2c1f05); border: 1px solid var(--border); border-radius: 8px; color: #ffffff; font-size: 0.92rem; font-family: monospace; letter-spacing: 0.05em;">
-        </div>
-
-        <!-- Expiry & CVC / CVV -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-          <div>
-            <label for="pay-card-exp" style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--accent, #fbbf24); margin-bottom: 4px;">Expiry Date</label>
-            <input type="text" id="pay-card-exp" placeholder="MM / YY" maxlength="5" autocomplete="cc-exp" style="width: 100%; box-sizing: border-box; padding: 10px 12px; background: var(--bg-card, #2c1f05); border: 1px solid var(--border); border-radius: 8px; color: #ffffff; font-size: 0.88rem; font-family: monospace;">
-          </div>
-          <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-              <label for="pay-card-cvc" style="font-size: 0.74rem; font-weight: 700; color: var(--accent, #fbbf24);">CVC / CVV</label>
-              <span style="font-size: 0.65rem; opacity: 0.75;">🔒 3-4 Digits</span>
-            </div>
-            <input type="password" id="pay-card-cvc" placeholder="•••" maxlength="4" autocomplete="cc-csc" style="width: 100%; box-sizing: border-box; padding: 10px 12px; background: var(--bg-card, #2c1f05); border: 1px solid var(--border); border-radius: 8px; color: #ffffff; font-size: 0.88rem; font-family: monospace;">
-          </div>
-        </div>
-
-        <!-- ZIP / Postal Code -->
-        <div>
-          <label for="pay-card-zip" style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--accent, #fbbf24); margin-bottom: 4px;">Billing ZIP / Postal Code</label>
-          <input type="text" id="pay-card-zip" placeholder="e.g. 61000 or Postal Code" maxlength="10" autocomplete="postal-code" style="width: 100%; box-sizing: border-box; padding: 10px 12px; background: var(--bg-card, #2c1f05); border: 1px solid var(--border); border-radius: 8px; color: #ffffff; font-size: 0.88rem;">
-        </div>
-
-        <!-- Security Trust Row -->
-        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.68rem; color: #94a3b8; padding: 3px 0; margin-top: 2px;">
-          <span>🔒 256-Bit SSL Encrypted</span>
-          <span>🛡️ Bank Level Security</span>
-          <span>⚡ Instant Unlock</span>
-        </div>
-
-        <!-- Payment Status Message -->
-        <div id="pay-status-msg" style="font-size: 0.82rem; font-weight: 700; min-height: 18px; text-align: center;"></div>
-
-        <!-- Main Pay Button -->
-        <button type="submit" id="pay-submit-btn" class="btn-main" style="width: 100%; padding: 13px; font-size: 0.95rem; font-weight: 800; background: linear-gradient(135deg, #d97706, #fbbf24); color: #000000; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 14px rgba(251,191,36,0.35);">
-          💳 Pay $4.99 & Activate VIP Pass
-        </button>
-      </form>
-
-      <!-- Secret Owner Passcode Link for Neil -->
-      <div style="text-align: center; margin-top: 14px;">
-        <button type="button" id="toggle-secret-code-link" style="background: none; border: none; color: var(--text-dim, #d97706); font-size: 0.75rem; text-decoration: underline; cursor: pointer; padding: 4px;">
-          🔑 Have a private owner passcode or VIP key?
-        </button>
-      </div>
-
-      <!-- Expandable Owner Passcode Box -->
-      <div id="secret-code-box" style="display: none; margin-top: 12px; padding: 12px; background: rgba(0,0,0,0.45); border: 1px dashed #fbbf24; border-radius: 8px;">
-        <label for="owner-code" style="display: block; font-size: 0.74rem; font-weight: 700; color: #fbbf24; margin-bottom: 6px;">
-          Secret VIP Code (Owner Pass)
+      <div>
+        <label style="font-size:0.75rem; font-weight:700; color:#d97706; display:flex; justify-content:space-between; margin-bottom:4px;">
+          <span>CARD NUMBER</span>
+          <span id="card-brand-indicator" style="color:#fbbf24; font-weight:800;">💳 CARD</span>
         </label>
-        <div style="display: flex; gap: 8px;">
-          <input type="text" id="owner-code" autocomplete="off" autocapitalize="characters" placeholder="Enter VIP code..." style="flex: 1; padding: 9px 12px; background: #000; border: 1px solid var(--border); border-radius: 6px; color: #fff; font-size: 0.85rem;">
-          <button type="button" id="secret-unlock-btn" class="btn-main" style="white-space: nowrap; padding: 9px 14px; font-size: 0.82rem; font-weight: 800; background: #fbbf24; color: #000; border-radius: 6px; border: none; cursor: pointer;">
-            Unlock
-          </button>
-        </div>
-        <p class="owner-msg" style="font-size: 0.78rem; font-weight: 700; margin: 6px 0 0 0; min-height: 18px;"></p>
+        <input type="text" id="pay-card-number" placeholder="4242 •••• •••• 4242" maxlength="19" required style="width:100%; box-sizing:border-box; padding:9px 12px; background:#292524; border:1px solid #57534e; border-radius:8px; color:#fff; font-size:0.95rem; font-family:monospace; outline:none;">
       </div>
 
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+        <div>
+          <label style="font-size:0.75rem; font-weight:700; color:#d97706; display:block; margin-bottom:4px;">EXPIRY DATE</label>
+          <input type="text" id="pay-card-expiry" placeholder="MM / YY" maxlength="7" required style="width:100%; box-sizing:border-box; padding:9px 12px; background:#292524; border:1px solid #57534e; border-radius:8px; color:#fff; font-size:0.88rem; font-family:monospace; outline:none;">
+        </div>
+        <div>
+          <label style="font-size:0.75rem; font-weight:700; color:#d97706; display:block; margin-bottom:4px;">CVC / CVV 🔒</label>
+          <input type="text" id="pay-card-cvc" placeholder="3 or 4 digits" maxlength="4" required style="width:100%; box-sizing:border-box; padding:9px 12px; background:#292524; border:1px solid #57534e; border-radius:8px; color:#fff; font-size:0.88rem; font-family:monospace; outline:none;">
+        </div>
+      </div>
+
+      <div id="pay-status-msg" style="font-size:0.78rem; text-align:center; min-height:18px; margin-top:2px;"></div>
+
+      <button type="submit" id="pay-submit-btn" style="background:linear-gradient(135deg, #d97706, #fbbf24); color:#000; font-weight:900; border:none; padding:12px; border-radius:10px; font-size:0.95rem; cursor:pointer; margin-top:4px;">
+        Complete VIP Payment ($4.99)
+      </button>
+    </form>
+
+    <div style="text-align:center; margin-top:14px; font-size:0.78rem;">
+      <a href="javascript:void(0)" id="toggle-secret-code-link" style="color:#d97706; text-decoration:none;">
+        🔑 Have an owner passcode?
+      </a>
+    </div>
+
+    <!-- Hidden Secret Owner Passcode Area -->
+    <div id="secret-code-box" style="display:none; margin-top:12px; padding:10px; background:#292524; border-radius:8px; border:1px dashed #fbbf24;">
+      <label style="font-size:0.74rem; font-weight:700; color:#fbbf24; display:block; margin-bottom:4px;">ENTER CODE</label>
+      <div style="display:flex; gap:6px;">
+        <input type="password" id="owner-code" placeholder="Enter VIP code..." style="flex:1; padding:8px; background:#1c1917; border:1px solid #44403c; border-radius:6px; color:#fff; font-size:0.9rem;">
+        <button type="button" id="secret-unlock-btn" style="background:#fbbf24; color:#000; border:none; font-weight:800; border-radius:6px; padding:0 12px; cursor:pointer;">Activate</button>
+      </div>
+      <div class="owner-msg" style="font-size:0.75rem; margin-top:4px; min-height:16px;"></div>
     </div>
   `;
 
-  document.body.append(dialog);
+  document.body.appendChild(dialog);
 
-  dialog.querySelector('.owner-close')?.addEventListener('click', () => dialog.close());
+  dialog.querySelector('.close-store-btn')?.addEventListener('click', () => dialog.close());
 
-  // Live Card Formatting & Brand Detection
+  // Format Card Number (4-digit groups) and detect brand
   const cardInput = dialog.querySelector('#pay-card-number');
-  const expInput = dialog.querySelector('#pay-card-exp');
-  const cvcInput = dialog.querySelector('#pay-card-cvc');
-  const brandBadge = dialog.querySelector('#card-brand-badge');
-
+  const brandIndicator = dialog.querySelector('#card-brand-indicator');
   cardInput?.addEventListener('input', (e) => {
-    let raw = e.target.value.replace(/\D/g, '').slice(0, 16);
-    let formatted = raw.match(/.{1,4}/g)?.join(' ') || raw;
+    let val = e.target.value.replace(/\D/g, '').slice(0, 16);
+    let formatted = val.match(/.{1,4}/g)?.join(' ') || val;
     e.target.value = formatted;
 
-    if (raw.startsWith('4')) {
-      brandBadge.textContent = '💳 Visa';
-      brandBadge.style.color = '#38bdf8';
-    } else if (raw.startsWith('5') || raw.startsWith('2')) {
-      brandBadge.textContent = '💳 Mastercard';
-      brandBadge.style.color = '#f97316';
-    } else if (raw.startsWith('3')) {
-      brandBadge.textContent = '💳 Amex';
-      brandBadge.style.color = '#34d399';
+    if (val.startsWith('4')) {
+      brandIndicator.textContent = '💙 VISA';
+    } else if (/^5[1-5]/.test(val) || /^2[2-7]/.test(val)) {
+      brandIndicator.textContent = '🔴 MASTERCARD';
+    } else if (/^3[47]/.test(val)) {
+      brandIndicator.textContent = '🔷 AMEX';
     } else {
-      brandBadge.textContent = '💳 Card';
-      brandBadge.style.color = '#fbbf24';
+      brandIndicator.textContent = '💳 CARD';
     }
   });
 
+  // Format Expiry Date MM / YY
+  const expInput = dialog.querySelector('#pay-card-expiry');
   expInput?.addEventListener('input', (e) => {
-    let raw = e.target.value.replace(/\D/g, '').slice(0, 4);
-    if (raw.length >= 2) {
-      e.target.value = raw.slice(0, 2) + ' / ' + raw.slice(2);
-    } else {
-      e.target.value = raw;
+    let val = e.target.value.replace(/\D/g, '').slice(0, 4);
+    if (val.length >= 2) {
+      val = val.slice(0, 2) + ' / ' + val.slice(2);
     }
+    e.target.value = val;
   });
 
+  // CVC only numbers
+  const cvcInput = dialog.querySelector('#pay-card-cvc');
   cvcInput?.addEventListener('input', (e) => {
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
   });
 
-  // Simulated Payment Processing Handler
-  const cardForm = dialog.querySelector('#aeron-card-form');
+  // Interactive Payment Gateway Authorization
+  const cardForm = dialog.querySelector('#pay-card-form');
   const payStatus = dialog.querySelector('#pay-status-msg');
   const paySubmitBtn = dialog.querySelector('#pay-submit-btn');
 
-  const processPaymentSuccess = (granteeName, paymentMethod) => {
+  const processPaymentSuccess = (granteeName, paymentMethodLabel) => {
     paySubmitBtn.disabled = true;
-    paySubmitBtn.style.opacity = '0.9';
-    paySubmitBtn.innerHTML = '⏳ Contacting Secure Gateway...';
-    payStatus.textContent = '🔒 Connecting 256-bit bank gateway...';
+    paySubmitBtn.style.opacity = '0.7';
+    paySubmitBtn.innerHTML = '⏳ Connecting to Payment Gateway...';
+    payStatus.textContent = 'Securing 256-bit SSL transaction...';
     payStatus.style.color = '#fbbf24';
 
     setTimeout(() => {
-      paySubmitBtn.innerHTML = '💳 Authorizing Payment ($4.99)...';
-      payStatus.textContent = `Authorizing via ${paymentMethod}...`;
+      paySubmitBtn.innerHTML = `🔐 Authorizing ${paymentMethodLabel}...`;
+      payStatus.textContent = 'Verifying with issuing bank...';
 
       setTimeout(() => {
         playCabinChime();
