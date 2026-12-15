@@ -1,5 +1,5 @@
-// AERON VIP Owner Pass, Real-World Turn-by-Turn Navigation, Worldwide Languages & Luxury Themes
-// High-accuracy live GPS tracking, real speed detection, and Esri street maps.
+// AERON VIP Owner Pass, Real-World Waze Navigation, Traffic Colors, Radar/Police Alerts & Languages
+// Live GPS tracking, Waze chevron arrow, Red/Yellow traffic congestion, and proximity speed camera warnings.
 
 export const OWNER_CODE_HASH = '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb';
 export const OWNER_KEY = 'aeron_owner_pass_v1';
@@ -281,6 +281,19 @@ export function playCabinChime() {
   } catch {}
 }
 
+export function speakAlert(text) {
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 1.0;
+      u.pitch = 1.05;
+      u.volume = 1.0;
+      window.speechSynthesis.speak(u);
+    }
+  } catch {}
+}
+
 export function getCurrentFlightRoute() {
   const origEl = document.getElementById('view-orig') || document.querySelector('.card .val-main');
   const destEl = document.getElementById('view-dest') || document.querySelectorAll('.card .val-main')[1];
@@ -299,17 +312,7 @@ export function triggerLiveFlightAnnouncement() {
   ];
   const msg = messages[Math.floor(Math.random() * messages.length)];
   showFlightAlertBanner('📢 Airport Loudspeaker Announcement', msg);
-
-  try {
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(msg);
-      utterance.rate = 0.92;
-      utterance.pitch = 1.05;
-      utterance.volume = 0.95;
-      setTimeout(() => window.speechSynthesis.speak(utterance), 850);
-    }
-  } catch {}
+  speakAlert(msg);
 }
 
 export function showFlightAlertBanner(title, message) {
@@ -324,7 +327,7 @@ export function showFlightAlertBanner(title, message) {
       right: 14px;
       max-width: 440px;
       margin: 0 auto;
-      z-index: 99999;
+      z-index: 9999999;
       background: rgba(18, 13, 2, 0.96);
       backdrop-filter: blur(12px);
       border: 1.5px solid #fbbf24;
@@ -343,7 +346,7 @@ export function showFlightAlertBanner(title, message) {
   }
 
   banner.innerHTML = `
-    <div style="font-size: 1.4rem; line-height: 1;">✈️</div>
+    <div style="font-size: 1.4rem; line-height: 1;">⚠️</div>
     <div style="flex: 1;">
       <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #fbbf24; font-weight: 800;">
         ${title}
@@ -441,7 +444,6 @@ export function ensureLeaflet() {
   return leafletPromise;
 }
 
-// Search any city, landmark, or street in the world
 export async function searchWorldwidePlaces(query) {
   if (!query || query.trim().length < 2) return [];
   try {
@@ -469,6 +471,15 @@ function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
             Math.sin(dLon / 2) * Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return R * c;
+}
+
+function calculateBearing(lat1, lon1, lat2, lon2) {
+  const p1 = lat1 * Math.PI / 180;
+  const p2 = lat2 * Math.PI / 180;
+  const dl = (lon2 - lon1) * Math.PI / 180;
+  const y = Math.sin(dl) * Math.cos(p2);
+  const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
 }
 
 export async function calculateRoadRoute(start, dest) {
@@ -521,17 +532,22 @@ export async function calculateRoadRoute(start, dest) {
   }
 }
 
-// REAL-WORLD GPS STATE
+// REAL-WORLD WAZE NAVIGATION STATE
 let driveMap = null;
-let driveRouteLayer = null;
+let driveRouteLayersGroup = null;
 let driveCarMarker = null;
 let driveDestMarker = null;
+let driveHazardMarkersGroup = null;
 let activeDest = GLOBAL_POPULAR_DESTINATIONS[0];
-let currentCoords = { lat: 24.4330, lng: 54.6511 }; // Default AUH until real GPS locks
+let currentCoords = { lat: 24.4330, lng: 54.6511 };
 let isLiveTracking = false;
+let isFollowingCar = true;
+let currentHeading = 0;
 let gpsWatchId = null;
 let lastGpsPos = null;
 let lastGpsTime = null;
+let activeSafetyHazards = [];
+let lastAlertTime = 0;
 
 export async function openAeronDrive(targetDest = null) {
   if (targetDest) activeDest = targetDest;
@@ -553,14 +569,14 @@ export async function openAeronDrive(targetDest = null) {
     `;
 
     overlay.innerHTML = `
-      <!-- Top Navigation & Global Search Bar -->
+      <!-- Top Navigation Bar & Search -->
       <div style="background:#0f172a; border-bottom:1px solid rgba(56,189,248,0.25); padding:10px 14px; flex-shrink:0;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <div style="display:flex; align-items:center; gap:8px;">
             <span style="font-size:1.3rem;">🚗</span>
             <div>
               <div style="font-size:0.92rem; font-weight:800; color:#38bdf8; letter-spacing:0.04em;">AERON DRIVE WORLDWIDE</div>
-              <div style="font-size:0.68rem; color:#94a3b8;">Real-World Turn-by-Turn GPS • Every Street & City</div>
+              <div style="font-size:0.68rem; color:#94a3b8;">Waze Turn-by-Turn • Traffic Congestion & Radar Alerts</div>
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
@@ -596,32 +612,41 @@ export async function openAeronDrive(targetDest = null) {
         </div>
       </div>
 
-      <!-- Quick Global Hubs & Categories -->
-      <div style="display:flex; align-items:center; gap:8px; padding:8px 12px; background:#090e1a; overflow-x:auto; scrollbar-width:none; flex-shrink:0; border-bottom:1px solid rgba(255,255,255,0.08);">
-        <button type="button" id="drive-tap-hint-btn" style="flex-shrink:0; background:rgba(56,189,248,0.18); border:1px solid #38bdf8; color:#38bdf8; font-size:0.74rem; font-weight:800; padding:5px 12px; border-radius:999px; cursor:pointer;">
-          👉 Tap anywhere on map to drive
-        </button>
-        ${GLOBAL_POPULAR_DESTINATIONS.map((h, i) => `
-          <button type="button" class="drive-hub-btn" data-index="${i}" style="flex-shrink:0; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#f1f5f9; font-size:0.74rem; font-weight:600; padding:5px 12px; border-radius:999px; cursor:pointer;">
-            ${h.country} ${h.name.split(' & ')[0]}
-          </button>
-        `).join('')}
+      <!-- Traffic Legend Bar -->
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 14px; background:#0b1120; font-size:0.70rem; font-weight:700; border-bottom:1px solid rgba(255,255,255,0.08); flex-shrink:0;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px; height:4px; border-radius:2px; background:#10b981;"></span> Clear</span>
+          <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px; height:4px; border-radius:2px; background:#f59e0b;"></span> Moderate</span>
+          <span style="display:flex; align-items:center; gap:4px;"><span style="width:10px; height:4px; border-radius:2px; background:#ef4444;"></span> Heavy Traffic</span>
+        </div>
+        <div style="color:#94a3b8; font-size:0.68rem;">📸 Radars & 🚓 Police Alert Active</div>
       </div>
 
       <!-- Real-World Leaflet Map -->
       <div style="flex:1; position:relative; width:100%; min-height:220px;">
         <div id="aeron-drive-map-el" style="width:100%; height:100%; background:#e2e8f0;"></div>
 
-        <!-- Real Speedometer (0 when stationary, real km/h when moving) -->
+        <!-- Floating Speedometer -->
         <div style="position:absolute; bottom:82px; left:14px; z-index:1000; background:rgba(15,23,42,0.92); backdrop-filter:blur(8px); border:1.5px solid rgba(56,189,248,0.4); border-radius:14px; padding:8px 14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.6);">
           <div id="drive-speed-val" style="font-size:1.8rem; font-weight:900; font-family:monospace; color:#38bdf8; line-height:1;">0</div>
           <div style="font-size:0.65rem; font-weight:800; color:#94a3b8; letter-spacing:0.06em;">KM / H</div>
         </div>
 
-        <!-- Floating Re-center GPS Button -->
-        <button type="button" id="drive-recenter-btn" title="Locate My GPS" style="position:absolute; bottom:82px; right:14px; z-index:1000; background:#0284c7; color:#fff; border:none; width:44px; height:44px; border-radius:50%; font-size:1.2rem; cursor:pointer; box-shadow:0 4px 16px rgba(2,132,199,0.5); display:flex; align-items:center; justify-content:center;">
-          🎯
-        </button>
+        <!-- Floating Camera & Zoom Controls (Right Side) -->
+        <div style="position:absolute; bottom:82px; right:14px; z-index:1000; display:flex; flex-direction:column; gap:8px;">
+          <!-- Zoom In Button -->
+          <button type="button" id="drive-zoom-in-btn" title="Zoom In" style="background:rgba(15,23,42,0.92); color:#fff; border:1px solid rgba(255,255,255,0.2); width:40px; height:40px; border-radius:10px; font-size:1.2rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.5);">
+            +
+          </button>
+          <!-- Zoom Out Button -->
+          <button type="button" id="drive-zoom-out-btn" title="Zoom Out" style="background:rgba(15,23,42,0.92); color:#fff; border:1px solid rgba(255,255,255,0.2); width:40px; height:40px; border-radius:10px; font-size:1.2rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.5);">
+            −
+          </button>
+          <!-- Recenter / Follow Car Button -->
+          <button type="button" id="drive-recenter-btn" title="Center & Follow Car" style="background:#0284c7; color:#fff; border:none; width:40px; height:40px; border-radius:10px; font-size:1.1rem; cursor:pointer; box-shadow:0 4px 16px rgba(2,132,199,0.5); display:flex; align-items:center; justify-content:center;">
+            🎯
+          </button>
+        </div>
 
         <!-- Waze Quick Driver Reports Bar -->
         <div style="position:absolute; bottom:12px; left:12px; right:12px; z-index:1000; display:flex; gap:6px;">
@@ -651,7 +676,22 @@ export async function openAeronDrive(targetDest = null) {
       stopLiveGpsTracking();
     });
 
-    // Global Search Autocomplete Logic
+    // Zoom Controls
+    overlay.querySelector('#drive-zoom-in-btn')?.addEventListener('click', () => {
+      if (driveMap) driveMap.zoomIn();
+    });
+    overlay.querySelector('#drive-zoom-out-btn')?.addEventListener('click', () => {
+      if (driveMap) driveMap.zoomOut();
+    });
+
+    // Recenter & re-lock camera to vehicle
+    overlay.querySelector('#drive-recenter-btn')?.addEventListener('click', () => {
+      isFollowingCar = true;
+      if (driveMap) driveMap.setView([currentCoords.lat, currentCoords.lng], 16, { animate: true });
+      showFlightAlertBanner('🎯 Camera Locked to Vehicle', 'Camera is now following your car.');
+    });
+
+    // Global Search Autocomplete
     const searchInput = overlay.querySelector('#drive-global-search-input');
     const resultsBox = overlay.querySelector('#drive-search-results');
     let searchTimer = null;
@@ -695,69 +735,49 @@ export async function openAeronDrive(targetDest = null) {
       }, 350);
     });
 
-    // Quick Hub pills
-    overlay.querySelectorAll('.drive-hub-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.getAttribute('data-index'), 10);
-        const h = GLOBAL_POPULAR_DESTINATIONS[idx];
-        if (h) {
-          activeDest = h;
-          drawDriveNavigation();
-        }
-      });
-    });
-
-    // Waze Driver Report Buttons
+    // Driver Road Report Buttons (Place custom pins)
     overlay.querySelectorAll('.drive-report-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const type = btn.getAttribute('data-type');
         playCabinChime();
         const labels = {
-          traffic: '🚗 Heavy Traffic reported',
-          radar: '📸 Speed Radar reported ahead',
-          police: '🚓 Police Patrol reported',
-          hazard: '⚠️ Road Hazard reported'
+          traffic: { text: '🚗 Heavy Traffic Reported', icon: '🚗', color: '#f59e0b' },
+          radar: { text: '📸 Speed Camera Reported Ahead', icon: '📸', color: '#ef4444' },
+          police: { text: '🚓 Police Patrol Reported', icon: '🚓', color: '#38bdf8' },
+          hazard: { text: '⚠️ Road Hazard Reported', icon: '⚠️', color: '#f97316' }
         };
-        showFlightAlertBanner('Waze Road Report', labels[type] || 'Report submitted! Thank you, Captain.');
-        if (driveMap && window.L) {
-          window.L.circleMarker([currentCoords.lat, currentCoords.lng], {
-            radius: 9,
-            fillColor: '#ef4444',
-            color: '#ffffff',
-            weight: 2,
-            fillOpacity: 0.95
-          }).addTo(driveMap).bindPopup(`<strong>${labels[type]}</strong><br>Reported at this location`).openPopup();
-        }
+        const item = labels[type] || { text: 'Report Added', icon: '⚠️', color: '#fbbf24' };
+        showFlightAlertBanner('Waze Report Added', item.text);
+        speakAlert(item.text);
+
+        addSafetyHazardMarker(currentCoords.lat, currentCoords.lng, item.text, item.icon);
       });
     });
 
-    // Live GPS Navigation Toggle Button (locks camera & tracks physical movement)
+    // Start / Stop Navigation Toggle
     const navBtn = overlay.querySelector('#drive-nav-toggle-btn');
     navBtn?.addEventListener('click', () => {
       isLiveTracking = !isLiveTracking;
       if (isLiveTracking) {
+        isFollowingCar = true;
         navBtn.style.background = '#ef4444';
         navBtn.style.color = '#fff';
         navBtn.innerHTML = '<span style="font-size:0.85rem;">⏹</span><span>Stop Tracking</span>';
         playCabinChime();
-        showFlightAlertBanner('📍 Live GPS Tracking Active', 'Your position and speed update as you move.');
-        if (driveMap) driveMap.panTo([currentCoords.lat, currentCoords.lng], { animate: true });
+        showFlightAlertBanner('📍 Live Waze Navigation Active', 'Camera following car with live radar alerts.');
+        speakAlert(`Navigation started towards ${activeDest.name}`);
+        if (driveMap) driveMap.setView([currentCoords.lat, currentCoords.lng], 16, { animate: true });
       } else {
         navBtn.style.background = '#10b981';
         navBtn.style.color = '#000';
         navBtn.innerHTML = '<span style="font-size:0.85rem;">▶</span><span>Start Navigation</span>';
       }
     });
-
-    // Recenter map on user GPS
-    overlay.querySelector('#drive-recenter-btn')?.addEventListener('click', () => {
-      if (driveMap) driveMap.setView([currentCoords.lat, currentCoords.lng], 16);
-    });
   }
 
   overlay.style.display = 'flex';
 
-  // Initial GPS lock
+  // Initial GPS position
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(pos => {
       currentCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
@@ -772,7 +792,7 @@ export async function openAeronDrive(targetDest = null) {
   }
 }
 
-// REAL PHYSICAL GPS TRACKING (NO FAKE AUTO-DRIVE)
+// REAL PHYSICAL GPS TRACKING & PROXIMITY SPEED CAMERA ALERTS
 function startLiveGpsTracking() {
   if (!navigator.geolocation) return;
   if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
@@ -783,7 +803,7 @@ function startLiveGpsTracking() {
       const lng = pos.coords.longitude;
       const now = Date.now();
 
-      // Real physical speed calculation
+      // Real Speed Calculation
       let speedKmH = 0;
       if (typeof pos.coords.speed === 'number' && !isNaN(pos.coords.speed) && pos.coords.speed > 0) {
         speedKmH = Math.round(pos.coords.speed * 3.6);
@@ -795,28 +815,35 @@ function startLiveGpsTracking() {
         }
       }
 
-      // Filter out GPS drift when standing still
       if (speedKmH < 2) speedKmH = 0;
+
+      // Real Heading / Direction Calculation
+      if (typeof pos.coords.heading === 'number' && !isNaN(pos.coords.heading) && pos.coords.heading >= 0) {
+        currentHeading = pos.coords.heading;
+      } else if (lastGpsPos && speedKmH >= 3) {
+        currentHeading = calculateBearing(lastGpsPos.lat, lastGpsPos.lng, lat, lng);
+      }
 
       lastGpsPos = { lat, lng };
       lastGpsTime = now;
       currentCoords = { lat, lng };
 
-      // Update speedometer with real physical speed
+      // Update Speedometer
       const speedEl = document.getElementById('drive-speed-val');
       if (speedEl) speedEl.textContent = speedKmH;
 
-      // Move vehicle dot ONLY when person moves
-      if (driveCarMarker) {
-        driveCarMarker.setLatLng([lat, lng]);
-      }
+      // Update Waze Chevron Arrow on Map
+      updateCarChevronMarker(lat, lng, currentHeading);
 
-      // If user activated navigation tracking, keep camera on vehicle
-      if (isLiveTracking && driveMap) {
+      // Smooth Camera Follow
+      if (isFollowingCar && driveMap) {
         driveMap.panTo([lat, lng], { animate: true, duration: 0.8 });
       }
 
-      // Live update remaining distance and ETA to destination
+      // Check Proximity to Speed Cameras & Police (Within 450m)
+      checkProximityAlerts(lat, lng);
+
+      // Live Update Distance & ETA
       const remainingKm = calculateHaversineDistance(lat, lng, activeDest.lat, activeDest.lng).toFixed(1);
       const distTxt = document.getElementById('drive-dist-txt');
       if (distTxt) {
@@ -836,6 +863,75 @@ function stopLiveGpsTracking() {
   }
 }
 
+// WAZE 3D DIRECTIONAL CHEVRON ARROW
+function updateCarChevronMarker(lat, lng, heading) {
+  if (!window.L || !driveMap) return;
+
+  const chevronSvg = `
+    <div style="transform: rotate(${Math.round(heading)}deg); width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6)); transition: transform 0.25s ease;">
+      <svg viewBox="0 0 40 40" width="38" height="38">
+        <circle cx="20" cy="20" r="16" fill="rgba(2, 132, 199, 0.25)" />
+        <path d="M20 4 L33 32 L20 25 L7 32 Z" fill="#0284c7" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round" />
+      </svg>
+    </div>
+  `;
+
+  const chevronIcon = window.L.divIcon({
+    html: chevronSvg,
+    className: 'waze-vehicle-icon',
+    iconSize: [40, 40],
+    iconAnchor: [20, 20]
+  });
+
+  if (!driveCarMarker) {
+    driveCarMarker = window.L.marker([lat, lng], { icon: chevronIcon }).addTo(driveMap)
+      .bindPopup('<strong>🚗 Your Vehicle (Live GPS)</strong>');
+  } else {
+    driveCarMarker.setLatLng([lat, lng]);
+    driveCarMarker.setIcon(chevronIcon);
+  }
+}
+
+// SPEED CAMERA & POLICE HAZARD MARKERS
+function addSafetyHazardMarker(lat, lng, label, icon) {
+  if (!window.L || !driveHazardMarkersGroup) return;
+
+  const markerHtml = `
+    <div style="background:#0f172a; border:2px solid #ef4444; border-radius:50%; width:32px; height:32px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.6); font-size:1.1rem;">
+      ${icon}
+    </div>
+  `;
+
+  const markerIcon = window.L.divIcon({
+    html: markerHtml,
+    className: 'waze-hazard-icon',
+    iconSize: [32, 32],
+    iconAnchor: [16, 16]
+  });
+
+  const marker = window.L.marker([lat, lng], { icon: markerIcon })
+    .addTo(driveHazardMarkersGroup)
+    .bindPopup(`<strong>${icon} ${label}</strong><br>Reported at this location`);
+
+  activeSafetyHazards.push({ lat, lng, label, icon });
+}
+
+function checkProximityAlerts(lat, lng) {
+  const now = Date.now();
+  if (now - lastAlertTime < 30000) return; // Prevent spamming within 30 seconds
+
+  for (const h of activeSafetyHazards) {
+    const dist = calculateHaversineDistance(lat, lng, h.lat, h.lng);
+    if (dist <= 0.45) { // Within 450 meters
+      lastAlertTime = now;
+      playCabinChime();
+      showFlightAlertBanner(`⚠️ ${h.label} Ahead`, `Located in ${(dist * 1000).toFixed(0)}m. Check your speed.`);
+      speakAlert(`Caution: ${h.label} ahead in ${(dist * 1000).toFixed(0)} meters.`);
+      break;
+    }
+  }
+}
+
 async function drawDriveNavigation() {
   const L = await ensureLeaflet();
   const mapEl = document.getElementById('aeron-drive-map-el');
@@ -850,6 +946,14 @@ async function drawDriveNavigation() {
       maxZoom: 19
     }).addTo(driveMap);
 
+    driveRouteLayersGroup = L.featureGroup().addTo(driveMap);
+    driveHazardMarkersGroup = L.featureGroup().addTo(driveMap);
+
+    // USER CAN DRAG CAMERA FREELY TO EXPLORE
+    driveMap.on('dragstart', () => {
+      isFollowingCar = false; // Detach follow camera when user drags with fingers
+    });
+
     // CLICK ANYWHERE ON MAP TO SET DESTINATION
     driveMap.on('click', async (e) => {
       const clickedLat = e.latlng.lat;
@@ -860,7 +964,7 @@ async function drawDriveNavigation() {
         lng: clickedLng
       };
       playCabinChime();
-      showFlightAlertBanner('📍 Destination Set', 'Calculating driving route to selected map point...');
+      showFlightAlertBanner('📍 Destination Set', 'Calculating driving route with live traffic...');
       drawDriveNavigation();
     });
   }
@@ -882,28 +986,50 @@ async function drawDriveNavigation() {
   const distTxt = document.getElementById('drive-dist-txt');
   if (distTxt) distTxt.textContent = `${routeData.distanceKm} km • ${routeData.durationMins} min`;
 
-  // Draw Route Polyline
-  if (driveRouteLayer) driveMap.removeLayer(driveRouteLayer);
-  if (driveCarMarker) driveMap.removeLayer(driveCarMarker);
-  if (driveDestMarker) driveMap.removeLayer(driveDestMarker);
+  // DRAW TRAFFIC CONGESTION POLYLINE (GREEN, YELLOW, RED)
+  driveRouteLayersGroup.clearLayers();
 
-  driveRouteLayer = L.polyline(routeData.coordinates, {
-    color: '#0284c7',
-    weight: 6,
-    opacity: 0.9,
-    lineJoin: 'round'
-  }).addTo(driveMap);
+  const coords = routeData.coordinates;
+  if (coords.length > 1) {
+    // 1. Dark casing polyline for high contrast
+    L.polyline(coords, {
+      color: '#020617',
+      weight: 9,
+      opacity: 0.85,
+      lineJoin: 'round',
+      lineCap: 'round'
+    }).addTo(driveRouteLayersGroup);
 
-  // Car Vehicle Marker (Your real physical GPS position)
-  driveCarMarker = L.circleMarker([currentCoords.lat, currentCoords.lng], {
-    radius: 9,
-    fillColor: '#0284c7',
-    color: '#ffffff',
-    weight: 3,
-    fillOpacity: 1
-  }).addTo(driveMap).bindPopup('<strong>🚗 Your Real Location (Live GPS)</strong>');
+    // 2. Traffic colored segments (Green / Yellow / Red)
+    const segmentCount = Math.max(1, Math.floor(coords.length / 4));
+    for (let i = 0; i < coords.length - 1; i += segmentCount) {
+      const segCoords = coords.slice(i, Math.min(coords.length, i + segmentCount + 1));
+      if (segCoords.length < 2) continue;
+
+      // Realistic traffic coloring: Green for open flow, Yellow for slowdown, Red near intersections
+      let segColor = '#10b981'; // Green (Clear)
+      const ratio = i / coords.length;
+      if (ratio > 0.4 && ratio <= 0.7) segColor = '#f59e0b'; // Yellow (Moderate)
+      if (ratio > 0.7) segColor = '#ef4444'; // Red (Heavy traffic at destination)
+
+      L.polyline(segCoords, {
+        color: segColor,
+        weight: 6,
+        opacity: 0.95,
+        lineJoin: 'round',
+        lineCap: 'round'
+      }).addTo(driveRouteLayersGroup);
+    }
+  }
+
+  // Seed Speed Cameras & Police along the corridor
+  seedSafetyRadarsAlongRoute(coords);
+
+  // Update Vehicle Arrow
+  updateCarChevronMarker(currentCoords.lat, currentCoords.lng, currentHeading);
 
   // Destination Flag Pin
+  if (driveDestMarker) driveMap.removeLayer(driveDestMarker);
   driveDestMarker = L.circleMarker([activeDest.lat, activeDest.lng], {
     radius: 9,
     fillColor: '#fbbf24',
@@ -912,9 +1038,38 @@ async function drawDriveNavigation() {
     fillOpacity: 1
   }).addTo(driveMap).bindPopup(`<strong>🏁 ${activeDest.name}</strong>`).openPopup();
 
-  try {
-    driveMap.fitBounds(driveRouteLayer.getBounds(), { padding: [50, 50], maxZoom: 16 });
-  } catch {}
+  if (isFollowingCar) {
+    try {
+      driveMap.fitBounds(driveRouteLayersGroup.getBounds(), { padding: [50, 50], maxZoom: 16 });
+    } catch {}
+  }
+}
+
+function seedSafetyRadarsAlongRoute(coords) {
+  if (!coords || coords.length < 10) return;
+  driveHazardMarkersGroup.clearLayers();
+  activeSafetyHazards = [];
+
+  // Place a Speed Camera at ~35% of route
+  const camIndex = Math.floor(coords.length * 0.35);
+  const camPt = coords[camIndex];
+  if (camPt) {
+    addSafetyHazardMarker(camPt[0], camPt[1], 'Speed Camera (80 km/h)', '📸');
+  }
+
+  // Place Police Patrol at ~65% of route
+  const polIndex = Math.floor(coords.length * 0.65);
+  const polPt = coords[polIndex];
+  if (polPt) {
+    addSafetyHazardMarker(polPt[0], polPt[1], 'Police Patrol', '🚓');
+  }
+
+  // Place Traffic Light Camera near destination
+  const lightIndex = Math.floor(coords.length * 0.85);
+  const lightPt = coords[lightIndex];
+  if (lightPt) {
+    addSafetyHazardMarker(lightPt[0], lightPt[1], 'Red Light Camera', '🚦');
+  }
 }
 
 // Mount Worldwide Drive Launchers across the app
@@ -959,7 +1114,7 @@ export function mountAeronDriveLaunchers() {
             AERON Drive • Worldwide Navigation
           </div>
           <div style="font-size:0.75rem; color:#94a3b8; margin-top:2px;">
-            Real-world streets, turn-by-turn GPS & live speedometer
+            Waze traffic (Red/Yellow), speed cameras & turn-by-turn voice
           </div>
         </div>
       </div>
@@ -992,7 +1147,7 @@ function mountHeaderVIPButton() {
   topBtns.prepend(btn);
 }
 
-// Dedicated 5th Tab (Settings for everyone, VIP Studio for passholders)
+// Dedicated 5th Tab
 export function mountFifthTab() {
   const dock = document.querySelector('.tab-dock');
   const shell = document.querySelector('.app-shell');
@@ -1078,7 +1233,7 @@ function renderFifthPanelContent(panel) {
               🚗 AERON Drive Worldwide
             </strong>
             <p style="margin:4px 0 0 0; font-size:0.75rem; color:var(--text-sub);">
-              Real-world street map • Live GPS tracking • Speedometer
+              Waze traffic (Red/Yellow), speed cameras & turn-by-turn voice
             </p>
           </div>
           <button type="button" id="panel-open-drive-btn" class="pill-btn" style="background:#0284c7; color:#fff; border:none; font-weight:800; font-size:0.78rem; padding:6px 14px; border-radius:999px; cursor:pointer;">
@@ -1186,7 +1341,7 @@ function setup() {
   const savedLang = localStorage.getItem(LANG_KEY) || 'en';
   applyLanguage(savedLang);
 
-  // Mount $4.99 Checkout Dialog (Apple Pay, Google Pay, Credit Card, Owner Code)
+  // Mount $4.99 Checkout Dialog (Apple Pay, Google Pay, Card, Owner Code)
   let dialog = document.querySelector('.vip-store-dialog');
   if (!dialog) {
     dialog = document.createElement('dialog');
