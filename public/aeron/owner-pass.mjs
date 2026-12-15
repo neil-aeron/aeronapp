@@ -1,5 +1,5 @@
 // AERON 5th Tab (Settings / VIP), Worldwide Languages, Flight Alerts, VIP Upgrades
-// & AERON Drive: Waze-Style Abu Dhabi Ground Navigation & Airport Transfers
+// & AERON Drive: Global Waze-Style Navigation (Every Country, City & Street Worldwide)
 // Master Owner Code: aeron2026 (stored as SHA-256 hash)
 export const OWNER_CODE_HASH = '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb';
 export const OWNER_KEY = 'aeron_owner_pass_v1';
@@ -245,7 +245,7 @@ export function applyLanguage(code) {
   const s = document.getElementById('s-val')?.nextElementSibling; if (s) s.textContent = t.secs;
 }
 
-// Realistic Airport Loudspeaker PA Announcement Chime & Acoustics
+// Realistic Airport Loudspeaker PA Announcement Chime
 export function playCabinChime() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -298,7 +298,7 @@ export function getCurrentFlightRoute() {
   const orig = document.getElementById('view-orig')?.textContent?.trim() || 'TLV';
   const dest = document.getElementById('view-dest')?.textContent?.trim() || 'AUH';
   const origName = document.getElementById('view-orig-name')?.textContent?.trim() || 'Starting Airport';
-  const destName = document.getElementById('view-dest-name')?.textContent?.trim() || 'Abu Dhabi';
+  const destName = document.getElementById('view-dest-name')?.textContent?.trim() || 'Destination';
   const flightNum = document.getElementById('f-num')?.value || 'EY 1';
   return { orig, dest, origName, destName, flightNum };
 }
@@ -370,7 +370,7 @@ export function showFlightAlertBanner(title, message) {
   }, 7500);
 }
 
-// Destination Selection Fix (No default Abu Dhabi lock)
+// Destination Selection Fix
 export function fixDestinationAirportAndGPS() {
   const destSelect = document.getElementById('auth-dest-select');
   if (destSelect) {
@@ -413,25 +413,18 @@ export function enableFingerPinchZoom() {
   try { setZoomable(window.parent.document); } catch {}
 }
 
-// ==========================================
-// AERON DRIVE • ABU DHABI NAVIGATION MODULE
-// ==========================================
-export const ABU_DHABI_HOTSPOTS = [
-  { id: 'auh', name: 'AUH Zayed Int\'l Airport', lat: 24.4330, lng: 54.6511, icon: '🛫', note: 'Terminals A & VIP Gates' },
-  { id: 'mosque', name: 'Sheikh Zayed Grand Mosque', lat: 24.4128, lng: 54.4750, icon: '🕌', note: 'Iconic Landmark' },
-  { id: 'yas', name: 'Yas Marina & Yas Mall', lat: 24.4975, lng: 54.6062, icon: '🏎️', note: 'F1 Circuit & Ferrari World' },
-  { id: 'corniche', name: 'Corniche & Downtown', lat: 24.4716, lng: 54.3412, icon: '🏖️', note: 'Abu Dhabi Skyline' },
-  { id: 'louvre', name: 'Louvre Abu Dhabi (Saadiyat)', lat: 24.5337, lng: 54.3982, icon: '🏛️', note: 'Saadiyat Cultural District' },
-  { id: 'galleria', name: 'Galleria Mall (Al Maryah)', lat: 24.5002, lng: 54.3887, icon: '🛍️', note: 'Financial Center & Luxury' },
-  { id: 'palace', name: 'Emirates Palace & Qasr', lat: 24.4617, lng: 54.3173, icon: '🏨', note: 'West Corniche' },
-  { id: 'hosn', name: 'Qasr Al Hosn', lat: 24.4820, lng: 54.3547, icon: '🌴', note: 'Historic Fort & Culture' }
-];
-
-export const ABU_DHABI_RADARS = [
-  { lat: 24.4900, lng: 54.6000, limit: 120, road: 'E10 Al Shahama Rd' },
-  { lat: 24.4400, lng: 54.5200, limit: 140, road: 'E11 Sheikh Maktoum Rd' },
-  { lat: 24.4200, lng: 54.4600, limit: 120, road: 'E20 Sweihan Highway' },
-  { lat: 24.4750, lng: 54.3450, limit: 80, road: 'Corniche Road' }
+// ================================================================
+// AERON DRIVE • WORLDWIDE GLOBAL NAVIGATION ENGINE (EVERY COUNTRY)
+// ================================================================
+export const GLOBAL_POPULAR_DESTINATIONS = [
+  { name: 'Abu Dhabi Corniche & Downtown', country: 'UAE 🇦🇪', lat: 24.4716, lng: 54.3412 },
+  { name: 'Sheikh Zayed Grand Mosque', country: 'Abu Dhabi 🇦🇪', lat: 24.4128, lng: 54.4750 },
+  { name: 'Burj Khalifa & Downtown', country: 'Dubai 🇦🇪', lat: 25.1972, lng: 55.2744 },
+  { name: 'Dizengoff Square & Beach', country: 'Tel Aviv 🇮🇱', lat: 32.0782, lng: 34.7738 },
+  { name: 'Eiffel Tower & Champs-Élysées', country: 'Paris 🇫🇷', lat: 48.8584, lng: 2.2945 },
+  { name: 'Big Ben & Westminster', country: 'London 🇬🇧', lat: 51.5007, lng: -0.1246 },
+  { name: 'Times Square & Manhattan', country: 'New York 🇺🇸', lat: 40.7580, lng: -73.9855 },
+  { name: 'Shibuya Crossing & Ginza', country: 'Tokyo 🇯🇵', lat: 35.6595, lng: 139.7004 }
 ];
 
 let leafletPromise = null;
@@ -458,14 +451,34 @@ let driveMap = null;
 let driveRouteLayer = null;
 let driveCarMarker = null;
 let driveDestMarker = null;
-let driveAlertsLayer = null;
-let currentCoords = { lat: 24.4330, lng: 54.6511 }; // Default AUH Airport
-let activeDest = ABU_DHABI_HOTSPOTS[1]; // Default Mosque
+let currentCoords = { lat: 24.4539, lng: 54.3773 }; // Auto-updated to user live GPS
+let activeDest = GLOBAL_POPULAR_DESTINATIONS[0];
 let navInterval = null;
 let isNavigating = false;
 let currentRouteCoordinates = [];
 let routeStepIndex = 0;
 
+// Worldwide geocoding search (every street, landmark, city, country)
+export async function searchWorldwidePlaces(query) {
+  if (!query || query.trim().length < 2) return [];
+  const q = encodeURIComponent(query.trim());
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${q}&limit=6&addressdetails=1`, {
+      headers: { 'Accept': 'application/json' }
+    });
+    const items = await res.json();
+    return items.map(item => ({
+      name: item.name || item.display_name.split(',')[0],
+      displayName: item.display_name,
+      lat: parseFloat(item.lat),
+      lng: parseFloat(item.lon)
+    }));
+  } catch {
+    return [];
+  }
+}
+
+// Real-time Road Routing Engine (OSRM Worldwide Network)
 export async function calculateRoadRoute(start, dest) {
   const url = `https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson&steps=true`;
   try {
@@ -483,29 +496,36 @@ export async function calculateRoadRoute(start, dest) {
 
       const steps = leg.steps || [];
       const firstManeuver = steps.find(s => s.maneuver && s.maneuver.type !== 'depart') || steps[0] || {};
-      const roadName = firstManeuver.name || 'Al Khaleej Al Arabi St / E20';
-      const stepDist = firstManeuver.distance ? `In ${Math.round(firstManeuver.distance)} m, ` : 'In 400 m, ';
+      const roadName = firstManeuver.name || 'Main Route';
+      const stepDist = firstManeuver.distance ? `In ${Math.round(firstManeuver.distance)} m, ` : 'In 300 m, ';
 
       return {
         success: true,
         distanceKm,
         durationMins,
         eta,
-        roadName,
         stepInstruction: `${stepDist}follow ${roadName}`,
         coordinates: route.geometry.coordinates.map(c => [c[1], c[0]])
       };
     }
   } catch {}
 
-  // Fallback direct road line
+  // Fallback direct distance
+  const dLat = (dest.lat - start.lat) * 111;
+  const dLng = (dest.lng - start.lng) * 96;
+  const distEst = Math.sqrt(dLat * dLat + dLng * dLng).toFixed(1);
+  const minsEst = Math.round(distEst * 1.15);
+
+  const now = new Date();
+  now.setMinutes(now.getMinutes() + minsEst);
+  const eta = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
   return {
     success: false,
-    distanceKm: '28.4',
-    durationMins: 24,
-    eta: '14:35',
-    roadName: 'Sheikh Zayed Bin Sultan St (E10)',
-    stepInstruction: 'In 500 m, merge onto Sheikh Zayed Bin Sultan St (E10)',
+    distanceKm: distEst,
+    durationMins: minsEst,
+    eta,
+    stepInstruction: `Navigate towards ${dest.name || 'destination'}`,
     coordinates: [[start.lat, start.lng], [dest.lat, dest.lng]]
   };
 }
@@ -530,50 +550,63 @@ export async function openAeronDrive(targetDest = null) {
     `;
 
     overlay.innerHTML = `
-      <!-- Top Bar -->
-      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#0f172a; border-bottom:1px solid rgba(56,189,248,0.25); flex-shrink:0;">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-size:1.3rem;">🚗</span>
-          <div>
-            <div style="font-size:0.92rem; font-weight:800; color:#38bdf8; letter-spacing:0.04em;">AERON DRIVE</div>
-            <div style="font-size:0.70rem; color:#94a3b8;">Abu Dhabi • Turn-by-Turn GPS</div>
+      <!-- Top Navigation & Global Search Bar -->
+      <div style="background:#0f172a; border-bottom:1px solid rgba(56,189,248,0.25); padding:10px 14px; flex-shrink:0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:1.3rem;">🚗</span>
+            <div>
+              <div style="font-size:0.92rem; font-weight:800; color:#38bdf8; letter-spacing:0.04em;">AERON DRIVE WORLDWIDE</div>
+              <div style="font-size:0.68rem; color:#94a3b8;">Global Turn-by-Turn GPS • Every Street & City</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="drive-gps-status" style="font-size:0.70rem; background:rgba(16,185,129,0.2); border:1px solid #10b981; color:#10b981; padding:3px 8px; border-radius:999px; font-weight:700;">🟢 LIVE GPS</span>
+            <button type="button" id="drive-close-btn" style="background:#1e293b; border:1px solid rgba(255,255,255,0.15); color:#fff; width:30px; height:30px; border-radius:50%; font-size:1rem; cursor:pointer;">✕</button>
           </div>
         </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span id="drive-gps-status" style="font-size:0.72rem; background:rgba(16,185,129,0.2); border:1px solid #10b981; color:#10b981; padding:3px 8px; border-radius:999px; font-weight:700;">🟢 GPS LIVE</span>
-          <button type="button" id="drive-close-btn" style="background:#1e293b; border:1px solid rgba(255,255,255,0.15); color:#fff; width:30px; height:30px; border-radius:50%; font-size:1rem; cursor:pointer;">✕</button>
+
+        <!-- Global Search Input -->
+        <div style="position:relative;">
+          <input type="search" id="drive-global-search-input" placeholder="🔍 Search any street, city, hotel or country in the world..." style="width:100%; box-sizing:border-box; padding:9px 12px 9px 34px; background:#1e293b; border:1px solid rgba(56,189,248,0.4); border-radius:10px; color:#fff; font-size:0.86rem; outline:none;">
+          <span style="position:absolute; left:10px; top:9px; font-size:0.95rem; pointer-events:none;">🌍</span>
+          <!-- Autocomplete Dropdown List -->
+          <div id="drive-search-results" style="display:none; position:absolute; top:40px; left:0; right:0; background:#0f172a; border:1.5px solid #38bdf8; border-radius:10px; max-height:240px; overflow-y:auto; z-index:2000; box-shadow:0 12px 32px rgba(0,0,0,0.8);"></div>
         </div>
       </div>
 
-      <!-- Waze Turn-by-Turn Header -->
+      <!-- Waze Turn-by-Turn Maneuver Bar -->
       <div id="drive-waze-bar" style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:linear-gradient(135deg, #0369a1, #0284c7); color:#fff; box-shadow:0 4px 12px rgba(0,0,0,0.35); flex-shrink:0;">
-        <div style="display:flex; align-items:center; gap:12px;">
-          <div id="drive-turn-icon" style="font-size:1.6rem; line-height:1;">↱</div>
-          <div>
-            <div id="drive-turn-text" style="font-size:0.95rem; font-weight:800; text-shadow:0 1px 2px rgba(0,0,0,0.4);">
-              In 450 m, merge onto E10 / Sheikh Zayed Rd
+        <div style="display:flex; align-items:center; gap:12px; overflow:hidden;">
+          <div id="drive-turn-icon" style="font-size:1.6rem; line-height:1; flex-shrink:0;">↱</div>
+          <div style="overflow:hidden;">
+            <div id="drive-turn-text" style="font-size:0.90rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              Calculating road route...
             </div>
-            <div id="drive-turn-sub" style="font-size:0.75rem; color:#e0f2fe; margin-top:2px;">
+            <div id="drive-turn-sub" style="font-size:0.74rem; color:#e0f2fe; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
               Destination: <strong id="drive-dest-label">${activeDest.name}</strong>
             </div>
           </div>
         </div>
-        <div id="drive-route-stats" style="text-align:right; font-family:monospace;">
+        <div id="drive-route-stats" style="text-align:right; font-family:monospace; flex-shrink:0;">
           <div id="drive-eta-txt" style="font-size:1.05rem; font-weight:800; color:#fef08a;">--:-- ETA</div>
           <div id="drive-dist-txt" style="font-size:0.72rem; color:#bae6fd;">-- km • -- min</div>
         </div>
       </div>
 
-      <!-- Quick Abu Dhabi Destinations Strip -->
+      <!-- Quick Global Hubs & Categories -->
       <div style="display:flex; align-items:center; gap:8px; padding:8px 12px; background:#090e1a; overflow-x:auto; scrollbar-width:none; flex-shrink:0; border-bottom:1px solid rgba(255,255,255,0.08);">
-        ${ABU_DHABI_HOTSPOTS.map(h => `
-          <button type="button" class="drive-hotspot-btn" data-id="${h.id}" style="flex-shrink:0; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#f1f5f9; font-size:0.74rem; font-weight:600; padding:5px 12px; border-radius:999px; cursor:pointer;">
-            ${h.icon} ${h.name.split(' (')[0]}
+        <button type="button" id="drive-tap-hint-btn" style="flex-shrink:0; background:rgba(56,189,248,0.18); border:1px solid #38bdf8; color:#38bdf8; font-size:0.74rem; font-weight:800; padding:5px 12px; border-radius:999px; cursor:pointer;">
+          👉 Tap anywhere on map to drive
+        </button>
+        ${GLOBAL_POPULAR_DESTINATIONS.map((h, i) => `
+          <button type="button" class="drive-hub-btn" data-index="${i}" style="flex-shrink:0; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); color:#f1f5f9; font-size:0.74rem; font-weight:600; padding:5px 12px; border-radius:999px; cursor:pointer;">
+            ${h.country} ${h.name.split(' & ')[0]}
           </button>
         `).join('')}
       </div>
 
-      <!-- Map Container -->
+      <!-- Interactive Global Leaflet Map -->
       <div style="flex:1; position:relative; width:100%; min-height:220px;">
         <div id="aeron-drive-map-el" style="width:100%; height:100%; background:#080c14;"></div>
 
@@ -581,11 +614,10 @@ export async function openAeronDrive(targetDest = null) {
         <div style="position:absolute; bottom:82px; left:14px; z-index:1000; background:rgba(15,23,42,0.92); backdrop-filter:blur(8px); border:1.5px solid rgba(56,189,248,0.4); border-radius:14px; padding:8px 14px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.6);">
           <div id="drive-speed-val" style="font-size:1.8rem; font-weight:900; font-family:monospace; color:#38bdf8; line-height:1;">85</div>
           <div style="font-size:0.65rem; font-weight:800; color:#94a3b8; letter-spacing:0.06em;">KM / H</div>
-          <div style="font-size:0.62rem; color:#ef4444; font-weight:800; margin-top:3px; background:rgba(239,68,68,0.18); border-radius:4px; padding:1px 4px;">LIMIT 120</div>
         </div>
 
-        <!-- Floating Recenter GPS Button -->
-        <button type="button" id="drive-recenter-btn" style="position:absolute; bottom:82px; right:14px; z-index:1000; background:#0284c7; color:#fff; border:none; width:44px; height:44px; border-radius:50%; font-size:1.2rem; cursor:pointer; box-shadow:0 4px 16px rgba(2,132,199,0.5); display:flex; align-items:center; justify-content:center;">
+        <!-- Floating Re-center GPS Button -->
+        <button type="button" id="drive-recenter-btn" title="Locate My GPS" style="position:absolute; bottom:82px; right:14px; z-index:1000; background:#0284c7; color:#fff; border:none; width:44px; height:44px; border-radius:50%; font-size:1.2rem; cursor:pointer; box-shadow:0 4px 16px rgba(2,132,199,0.5); display:flex; align-items:center; justify-content:center;">
           🎯
         </button>
 
@@ -617,26 +649,63 @@ export async function openAeronDrive(targetDest = null) {
       if (navInterval) { clearInterval(navInterval); navInterval = null; }
     });
 
-    // Destination pill switches
-    overlay.querySelectorAll('.drive-hotspot-btn').forEach(btn => {
+    // Global Search Autocomplete Logic
+    const searchInput = overlay.querySelector('#drive-global-search-input');
+    const resultsBox = overlay.querySelector('#drive-search-results');
+    let searchTimer = null;
+
+    searchInput?.addEventListener('input', (e) => {
+      clearTimeout(searchTimer);
+      const val = e.target.value.trim();
+      if (val.length < 2) {
+        resultsBox.style.display = 'none';
+        return;
+      }
+      searchTimer = setTimeout(async () => {
+        resultsBox.innerHTML = '<div style="padding:10px; color:#94a3b8; font-size:0.8rem;">Searching global map...</div>';
+        resultsBox.style.display = 'block';
+
+        const places = await searchWorldwidePlaces(val);
+        if (!places.length) {
+          resultsBox.innerHTML = '<div style="padding:10px; color:#ef4444; font-size:0.8rem;">No places found. Try another street, landmark or city.</div>';
+          return;
+        }
+
+        resultsBox.innerHTML = places.map((p, idx) => `
+          <div class="drive-search-item" data-idx="${idx}" style="padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.08); cursor:pointer; font-size:0.82rem;">
+            <strong style="color:#38bdf8; display:block;">📍 ${p.name}</strong>
+            <span style="color:#94a3b8; font-size:0.74rem; display:block; margin-top:2px;">${p.displayName}</span>
+          </div>
+        `).join('');
+
+        resultsBox.querySelectorAll('.drive-search-item').forEach(item => {
+          item.addEventListener('click', () => {
+            const idx = parseInt(item.getAttribute('data-idx'), 10);
+            const chosen = places[idx];
+            if (chosen) {
+              activeDest = { name: chosen.name, lat: chosen.lat, lng: chosen.lng };
+              resultsBox.style.display = 'none';
+              searchInput.value = chosen.name;
+              drawDriveNavigation();
+            }
+          });
+        });
+      }, 350);
+    });
+
+    // Quick Hub pills
+    overlay.querySelectorAll('.drive-hub-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const id = btn.getAttribute('data-id');
-        const h = ABU_DHABI_HOTSPOTS.find(item => item.id === id);
+        const idx = parseInt(btn.getAttribute('data-index'), 10);
+        const h = GLOBAL_POPULAR_DESTINATIONS[idx];
         if (h) {
           activeDest = h;
-          overlay.querySelectorAll('.drive-hotspot-btn').forEach(b => {
-            b.style.background = 'rgba(255,255,255,0.06)';
-            b.style.borderColor = 'rgba(255,255,255,0.15)';
-          });
-          btn.style.background = '#38bdf8';
-          btn.style.borderColor = '#38bdf8';
-          btn.style.color = '#000';
           drawDriveNavigation();
         }
       });
     });
 
-    // Waze Report Buttons
+    // Waze Driver Report Buttons
     overlay.querySelectorAll('.drive-report-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const type = btn.getAttribute('data-type');
@@ -654,8 +723,8 @@ export async function openAeronDrive(targetDest = null) {
             fillColor: '#ef4444',
             color: '#ffffff',
             weight: 2,
-            fillOpacity: 0.9
-          }).addTo(driveMap).bindPopup(`<strong>${labels[type]}</strong><br>Reported just now`).openPopup();
+            fillOpacity: 0.95
+          }).addTo(driveMap).bindPopup(`<strong>${labels[type]}</strong><br>Reported at this location`).openPopup();
         }
       });
     });
@@ -678,6 +747,7 @@ export async function openAeronDrive(targetDest = null) {
       }
     });
 
+    // Recenter map on user GPS
     overlay.querySelector('#drive-recenter-btn')?.addEventListener('click', () => {
       if (driveMap) driveMap.setView([currentCoords.lat, currentCoords.lng], 15);
     });
@@ -685,19 +755,14 @@ export async function openAeronDrive(targetDest = null) {
 
   overlay.style.display = 'flex';
 
-  // Real GPS watch
+  // Acquire live GPS anywhere on Earth
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(pos => {
-      const lat = pos.coords.latitude;
-      const lng = pos.coords.longitude;
-      // If user is in or near UAE (roughly lat 22-26, lng 51-57), use their exact GPS
-      if (lat > 22 && lat < 27 && lng > 50 && lng < 58) {
-        currentCoords = { lat, lng };
-      }
+      currentCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
       drawDriveNavigation();
     }, () => {
       drawDriveNavigation();
-    }, { timeout: 6000 });
+    }, { enableHighAccuracy: true, timeout: 6000 });
   } else {
     drawDriveNavigation();
   }
@@ -709,24 +774,26 @@ async function drawDriveNavigation() {
   if (!mapEl || !L) return;
 
   if (!driveMap) {
-    driveMap = L.map(mapEl, { zoomControl: false }).setView([24.4330, 54.6511], 12);
-    // Dark luxury navigation tiles
+    driveMap = L.map(mapEl, { zoomControl: false }).setView([currentCoords.lat, currentCoords.lng], 13);
+
+    // High performance dark tiles with worldwide street labels
     L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png', {
       attribution: '© OpenStreetMap, © CARTO',
       maxZoom: 19
     }).addTo(driveMap);
 
-    driveAlertsLayer = L.layerGroup().addTo(driveMap);
-
-    // Add speed radar icons
-    ABU_DHABI_RADARS.forEach(r => {
-      L.circleMarker([r.lat, r.lng], {
-        radius: 7,
-        fillColor: '#ef4444',
-        color: '#ffffff',
-        weight: 1.5,
-        fillOpacity: 0.95
-      }).addTo(driveAlertsLayer).bindTooltip(`📸 Radar ${r.limit} km/h • ${r.road}`, { direction: 'top' });
+    // CLICK ANYWHERE ON MAP TO NAVIGATE TO THAT STREET!
+    driveMap.on('click', async (e) => {
+      const clickedLat = e.latlng.lat;
+      const clickedLng = e.latlng.lng;
+      activeDest = {
+        name: `Location (${clickedLat.toFixed(4)}, ${clickedLng.toFixed(4)})`,
+        lat: clickedLat,
+        lng: clickedLng
+      };
+      playCabinChime();
+      showFlightAlertBanner('📍 Destination Set', 'Calculating driving route to selected map point...');
+      drawDriveNavigation();
     });
   }
 
@@ -761,26 +828,26 @@ async function drawDriveNavigation() {
     lineJoin: 'round'
   }).addTo(driveMap);
 
-  // Car marker (glowing blue pulse)
+  // Car Vehicle Marker (Pulsing Cyan)
   driveCarMarker = L.circleMarker([currentCoords.lat, currentCoords.lng], {
     radius: 9,
     fillColor: '#0284c7',
     color: '#ffffff',
     weight: 3,
     fillOpacity: 1
-  }).addTo(driveMap).bindPopup('<strong>🚗 You are here</strong>');
+  }).addTo(driveMap).bindPopup('<strong>🚗 Your Vehicle (Live GPS)</strong>');
 
-  // Destination flag marker
+  // Destination Flag Pin
   driveDestMarker = L.circleMarker([activeDest.lat, activeDest.lng], {
     radius: 9,
     fillColor: '#fbbf24',
     color: '#ffffff',
     weight: 3,
     fillOpacity: 1
-  }).addTo(driveMap).bindPopup(`<strong>🏁 ${activeDest.name}</strong><br>${activeDest.note}`);
+  }).addTo(driveMap).bindPopup(`<strong>🏁 ${activeDest.name}</strong>`).openPopup();
 
   try {
-    driveMap.fitBounds(driveRouteLayer.getBounds(), { padding: [50, 50], maxZoom: 15 });
+    driveMap.fitBounds(driveRouteLayer.getBounds(), { padding: [50, 50], maxZoom: 16 });
   } catch {}
 }
 
@@ -796,7 +863,7 @@ function startDriveSimulation() {
       clearInterval(navInterval);
       navInterval = null;
       playCabinChime();
-      showFlightAlertBanner('🏁 Arrived at Destination', `Welcome to ${activeDest.name}! Navigation complete.`);
+      showFlightAlertBanner('🏁 Arrived at Destination', `Welcome to ${activeDest.name}! Driving route complete.`);
       const navBtn = document.getElementById('drive-nav-toggle-btn');
       if (navBtn) {
         navBtn.style.background = '#10b981';
@@ -811,19 +878,19 @@ function startDriveSimulation() {
     if (pt && driveCarMarker) {
       driveCarMarker.setLatLng(pt);
       currentCoords = { lat: pt[0], lng: pt[1] };
-      const simulatedSpeed = Math.floor(82 + Math.random() * 25);
+      const simulatedSpeed = Math.floor(75 + Math.random() * 30);
       if (speedEl) speedEl.textContent = simulatedSpeed;
 
       const remainingPct = ((currentRouteCoordinates.length - routeStepIndex) / currentRouteCoordinates.length);
-      const remainingKm = Math.max(0.1, (28.4 * remainingPct).toFixed(1));
+      const remainingKm = Math.max(0.1, (24 * remainingPct).toFixed(1));
       if (distEl) distEl.textContent = `${remainingKm} km • In Progress`;
     }
   }, 1200);
 }
 
-// Mount AERON Drive Launchers across the app
+// Mount Worldwide Drive Launchers across the app
 export function mountAeronDriveLaunchers() {
-  // 1. Top Header button
+  // 1. Header Drive Button
   const topBtns = document.querySelector('.top-btns');
   if (topBtns && !document.getElementById('header-drive-btn')) {
     const driveBtn = document.createElement('button');
@@ -836,7 +903,7 @@ export function mountAeronDriveLaunchers() {
     topBtns.prepend(driveBtn);
   }
 
-  // 2. Flight tab navigation card
+  // 2. Flight Tab Navigation Card
   const tabFlight = document.getElementById('tab-flight');
   if (tabFlight && !document.getElementById('flight-ground-nav-card')) {
     const card = document.createElement('div');
@@ -860,10 +927,10 @@ export function mountAeronDriveLaunchers() {
         <span style="font-size:1.6rem;">🚗</span>
         <div>
           <div style="font-size:0.92rem; font-weight:800; color:#38bdf8;">
-            AERON Drive • Ground Navigation
+            AERON Drive • Worldwide Navigation
           </div>
           <div style="font-size:0.75rem; color:#94a3b8; margin-top:2px;">
-            Abu Dhabi live route, AUH airport transfers & Waze traffic radar
+            Every street, city & country • Waze traffic radar & turn-by-turn GPS
           </div>
         </div>
       </div>
@@ -974,15 +1041,15 @@ function renderFifthPanelContent(panel) {
         `}
       </div>
 
-      <!-- Ground Navigation Card -->
+      <!-- Worldwide Navigation Card -->
       <div class="card" style="margin-bottom: 16px; background: linear-gradient(135deg, rgba(14,165,233,0.14), rgba(2,132,199,0.06)); border: 1px solid rgba(56,189,248,0.4); border-radius: 14px; padding: 14px;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div>
             <strong style="color:#38bdf8; font-size:0.95rem; display:flex; align-items:center; gap:6px;">
-              🚗 AERON Drive • Abu Dhabi
+              🚗 AERON Drive Worldwide
             </strong>
             <p style="margin:4px 0 0 0; font-size:0.78rem; color:#94a3b8;">
-              Live road routing, turn maneuvers, and speed radar camera alerts.
+              Live GPS, global road search, turn maneuvers & Waze road alerts.
             </p>
           </div>
           <button type="button" id="panel-open-drive-btn" class="pill-btn" style="background:#0284c7; color:#fff; border:none; font-weight:800; padding:6px 14px; border-radius:999px;">
@@ -1006,7 +1073,7 @@ function renderFifthPanelContent(panel) {
         </select>
       </div>
 
-      <!-- Live PA Flight Announcements & Alerts -->
+      <!-- Cabin Announcements -->
       <div class="card" style="margin-bottom: 16px;">
         <span class="card-tag mono">🔔 CABIN ANNOUNCEMENTS</span>
         <p style="font-size: 0.82rem; color: var(--text-dim); margin-top: 4px;">
@@ -1052,22 +1119,18 @@ function renderFifthPanelContent(panel) {
     </div>
   `;
 
-  // Language selector change
   panel.querySelector('#aeron-lang-selector')?.addEventListener('change', (e) => {
     applyLanguage(e.target.value);
   });
 
-  // Launch AERON Drive from settings
   panel.querySelector('#panel-open-drive-btn')?.addEventListener('click', () => {
     openAeronDrive();
   });
 
-  // PA Announcement test
   panel.querySelector('#trigger-pa-alert-btn')?.addEventListener('click', () => {
     triggerLiveFlightAnnouncement();
   });
 
-  // Theme buttons
   panel.querySelectorAll('.theme-pick-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const themeKey = btn.getAttribute('data-theme');
@@ -1076,7 +1139,6 @@ function renderFifthPanelContent(panel) {
     });
   });
 
-  // VIP Upgrade buttons
   const openVip = () => {
     const dialog = document.querySelector('.vip-store-dialog') || document.querySelector('.owner-dialog');
     dialog?.showModal();
@@ -1178,7 +1240,6 @@ function setup() {
       </a>
     </div>
 
-    <!-- Hidden Secret Owner Passcode Area -->
     <div id="secret-code-box" style="display:none; margin-top:12px; padding:10px; background:#292524; border-radius:8px; border:1px dashed #fbbf24;">
       <label style="font-size:0.74rem; font-weight:700; color:#fbbf24; display:block; margin-bottom:4px;">ENTER CODE</label>
       <div style="display:flex; gap:6px;">
@@ -1193,7 +1254,6 @@ function setup() {
 
   dialog.querySelector('.close-store-btn')?.addEventListener('click', () => dialog.close());
 
-  // Format Card Number (4-digit groups) and detect brand
   const cardInput = dialog.querySelector('#pay-card-number');
   const brandIndicator = dialog.querySelector('#card-brand-indicator');
   cardInput?.addEventListener('input', (e) => {
@@ -1212,7 +1272,6 @@ function setup() {
     }
   });
 
-  // Format Expiry Date MM / YY
   const expInput = dialog.querySelector('#pay-card-expiry');
   expInput?.addEventListener('input', (e) => {
     let val = e.target.value.replace(/\D/g, '').slice(0, 4);
@@ -1222,13 +1281,11 @@ function setup() {
     e.target.value = val;
   });
 
-  // CVC only numbers
   const cvcInput = dialog.querySelector('#pay-card-cvc');
   cvcInput?.addEventListener('input', (e) => {
     e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4);
   });
 
-  // Interactive Payment Gateway Authorization
   const cardForm = dialog.querySelector('#pay-card-form');
   const payStatus = dialog.querySelector('#pay-status-msg');
   const paySubmitBtn = dialog.querySelector('#pay-submit-btn');
@@ -1290,7 +1347,6 @@ function setup() {
     processPaymentSuccess(nameVal || `Card ending in ${last4}`, `Card ending in •••• ${last4}`);
   });
 
-  // Apple Pay & Google Pay Express Buttons
   dialog.querySelector('#pay-apple-btn')?.addEventListener('click', () => {
     processPaymentSuccess('Apple Pay Member', 'Apple Pay ');
   });
@@ -1299,7 +1355,6 @@ function setup() {
     processPaymentSuccess('Google Pay Member', 'Google Pay');
   });
 
-  // Secret Passcode Toggle & Unlock (Owner Code aeron2026)
   const secretBox = dialog.querySelector('#secret-code-box');
   const toggleLink = dialog.querySelector('#toggle-secret-code-link');
   const ownerInput = dialog.querySelector('#owner-code');
@@ -1335,7 +1390,6 @@ function setup() {
     }
   });
 
-  // Triple-tap Plane Logo for Owner (Opens directly and reveals secret passcode)
   let taps = 0;
   let timer;
   document.querySelectorAll('.brand-logo, .auth-logo').forEach(el => el.addEventListener('click', () => {
