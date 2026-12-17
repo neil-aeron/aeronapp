@@ -1,4 +1,4 @@
-// AERON VIP OWNER PASS & WORLDWIDE DRIVE NAVIGATION ENGINE
+// AERON VIP OWNER PASS, WORLDWIDE DRIVE & FLIGHT DECK RADAR ENGINE
 // Master Owner Code: aeron2026 (stored as SHA-256 hash)
 
 export const OWNER_PASS_HASH = '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb';
@@ -151,227 +151,127 @@ export function applyLanguage(langCode) {
   if (tabChecklist) tabChecklist.textContent = t.checklist;
   const tabCockpit = document.querySelector('[data-tab="cockpit"]');
   if (tabCockpit) tabCockpit.textContent = t.cockpit;
+  const tab5 = document.getElementById('aeron-5th-tab-btn');
+  if (tab5) tab5.textContent = hasOwnerPass() ? '👑 VIP' : t.settings;
 
-  const destSelect = document.getElementById('auth-dest-select');
-  if (destSelect && destSelect.options[0] && destSelect.options[0].value === '') {
-    destSelect.options[0].textContent = t.destinationPrompt;
+  const destInp = document.getElementById('f-dest');
+  if (destInp && (!destInp.value || destInp.value === 'AUH')) {
+    destInp.placeholder = t.destinationPrompt;
   }
 }
 
 export function playCabinChime() {
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    if (ctx.state === 'suspended') ctx.resume();
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime;
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.frequency.setValueAtTime(587.33, now);
+    gain1.gain.setValueAtTime(0.15, now);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.6);
 
-    const lowpass = ctx.createBiquadFilter();
-    lowpass.type = 'lowpass';
-    lowpass.frequency.setValueAtTime(2600, ctx.currentTime);
-
-    const masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.32, ctx.currentTime);
-    lowpass.connect(masterGain);
-    masterGain.connect(ctx.destination);
-
-    const notes = [
-      { freq: 349.23, time: 0.00, dur: 0.40 },
-      { freq: 440.00, time: 0.32, dur: 0.45 },
-      { freq: 523.25, time: 0.65, dur: 0.85 }
-    ];
-
-    notes.forEach(t => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(t.freq, ctx.currentTime + t.time);
-
-      gain.gain.setValueAtTime(0, ctx.currentTime + t.time);
-      gain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + t.time + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t.time + t.dur);
-
-      osc.connect(gain);
-      gain.connect(lowpass);
-      osc.start(ctx.currentTime + t.time);
-      osc.stop(ctx.currentTime + t.time + t.dur + 0.1);
-    });
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.frequency.setValueAtTime(880.00, now + 0.35);
+    gain2.gain.setValueAtTime(0.18, now + 0.35);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.start(now + 0.35);
+    osc2.stop(now + 1.1);
   } catch {}
 }
 
-export function getCurrentFlightRoute() {
-  const orig = document.getElementById('view-orig')?.textContent?.trim() || 'Origin';
-  const dest = document.getElementById('view-dest')?.textContent?.trim() || 'Destination';
-  const flightNum = document.getElementById('f-num')?.value || 'EY 1';
-  return { orig, dest, flightNum };
-}
-
-export function showFlightAlertBanner(title, body) {
-  const existing = document.getElementById('aeron-flight-alert-banner');
-  if (existing) existing.remove();
-
-  const banner = document.createElement('div');
-  banner.id = 'aeron-flight-alert-banner';
-  banner.style.cssText = `
-    position: fixed; top: 14px; left: 14px; right: 14px; max-width: 420px; margin: 0 auto;
-    background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(12px);
-    border: 1.5px solid #eab308; border-radius: 14px; padding: 12px 16px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.7); z-index: 100000;
-    color: #fff; font-family: system-ui, sans-serif;
-    display: flex; align-items: flex-start; gap: 12px;
-  `;
+export function showFlightAlertBanner(title, message) {
+  let banner = document.getElementById('aeron-flight-alert');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'aeron-flight-alert';
+    banner.style.cssText = `
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      width: 90%; max-width: 420px; z-index: 10000;
+      background: rgba(18, 14, 2, 0.96); border: 2px solid #ca8a04;
+      border-radius: 14px; padding: 12px 16px; color: #fff;
+      box-shadow: 0 10px 35px rgba(0,0,0,0.85); font-family: system-ui, sans-serif;
+      display: flex; gap: 12px; align-items: center; transition: opacity 0.3s ease;
+    `;
+    document.body.appendChild(banner);
+  }
 
   banner.innerHTML = `
-    <div style="font-size:1.6rem; line-height:1;">✈️</div>
-    <div style="flex:1;">
-      <div style="font-weight:800; font-size:0.90rem; color:#fde047;">${title}</div>
-      <div style="font-size:0.78rem; color:#cbd5e1; margin-top:2px; line-height:1.35;">${body}</div>
+    <div style="font-size: 1.6rem;">🔔</div>
+    <div style="flex: 1;">
+      <div style="font-weight: 800; color: #fde047; font-size: 0.88rem;">${title}</div>
+      <div style="font-size: 0.78rem; color: #cbd5e1; margin-top: 2px;">${message}</div>
     </div>
-    <button type="button" style="background:none; border:none; color:#94a3b8; font-size:1.1rem; cursor:pointer;" onclick="this.closest('#aeron-flight-alert-banner').remove()">✕</button>
+    <button type="button" style="background: none; border: none; color: #94a3b8; font-size: 1.1rem; cursor: pointer;" onclick="this.parentElement.style.display='none'">✕</button>
   `;
+  banner.style.display = 'flex';
+  banner.style.opacity = '1';
 
-  document.body.appendChild(banner);
-  setTimeout(() => banner.remove(), 6500);
+  setTimeout(() => {
+    if (banner) banner.style.display = 'none';
+  }, 7000);
+}
+
+export function getCurrentFlightRoute() {
+  const orig = document.getElementById('view-orig')?.textContent?.trim() || 'TLV';
+  const dest = document.getElementById('view-dest')?.textContent?.trim() || 'AUH';
+  const num = document.getElementById('badge-flight')?.textContent?.split('•')[0]?.trim() || 'EY 1';
+  return { orig, dest, num };
 }
 
 export function enableFingerPinchZoom() {
   const meta = document.querySelector('meta[name="viewport"]');
   if (meta) {
-    meta.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0, user-scalable=yes');
+    meta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes');
   }
 }
 
 export function fixDestinationAirportAndGPS() {
-  const destSelect = document.getElementById('auth-dest-select');
-  if (destSelect) {
-    const saved = localStorage.getItem(DEST_CHOSEN_KEY);
-    if (!saved && destSelect.value === 'AUH') {
-      destSelect.value = '';
-    } else if (saved) {
-      destSelect.value = saved;
-    }
-    destSelect.addEventListener('change', (e) => {
-      if (e.target.value) localStorage.setItem(DEST_CHOSEN_KEY, e.target.value);
+  const dest = document.getElementById('f-dest');
+  const viewDest = document.getElementById('view-dest');
+  const viewDestName = document.getElementById('view-dest-name');
+  const userChosen = localStorage.getItem(DEST_CHOSEN_KEY);
+
+  if (dest && !userChosen && dest.value === 'AUH') {
+    dest.value = '';
+    dest.placeholder = 'Choose Destination (IATA)...';
+    if (viewDest) viewDest.textContent = '---';
+    if (viewDestName) viewDestName.textContent = 'Tap to Choose Destination';
+  }
+
+  if (dest) {
+    dest.addEventListener('change', () => {
+      if (dest.value.trim()) {
+        localStorage.setItem(DEST_CHOSEN_KEY, dest.value.trim().toUpperCase());
+      }
     });
   }
 
-  if (navigator.geolocation && !localStorage.getItem('aeron_gps_init_v1')) {
-    navigator.geolocation.getCurrentPosition(
-      () => localStorage.setItem('aeron_gps_init_v1', 'true'),
-      () => {},
-      { enableHighAccuracy: true, timeout: 5000 }
-    );
+  const gpsBtn = document.getElementById('detect-gps-btn');
+  if (gpsBtn && !userChosen && !localStorage.getItem('aeron_gps_init_done')) {
+    localStorage.setItem('aeron_gps_init_done', '1');
+    setTimeout(() => {
+      try { gpsBtn.click(); } catch {}
+    }, 1200);
   }
 }
 
-// ============================================================================
-// POPULAR VENUES WITH OFFICIAL PARKING SPOTS
-// ============================================================================
+// POPULAR HUBS WITH PARKING
 export const POPULAR_VENUES_WITH_PARKING = [
-  {
-    name: 'Ferrari World Abu Dhabi',
-    lat: 24.4839,
-    lng: 54.6071,
-    city: 'Abu Dhabi, UAE',
-    parking: {
-      name: 'Ferrari World & Yas Mall Fashion Parking',
-      lat: 24.4845,
-      lng: 54.6062,
-      note: 'Free Official Covered Parking • Direct Walkway'
-    }
-  },
-  {
-    name: 'Yas Mall, Abu Dhabi',
-    lat: 24.4880,
-    lng: 54.6085,
-    city: 'Abu Dhabi, UAE',
-    parking: {
-      name: 'Yas Mall Grand Prix Parking P1',
-      lat: 24.4872,
-      lng: 54.6074,
-      note: 'Covered Multi-Storey Parking'
-    }
-  },
-  {
-    name: 'Sheikh Zayed Grand Mosque',
-    lat: 24.4128,
-    lng: 54.4750,
-    city: 'Abu Dhabi, UAE',
-    parking: {
-      name: 'Grand Mosque Visitor North Parking',
-      lat: 24.4148,
-      lng: 54.4725,
-      note: 'Free Visitor Underground & Surface Parking'
-    }
-  },
-  {
-    name: 'Abu Dhabi International Airport (AUH)',
-    lat: 24.4440,
-    lng: 54.6540,
-    city: 'Abu Dhabi, UAE',
-    parking: {
-      name: 'AUH Terminal A Short & Long-Term Parking',
-      lat: 24.4428,
-      lng: 54.6525,
-      note: 'Direct Terminal Walkway'
-    }
-  },
-  {
-    name: 'Louvre Abu Dhabi',
-    lat: 24.5337,
-    lng: 54.3985,
-    city: 'Abu Dhabi, UAE',
-    parking: {
-      name: 'Louvre Abu Dhabi Main Visitor Parking',
-      lat: 24.5350,
-      lng: 54.3970,
-      note: 'Free Shaded Visitor Parking'
-    }
-  },
-  {
-    name: 'Burj Khalifa & Dubai Mall',
-    lat: 25.1972,
-    lng: 55.2744,
-    city: 'Dubai, UAE',
-    parking: {
-      name: 'Dubai Mall Cinema & Fashion Parking',
-      lat: 25.1985,
-      lng: 55.2795,
-      note: 'P1-P9 Covered Parking'
-    }
-  },
-  {
-    name: 'Ben Gurion Airport (TLV)',
-    lat: 32.0055,
-    lng: 34.8854,
-    city: 'Tel Aviv, Israel',
-    parking: {
-      name: 'Terminal 3 Multi-Storey Parking',
-      lat: 32.0020,
-      lng: 34.8720,
-      note: 'Short & Long-Term Parking'
-    }
-  }
+  { name: 'Ferrari World Abu Dhabi', query: 'Ferrari World Yas Island Abu Dhabi', lat: 24.4837, lng: 54.6074, parking: { name: 'Ferrari World Official Parking', lat: 24.4842, lng: 54.6086 } },
+  { name: 'Yas Mall Abu Dhabi', query: 'Yas Mall Abu Dhabi', lat: 24.4880, lng: 54.6080, parking: { name: 'Yas Mall Grand Parking (P1-P4)', lat: 24.4891, lng: 54.6092 } },
+  { name: 'Sheikh Zayed Grand Mosque', query: 'Sheikh Zayed Grand Mosque Abu Dhabi', lat: 24.4128, lng: 54.4750, parking: { name: 'Grand Mosque Visitor Parking (North/South)', lat: 24.4140, lng: 54.4735 } },
+  { name: 'Louvre Abu Dhabi', query: 'Louvre Abu Dhabi Saadiyat', lat: 24.5337, lng: 54.3983, parking: { name: 'Louvre Visitor Parking', lat: 24.5325, lng: 54.3970 } },
+  { name: 'Dubai Mall & Burj Khalifa', query: 'The Dubai Mall Downtown Dubai', lat: 25.1972, lng: 55.2744, parking: { name: 'Dubai Mall Grand Parking / Cinema Parking', lat: 25.1985, lng: 55.2785 } },
+  { name: 'Abu Dhabi Int. Airport (AUH)', query: 'Zayed International Airport Abu Dhabi', lat: 24.4430, lng: 54.6490, parking: { name: 'AUH Short & Long Term Parking', lat: 24.4445, lng: 54.6475 } },
+  { name: 'Tel Aviv Ben Gurion (TLV)', query: 'Ben Gurion Airport Tel Aviv', lat: 32.0055, lng: 34.8854, parking: { name: 'Terminal 3 Multi-Storey Parking', lat: 32.0012, lng: 34.8715 } }
 ];
-
-let leafletPromise = null;
-export function ensureLeaflet() {
-  if (typeof window === 'undefined') return Promise.resolve(null);
-  if (!leafletPromise) {
-    leafletPromise = new Promise((resolve) => {
-      if (window.L) return resolve(window.L);
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = './vendor/leaflet.css';
-      document.head.appendChild(link);
-
-      const script = document.createElement('script');
-      script.src = './vendor/leaflet.js';
-      script.onload = () => resolve(window.L);
-      document.head.appendChild(script);
-    });
-  }
-  return leafletPromise;
-}
 
 export function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
   const R = 6371;
@@ -380,102 +280,101 @@ export function calculateHaversineDistance(lat1, lon1, lat2, lon2) {
   const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
             Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
             Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 export function calculateBearing(lat1, lon1, lat2, lon2) {
-  const y = Math.sin((lon2 - lon1) * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180);
-  const x = Math.cos(lat1 * Math.PI / 180) * Math.sin(lat2 * Math.PI / 180) -
-            Math.sin(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.cos((lon2 - lon1) * Math.PI / 180);
+  const φ1 = lat1 * Math.PI / 180;
+  const φ2 = lat2 * Math.PI / 180;
+  const Δλ = (lon2 - lon1) * Math.PI / 180;
+  const y = Math.sin(Δλ) * Math.cos(φ2);
+  const x = Math.cos(φ1) * Math.sin(φ2) - Math.sin(φ1) * Math.cos(φ2) * Math.cos(Δλ);
   return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
 }
 
-// SEARCH WORLDWIDE PLACES WITH PARKING DETECTION
-export async function searchWorldwidePlaces(query, userCoords = currentCoords) {
-  if (!query || query.trim().length < 2) return [];
-  const cleanQ = query.trim();
-  const qLower = cleanQ.toLowerCase();
+export async function ensureLeaflet() {
+  if (typeof window.L !== 'undefined') return window.L;
 
-  const popularMatches = [];
-  for (const v of POPULAR_VENUES_WITH_PARKING) {
-    if (v.name.toLowerCase().includes(qLower) || v.city.toLowerCase().includes(qLower)) {
-      popularMatches.push({
-        name: v.name,
-        full: `${v.city} • Official Parking Available`,
-        lat: v.lat,
-        lng: v.lng,
-        parking: v.parking,
-        distKm: calculateHaversineDistance(userCoords.lat, userCoords.lng, v.lat, v.lng),
-        estMins: Math.max(2, Math.round(calculateHaversineDistance(userCoords.lat, userCoords.lng, v.lat, v.lng) * 1.15))
-      });
-      if (v.parking) {
-        popularMatches.push({
-          name: `🅿️ ${v.parking.name}`,
-          full: `${v.name} • ${v.parking.note}`,
-          lat: v.parking.lat,
-          lng: v.parking.lng,
-          isParking: true,
-          distKm: calculateHaversineDistance(userCoords.lat, userCoords.lng, v.parking.lat, v.parking.lng),
-          estMins: Math.max(2, Math.round(calculateHaversineDistance(userCoords.lat, userCoords.lng, v.parking.lat, v.parking.lng) * 1.15))
-        });
-      }
+  if (!document.getElementById('aeron-leaflet-css')) {
+    const css = document.createElement('link');
+    css.id = 'aeron-leaflet-css';
+    css.rel = 'stylesheet';
+    css.href = './vendor/leaflet.css';
+    document.head.appendChild(css);
+  }
+
+  return new Promise((resolve) => {
+    if (document.getElementById('aeron-leaflet-js')) {
+      const check = setInterval(() => {
+        if (typeof window.L !== 'undefined') {
+          clearInterval(check);
+          resolve(window.L);
+        }
+      }, 50);
+      return;
     }
+
+    const script = document.createElement('script');
+    script.id = 'aeron-leaflet-js';
+    script.src = './vendor/leaflet.js';
+    script.onload = () => resolve(window.L);
+    document.head.appendChild(script);
+  });
+}
+
+export async function searchWorldwidePlaces(query, nearLat = null, nearLng = null) {
+  if (!query || !query.trim()) return [];
+  const q = query.trim();
+
+  const venue = POPULAR_VENUES_WITH_PARKING.find(v => v.name.toLowerCase().includes(q.toLowerCase()));
+  if (venue) {
+    return [{
+      name: venue.name,
+      lat: venue.lat,
+      lng: venue.lng,
+      label: venue.name,
+      parking: venue.parking
+    }];
   }
 
   try {
-    const lat = userCoords.lat || 24.4539;
-    const lng = userCoords.lng || 54.3773;
-    const viewbox = `${lng - 0.7},${lat + 0.7},${lng + 0.7},${lat - 0.7}`;
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cleanQ)}&viewbox=${viewbox}&bounded=0&limit=8&addressdetails=1`;
-
-    const res = await fetch(url, { headers: { 'Accept-Language': 'en,ar,he' } });
-    if (!res.ok) return popularMatches;
+    let url = `https://nominatim.openstreetmap.org/search?format=json&limit=6&q=${encodeURIComponent(q)}`;
+    if (nearLat && nearLng) {
+      url += `&viewbox=${nearLng - 0.4},${nearLat + 0.4},${nearLng + 0.4},${nearLat - 0.4}`;
+    }
+    const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+    if (!res.ok) throw new Error('Search failed');
     const data = await res.json();
-
-    const nominatimResults = data.map(item => {
-      const itemLat = parseFloat(item.lat);
-      const itemLng = parseFloat(item.lon);
-      const dist = calculateHaversineDistance(userCoords.lat, userCoords.lng, itemLat, itemLng);
-      return {
-        name: item.name || item.display_name.split(',')[0],
-        full: item.display_name,
-        lat: itemLat,
-        lng: itemLng,
-        distKm: dist,
-        estMins: Math.max(1, Math.round(dist * 1.15))
-      };
-    });
-
-    const combined = [...popularMatches, ...nominatimResults];
-    combined.sort((a, b) => a.distKm - b.distKm);
-    return combined.slice(0, 8);
+    return data.map(item => ({
+      name: item.name || item.display_name.split(',')[0],
+      lat: parseFloat(item.lat),
+      lng: parseFloat(item.lon),
+      label: item.display_name,
+      parking: null
+    }));
   } catch {
-    return popularMatches;
+    return POPULAR_VENUES_WITH_PARKING.map(v => ({
+      name: v.name, lat: v.lat, lng: v.lng, label: v.name, parking: v.parking
+    }));
   }
 }
 
-// FASTEST ROUTE ENGINE WITH OSRM ALTERNATIVES
 export async function calculateRoadRoute(start, dest) {
   try {
     const url = `https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson&steps=true&alternatives=true`;
     const res = await fetch(url);
-    if (!res.ok) throw new Error('OSRM API error');
+    if (!res.ok) throw new Error('Route failed');
     const data = await res.json();
+    if (!data.routes || data.routes.length === 0) throw new Error('No route found');
 
-    if (!data.routes || data.routes.length === 0) throw new Error('No routes returned');
-
-    const sortedRoutes = [...data.routes].sort((a, b) => a.duration - b.duration);
-    const fastest = sortedRoutes[0];
-
+    const fastest = data.routes.reduce((best, r) => (!best || r.duration < best.duration ? r : best), null);
     const distKm = (fastest.distance / 1000).toFixed(1);
     const durationMins = Math.round(fastest.duration / 60);
 
-    const now = new Date();
-    now.setMinutes(now.getMinutes() + durationMins);
-    const etaStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const etaDate = new Date(Date.now() + fastest.duration * 1000);
+    const etaStr = etaDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-    let stepText = 'Follow route towards destination';
+    let stepText = `Head towards ${dest.name || 'destination'}`;
     let turnIcon = '⬆️';
     if (fastest.legs?.[0]?.steps?.length > 0) {
       const step = fastest.legs[0].steps[0];
@@ -528,685 +427,439 @@ let gpsWatchId = null;
 let lastGpsPos = null;
 let lastGpsTime = null;
 
-export function openAeronDrive() {
-  if (typeof document === 'undefined') return;
-  const existing = document.getElementById('aeron-drive-overlay');
-  if (existing) existing.remove();
+export function mountAeronDriveLaunchers() {
+  const existing = document.getElementById('aeron-drive-modal');
+  if (existing) return;
 
-  const savedDestRaw = localStorage.getItem(LAST_DRIVE_DEST_KEY);
-  let savedDest = null;
-  if (savedDestRaw) {
-    try { savedDest = JSON.parse(savedDestRaw); } catch {}
+  const header = document.querySelector('header.app-header .header-actions');
+  if (header && !document.getElementById('hdr-drive-btn')) {
+    const btn = document.createElement('button');
+    btn.id = 'hdr-drive-btn';
+    btn.className = 'pill-btn';
+    btn.style.cssText = 'background: linear-gradient(135deg, #22c55e, #15803d); color:#fff; font-weight:700; border:none; box-shadow:0 2px 10px rgba(34,197,94,0.4);';
+    btn.innerHTML = '🚗 Drive';
+    btn.addEventListener('click', () => openAeronDrive());
+    header.prepend(btn);
   }
 
-  const overlay = document.createElement('div');
-  overlay.id = 'aeron-drive-overlay';
-  overlay.style.cssText = `
-    position: fixed; inset: 0; z-index: 99999;
-    background: #0b1120; display: flex; flex-direction: column;
-    font-family: system-ui, -apple-system, sans-serif;
-  `;
-
-  overlay.innerHTML = `
-    <!-- Top Header Navigation HUD -->
-    <div style="background:#0f172a; border-bottom:1px solid rgba(56,189,248,0.25); padding:8px 12px; display:flex; flex-direction:column; gap:8px; z-index:1000; flex-shrink:0;">
-      <div style="display:flex; align-items:center; justify-content:space-between;">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span style="font-size:1.3rem;">🚗</span>
-          <div>
-            <div style="font-weight:900; font-size:0.95rem; color:#fff; display:flex; align-items:center; gap:6px;">
-              AERON Drive <span style="font-size:0.65rem; background:#0284c7; padding:2px 6px; border-radius:4px; font-weight:800;">WAZE 3D</span>
-            </div>
-            <div style="font-size:0.70rem; color:#38bdf8;">⚡ Fastest route, radar alerts & parking finder</div>
-          </div>
-        </div>
-        <button type="button" id="close-drive-btn" style="background:rgba(255,255,255,0.1); border:none; color:#fff; font-size:1.1rem; width:34px; height:34px; border-radius:50%; cursor:pointer; display:flex; align-items:center; justify-content:center;">✕</button>
-      </div>
-
-      <!-- Resume Drive Prompt Banner -->
-      ${savedDest ? `
-        <div id="drive-resume-banner" style="background:linear-gradient(135deg, #1e293b, #0f172a); border:1.5px solid #38bdf8; border-radius:10px; padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <div style="font-size:0.78rem; color:#e0f2fe; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-            Resume drive to <strong>${savedDest.name}</strong>?
-          </div>
-          <div style="display:flex; gap:6px; flex-shrink:0;">
-            <button type="button" id="resume-drive-yes-btn" style="background:#0284c7; color:#fff; border:none; padding:4px 9px; border-radius:6px; font-size:0.74rem; font-weight:800; cursor:pointer;">▶ Resume</button>
-            <button type="button" id="resume-drive-no-btn" style="background:rgba(255,255,255,0.15); color:#cbd5e1; border:none; padding:4px 8px; border-radius:6px; font-size:0.74rem; cursor:pointer;">New</button>
-          </div>
-        </div>
-      ` : ''}
-
-      <!-- Search Input -->
-      <div style="position:relative;">
-        <input type="search" id="drive-global-search-input" placeholder="🔍 Search place (e.g. Ferrari World, gas station, airport)..." style="width:100%; box-sizing:border-box; padding:9px 12px 9px 34px; background:#1e293b; border:1px solid rgba(56,189,248,0.4); border-radius:10px; color:#fff; font-size:0.86rem; outline:none;">
-        <span style="position:absolute; left:10px; top:9px; font-size:0.95rem; pointer-events:none;">📍</span>
-        <div id="drive-search-results" style="display:none; position:absolute; top:42px; left:0; right:0; background:#0f172a; border:1.5px solid #38bdf8; border-radius:10px; max-height:250px; overflow-y:auto; z-index:2000; box-shadow:0 12px 32px rgba(0,0,0,0.85);"></div>
-      </div>
-
-      <!-- Quick Category Chips -->
-      <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:2px;" id="drive-quick-categories">
-        <button type="button" class="drive-cat-chip" data-query="parking" style="background:#1e293b; border:1.5px solid #38bdf8; border-radius:20px; padding:4px 10px; color:#38bdf8; font-size:0.72rem; font-weight:800; white-space:nowrap; cursor:pointer;">🅿️ Find Parking</button>
-        <button type="button" class="drive-cat-chip" data-query="gas station" style="background:#1e293b; border:1px solid #ca8a04; border-radius:20px; padding:4px 10px; color:#fde047; font-size:0.72rem; font-weight:800; white-space:nowrap; cursor:pointer;">⛽ Gas Station</button>
-        <button type="button" class="drive-cat-chip" data-query="food restaurant" style="background:#1e293b; border:1px solid rgba(255,255,255,0.2); border-radius:20px; padding:4px 10px; color:#e0f2fe; font-size:0.72rem; font-weight:700; white-space:nowrap; cursor:pointer;">🍔 Food</button>
-        <button type="button" class="drive-cat-chip" data-query="coffee cafe" style="background:#1e293b; border:1px solid rgba(255,255,255,0.2); border-radius:20px; padding:4px 10px; color:#e0f2fe; font-size:0.72rem; font-weight:700; white-space:nowrap; cursor:pointer;">☕ Coffee</button>
-      </div>
-    </div>
-
-    <!-- Waze Turn-by-Turn Navigation Bar -->
-    <div id="drive-waze-bar" style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:linear-gradient(135deg, #0369a1, #0284c7); color:#fff; box-shadow:0 4px 12px rgba(0,0,0,0.35); flex-shrink:0;">
-      <div style="display:flex; align-items:center; gap:12px; overflow:hidden;">
-        <div id="drive-turn-icon" style="font-size:1.6rem; line-height:1; flex-shrink:0;">↱</div>
-        <div style="overflow:hidden;">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="background:#15803d; color:#fff; font-size:0.62rem; font-weight:900; padding:2px 5px; border-radius:4px;">⚡ FASTEST</span>
-            <span id="drive-turn-text" style="font-size:0.88rem; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-              Calculating fastest path...
-            </span>
-          </div>
-          <div id="drive-turn-sub" style="font-size:0.72rem; color:#e0f2fe; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-            To: <strong id="drive-dest-label">${activeDest.name}</strong>
-          </div>
-        </div>
-      </div>
-      <div id="drive-route-stats" style="text-align:right; font-family:monospace; flex-shrink:0;">
-        <div id="drive-eta-txt" style="font-size:1.15rem; font-weight:900; color:#4ade80;">--:--</div>
-        <div id="drive-dist-txt" style="font-size:0.72rem; color:#bae6fd;">-- km • -- min</div>
-      </div>
-    </div>
-
-    <!-- Parking Destination Suggestion Strip -->
-    <div id="drive-parking-prompt" style="display:none; background:#082f49; border-bottom:1px solid #0284c7; padding:6px 12px; align-items:center; justify-content:space-between; flex-shrink:0;">
-      <div style="display:flex; align-items:center; gap:8px; overflow:hidden;">
-        <span style="font-size:1.2rem;">🅿️</span>
-        <div style="overflow:hidden;">
-          <div id="drive-parking-name" style="font-size:0.78rem; font-weight:800; color:#7dd3fc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Official Parking</div>
-          <div id="drive-parking-note" style="font-size:0.68rem; color:#bae6fd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Covered Visitor Parking</div>
-        </div>
-      </div>
-      <button type="button" id="drive-set-parking-btn" style="background:#0284c7; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-size:0.72rem; font-weight:800; cursor:pointer; flex-shrink:0;">
-        Route to Parking ➔
-      </button>
-    </div>
-
-    <!-- Map Viewport -->
-    <div style="flex:1; position:relative; overflow:hidden;">
-      <div id="aeron-drive-map-el" style="width:100%; height:100%; background:#0b1120;"></div>
-
-      <!-- Speedometer -->
-      <div style="position:absolute; top:12px; left:12px; z-index:1000; background:rgba(15,23,42,0.92); border:1.5px solid rgba(56,189,248,0.4); border-radius:14px; padding:10px 14px; box-shadow:0 8px 24px rgba(0,0,0,0.6); display:flex; align-items:center; gap:12px;">
-        <div style="text-align:center;">
-          <div id="drive-speed-val" style="font-family:monospace; font-size:1.9rem; font-weight:900; color:#fff; line-height:1;">0</div>
-          <div style="font-size:0.60rem; font-weight:800; color:#38bdf8; letter-spacing:0.05em; margin-top:2px;">KM/H</div>
-        </div>
-        <div style="width:1px; height:32px; background:rgba(255,255,255,0.15);"></div>
-        <div style="width:34px; height:34px; border-radius:50%; border:3px solid #ef4444; background:#fff; color:#000; font-weight:900; font-size:0.72rem; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.4);" title="Highway Speed Limit">
-          120
-        </div>
-      </div>
-
-      <!-- Floating Map Controls -->
-      <div style="position:absolute; top:12px; right:12px; z-index:1000; display:flex; flex-direction:column; gap:8px;">
-        <button type="button" id="drive-camera-mode-btn" title="Toggle 3D Heading / North Up" style="background:#0284c7; color:#fff; border:none; width:42px; height:42px; border-radius:12px; font-size:1.1rem; cursor:pointer; box-shadow:0 4px 16px rgba(2,132,199,0.5); display:flex; align-items:center; justify-content:center;">
-          🧭
-        </button>
-        <button type="button" id="drive-zoom-in-btn" title="Zoom In" style="background:rgba(15,23,42,0.92); color:#fff; border:1px solid rgba(255,255,255,0.2); width:42px; height:42px; border-radius:12px; font-size:1.2rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center;">
-          +
-        </button>
-        <button type="button" id="drive-zoom-out-btn" title="Zoom Out" style="background:rgba(15,23,42,0.92); color:#fff; border:1px solid rgba(255,255,255,0.2); width:42px; height:42px; border-radius:12px; font-size:1.2rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center;">
-          −
-        </button>
-        <button type="button" id="drive-recenter-btn" title="Center on Vehicle" style="background:#0284c7; color:#fff; border:none; width:42px; height:42px; border-radius:12px; font-size:1.1rem; cursor:pointer; box-shadow:0 4px 16px rgba(2,132,199,0.5); display:flex; align-items:center; justify-content:center;">
-          🎯
-        </button>
-      </div>
-
-      <!-- MAIN BOTTOM BAR: START DRIVE & DRIVER REPORTS -->
-      <div style="position:absolute; bottom:12px; left:12px; right:12px; z-index:2000; display:flex; gap:8px; align-items:center;">
-        <!-- UNMISSABLE START DRIVE BUTTON -->
-        <button type="button" id="drive-start-toggle-btn" style="flex:2; background:linear-gradient(135deg, #10b981, #059669); color:#000; border:none; border-radius:14px; height:48px; padding:0 14px; font-size:0.95rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 6px 20px rgba(16,185,129,0.6); transition:all 0.2s ease;">
-          <span style="font-size:1.2rem;">▶</span>
-          <span>Start Drive</span>
-        </button>
-
-        <!-- Driver Reports -->
-        <button type="button" class="drive-report-btn" data-type="traffic" style="flex:0.8; background:rgba(15,23,42,0.92); border:1px solid rgba(251,191,36,0.5); border-radius:12px; height:48px; color:#fff; font-size:0.68rem; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-          <span>🚗</span><span>Traffic</span>
-        </button>
-        <button type="button" class="drive-report-btn" data-type="radar" style="flex:0.8; background:rgba(15,23,42,0.92); border:1px solid rgba(239,68,68,0.5); border-radius:12px; height:48px; color:#fff; font-size:0.68rem; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-          <span>📸</span><span>Radar</span>
-        </button>
-        <button type="button" class="drive-report-btn" data-type="police" style="flex:0.8; background:rgba(15,23,42,0.92); border:1px solid rgba(56,189,248,0.5); border-radius:12px; height:48px; color:#fff; font-size:0.68rem; font-weight:700; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-          <span>🚓</span><span>Police</span>
-        </button>
-      </div>
-    </div>
-  `;
-
-  document.body.appendChild(overlay);
-
-  updateParkingPrompt();
-
-  function updateParkingPrompt() {
-    const promptEl = overlay.querySelector('#drive-parking-prompt');
-    if (!promptEl) return;
-    const venue = POPULAR_VENUES_WITH_PARKING.find(v =>
-      v.name.toLowerCase() === activeDest.name.toLowerCase() ||
-      v.parking?.name.toLowerCase() === activeDest.name.toLowerCase()
-    );
-
-    if (venue && venue.parking && activeDest.name !== venue.parking.name) {
-      activeParking = venue.parking;
-      overlay.querySelector('#drive-parking-name').textContent = venue.parking.name;
-      overlay.querySelector('#drive-parking-note').textContent = venue.parking.note;
-      promptEl.style.display = 'flex';
-    } else {
-      promptEl.style.display = 'none';
-    }
-  }
-
-  // Parking Button Listener
-  overlay.querySelector('#drive-set-parking-btn')?.addEventListener('click', () => {
-    if (activeParking) {
-      activeDest = { name: activeParking.name, lat: activeParking.lat, lng: activeParking.lng };
-      localStorage.setItem(LAST_DRIVE_DEST_KEY, JSON.stringify(activeDest));
-      updateParkingPrompt();
-      drawDriveNavigation();
-      showFlightAlertBanner('🅿️ Parking Destination Set', `Navigating to ${activeParking.name}`);
-    }
-  });
-
-  // START DRIVE BUTTON TOGGLE
-  const startBtn = overlay.querySelector('#drive-start-toggle-btn');
-  startBtn?.addEventListener('click', () => {
-    isNavigating = !isNavigating;
-    if (isNavigating) {
-      startBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
-      startBtn.style.color = '#fff';
-      startBtn.style.boxShadow = '0 6px 20px rgba(239,68,68,0.6)';
-      startBtn.innerHTML = '<span style="font-size:1.2rem;">⏹</span><span>Stop Drive</span>';
-
-      playCabinChime();
-      showFlightAlertBanner('🚗 Navigation Active', `Following fastest route to ${activeDest.name}`);
-
-      try {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const turnTxt = overlay.querySelector('#drive-turn-text')?.textContent || '';
-          const utterance = new SpeechSynthesisUtterance(`Starting drive to ${activeDest.name}. ${turnTxt}`);
-          utterance.rate = 0.95;
-          window.speechSynthesis.speak(utterance);
-        }
-      } catch {}
-
-      if (driveMap) driveMap.setView([currentCoords.lat, currentCoords.lng], 16);
-    } else {
-      startBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
-      startBtn.style.color = '#000';
-      startBtn.style.boxShadow = '0 6px 20px rgba(16,185,129,0.6)';
-      startBtn.innerHTML = '<span style="font-size:1.2rem;">▶</span><span>Start Drive</span>';
-    }
-  });
-
-  // Close Navigation
-  overlay.querySelector('#close-drive-btn').addEventListener('click', () => {
-    stopLiveGpsTracking();
-    if (driveMap) {
-      driveMap.remove();
-      driveMap = null;
-    }
-    overlay.remove();
-  });
-
-  // Resume Drive Button
-  if (savedDest) {
-    overlay.querySelector('#resume-drive-yes-btn')?.addEventListener('click', () => {
-      activeDest = savedDest;
-      overlay.querySelector('#drive-resume-banner')?.remove();
-      updateParkingPrompt();
-      drawDriveNavigation();
-      showFlightAlertBanner('🚗 Drive Resumed', `Continuing navigation to ${savedDest.name}`);
-    });
-    overlay.querySelector('#resume-drive-no-btn')?.addEventListener('click', () => {
-      localStorage.removeItem(LAST_DRIVE_DEST_KEY);
-      overlay.querySelector('#drive-resume-banner')?.remove();
-    });
-  }
-
-  // Quick Category Chips
-  overlay.querySelectorAll('.drive-cat-chip').forEach(chip => {
-    chip.addEventListener('click', async () => {
-      const query = chip.getAttribute('data-query');
-      const searchInput = document.getElementById('drive-global-search-input');
-      if (searchInput) searchInput.value = chip.textContent;
-      triggerDriveSearch(query);
-    });
-  });
-
-  // Search Autocomplete
-  const searchInput = overlay.querySelector('#drive-global-search-input');
-  const resultsBox = overlay.querySelector('#drive-search-results');
-  let debounceTimer = null;
-
-  async function triggerDriveSearch(query) {
-    resultsBox.innerHTML = '<div style="padding:10px; color:#38bdf8; font-size:0.8rem;">Searching closest places...</div>';
-    resultsBox.style.display = 'block';
-
-    const places = await searchWorldwidePlaces(query, currentCoords);
-    if (places.length === 0) {
-      resultsBox.innerHTML = '<div style="padding:10px; color:#94a3b8; font-size:0.8rem;">No places found. Tap map to select destination.</div>';
-      return;
-    }
-
-    resultsBox.innerHTML = places.map((p, idx) => `
-      <div class="search-place-item" data-idx="${idx}" style="padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.08); cursor:pointer; display:flex; align-items:center; justify-content:space-between;">
-        <div style="overflow:hidden; padding-right:8px;">
-          <div style="color:#fff; font-weight:700; font-size:0.84rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-            ${p.isParking ? '🅿️ ' : ''}${p.name}
-          </div>
-          <div style="color:#94a3b8; font-size:0.70rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.full}</div>
-        </div>
-        <div style="text-align:right; flex-shrink:0;">
-          <span style="background:${p.isParking ? '#0284c7' : '#1e293b'}; color:#fff; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:4px; border:1px solid ${p.isParking ? '#38bdf8' : '#475569'};">${p.distKm.toFixed(1)} km</span>
-          <div style="font-size:0.65rem; color:#4ade80; margin-top:2px;">~${p.estMins} min</div>
-        </div>
-      </div>
-    `).join('');
-
-    resultsBox.querySelectorAll('.search-place-item').forEach(item => {
-      item.addEventListener('click', () => {
-        const idx = parseInt(item.getAttribute('data-idx'), 10);
-        const chosen = places[idx];
-        if (chosen) {
-          activeDest = { name: chosen.name, lat: chosen.lat, lng: chosen.lng };
-          localStorage.setItem(LAST_DRIVE_DEST_KEY, JSON.stringify(activeDest));
-          resultsBox.style.display = 'none';
-          searchInput.value = chosen.name;
-          updateParkingPrompt();
-          drawDriveNavigation();
-        }
-      });
-    });
-  }
-
-  searchInput.addEventListener('input', (e) => {
-    clearTimeout(debounceTimer);
-    const val = e.target.value;
-    if (val.trim().length < 2) {
-      resultsBox.style.display = 'none';
-      return;
-    }
-    debounceTimer = setTimeout(() => triggerDriveSearch(val), 350);
-  });
-
-  // Map Controls
-  overlay.querySelector('#drive-zoom-in-btn')?.addEventListener('click', () => driveMap?.zoomIn());
-  overlay.querySelector('#drive-zoom-out-btn')?.addEventListener('click', () => driveMap?.zoomOut());
-  overlay.querySelector('#drive-recenter-btn')?.addEventListener('click', () => {
-    if (driveMap) driveMap.setView([currentCoords.lat, currentCoords.lng], 16, { animate: true });
-  });
-
-  overlay.querySelector('#drive-camera-mode-btn')?.addEventListener('click', () => {
-    isHeadingUpMode = !isHeadingUpMode;
-    const btn = overlay.querySelector('#drive-camera-mode-btn');
-    if (btn) btn.textContent = isHeadingUpMode ? '⬆️' : '🧭';
-    showFlightAlertBanner(
-      isHeadingUpMode ? '🧭 3D Heading-Up View' : '🧭 North-Up View',
-      isHeadingUpMode ? 'Camera follows vehicle direction' : 'Camera locked to North'
-    );
-    updateCarChevronMarker(currentCoords.lat, currentCoords.lng, currentHeading);
-  });
-
-  // Driver Reports
-  overlay.querySelectorAll('.drive-report-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const type = btn.getAttribute('data-type');
-      playCabinChime();
-      showFlightAlertBanner(`🚨 ${type.toUpperCase()} Reported`, 'Shared with live AERON drivers in area.');
-    });
-  });
-
-  // Initial GPS Lock
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(pos => {
-      currentCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      drawDriveNavigation();
-      startLiveGpsTracking();
-    }, () => {
-      drawDriveNavigation();
-      startLiveGpsTracking();
-    }, { enableHighAccuracy: true, timeout: 6000 });
-  } else {
-    drawDriveNavigation();
+  const flightCard = document.querySelector('#tab-flight .card .flight-actions-row');
+  if (flightCard && !document.getElementById('card-drive-btn')) {
+    const btn2 = document.createElement('button');
+    btn2.id = 'card-drive-btn';
+    btn2.className = 'pill-btn';
+    btn2.style.cssText = 'background: linear-gradient(135deg, #15803d, #052e16); border-color:#22c55e; color:#4ade80; font-weight:700;';
+    btn2.innerHTML = '🚗 Airport Drive & Parking';
+    btn2.addEventListener('click', () => openAeronDrive());
+    flightCard.prepend(btn2);
   }
 }
 
-// LIVE GPS TRACKING
-function startLiveGpsTracking() {
-  if (!navigator.geolocation) return;
-  if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
+export async function openAeronDrive() {
+  let modal = document.getElementById('aeron-drive-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'aeron-drive-modal';
+    modal.style.cssText = `
+      position: fixed; inset: 0; z-index: 9999;
+      background: #020617; display: flex; flex-direction: column;
+      font-family: system-ui, sans-serif; color: #fff;
+    `;
+    modal.innerHTML = `
+      <!-- Top Drive Bar -->
+      <div style="background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #1e293b; padding: 12px 16px; display: flex; align-items: center; gap: 10px; z-index: 1000;">
+        <button type="button" id="drive-close-btn" style="background: #1e293b; border: 1px solid #334155; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 1.1rem; cursor: pointer;">✕</button>
+        <div style="flex: 1; position: relative;">
+          <input type="text" id="drive-search-input" placeholder="Search destination (Ferrari World, Yas Mall, AUH...)" style="width: 100%; box-sizing: border-box; background: #0f172a; border: 1.5px solid #0284c7; border-radius: 12px; padding: 10px 14px; color: #fff; font-size: 0.92rem; outline: none;" />
+          <div id="drive-search-results" style="display: none; position: absolute; top: 105%; left: 0; right: 0; background: #0f172a; border: 1px solid #334155; border-radius: 12px; max-height: 240px; overflow-y: auto; z-index: 1001; box-shadow: 0 10px 30px rgba(0,0,0,0.85);"></div>
+        </div>
+        <button type="button" id="drive-heading-toggle" style="background: #1e293b; border: 1px solid #334155; color: #38bdf8; width: 38px; height: 38px; border-radius: 10px; font-size: 1.1rem; cursor: pointer;" title="Toggle Camera Heading / North-Up">🧭</button>
+        <button type="button" id="drive-recenter-btn" style="background: #1e293b; border: 1px solid #334155; color: #22c55e; width: 38px; height: 38px; border-radius: 10px; font-size: 1.1rem; cursor: pointer;" title="Recenter on My Car">🎯</button>
+      </div>
+
+      <!-- Turn-by-Turn Instruction Banner -->
+      <div id="drive-instruction-banner" style="background: linear-gradient(135deg, #0284c7, #0369a1); padding: 10px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); z-index: 1000;">
+        <div id="drive-turn-icon" style="font-size: 1.8rem; font-weight: 800; min-width: 32px; text-align: center;">⬆️</div>
+        <div style="flex: 1;">
+          <div id="drive-instruction-text" style="font-size: 0.95rem; font-weight: 800; color: #fff;">Calculating route...</div>
+          <div id="drive-sub-instruction" style="font-size: 0.75rem; color: #e0f2fe; opacity: 0.9;">Fastest route selected</div>
+        </div>
+        <div id="drive-speedometer" style="background: rgba(0,0,0,0.45); border: 1.5px solid #38bdf8; border-radius: 10px; padding: 4px 10px; text-align: center; min-width: 58px;">
+          <div id="speed-value" style="font-size: 1.1rem; font-weight: 900; color: #38bdf8; font-family: monospace;">0</div>
+          <div style="font-size: 0.6rem; color: #94a3b8; font-weight: 700;">KM/H</div>
+        </div>
+      </div>
+
+      <!-- Quick Destination Chips & Parking Finder -->
+      <div id="drive-quick-chips" style="background: #0b1120; padding: 8px 12px; display: flex; gap: 8px; overflow-x: auto; white-space: nowrap; z-index: 1000; border-bottom: 1px solid #1e293b;">
+        <button type="button" class="drive-chip" data-preset="ferrari" style="background: #1e293b; border: 1px solid #ca8a04; color: #fde047; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">🏎️ Ferrari World</button>
+        <button type="button" class="drive-chip" data-preset="yas" style="background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">🛍️ Yas Mall</button>
+        <button type="button" class="drive-chip" data-preset="mosque" style="background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">🕌 Grand Mosque</button>
+        <button type="button" class="drive-chip" data-preset="louvre" style="background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">🏛️ Louvre AD</button>
+        <button type="button" id="drive-parking-chip" style="background: linear-gradient(135deg, #1d4ed8, #1e40af); border: 1px solid #60a5fa; color: #fff; padding: 5px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer;">🅿️ Route to Parking Spot</button>
+      </div>
+
+      <!-- Map Container -->
+      <div id="aeron-drive-map-leaflet" style="flex: 1; width: 100%; position: relative; background: #020617;"></div>
+
+      <!-- Navigation Bottom HUD -->
+      <div style="background: rgba(15, 23, 42, 0.96); border-top: 1px solid #1e293b; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; z-index: 1000;">
+        <div>
+          <div style="display: flex; align-items: baseline; gap: 8px;">
+            <span id="drive-hud-eta" style="font-size: 1.4rem; font-weight: 900; color: #22c55e;">--:--</span>
+            <span style="font-size: 0.8rem; color: #94a3b8; font-weight: 600;">ETA</span>
+          </div>
+          <div style="font-size: 0.8rem; color: #cbd5e1; margin-top: 2px;">
+            <span id="drive-hud-duration">-- min</span> • <span id="drive-hud-dist">-- km</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" id="drive-start-toggle-btn" style="background: linear-gradient(135deg, #22c55e, #16a34a); color: #000; border: none; padding: 11px 22px; border-radius: 12px; font-weight: 800; font-size: 0.95rem; cursor: pointer; box-shadow: 0 4px 15px rgba(34,197,94,0.45);">
+            ▶ Start Drive
+          </button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    modal.querySelector('#drive-close-btn').addEventListener('click', () => {
+      modal.style.display = 'none';
+      stopGpsWatch();
+    });
+
+    const searchInp = modal.querySelector('#drive-search-input');
+    const resultsBox = modal.querySelector('#drive-search-results');
+    let searchDebounce = null;
+
+    searchInp.addEventListener('input', () => {
+      clearTimeout(searchDebounce);
+      const q = searchInp.value.trim();
+      if (!q) {
+        resultsBox.style.display = 'none';
+        return;
+      }
+      searchDebounce = setTimeout(async () => {
+        const places = await searchWorldwidePlaces(q, currentCoords.lat, currentCoords.lng);
+        if (places.length === 0) {
+          resultsBox.innerHTML = '<div style="padding: 12px; color: #94a3b8; font-size: 0.82rem;">No matching locations found.</div>';
+        } else {
+          resultsBox.innerHTML = places.map((p, idx) => `
+            <div class="drive-search-item" data-idx="${idx}" style="padding: 10px 14px; border-bottom: 1px solid #1e293b; cursor: pointer;">
+              <div style="font-weight: 700; color: #f8fafc; font-size: 0.88rem;">📍 ${p.name}</div>
+              <div style="font-size: 0.72rem; color: #94a3b8; margin-top: 2px;">${p.label}</div>
+            </div>
+          `).join('');
+
+          resultsBox.querySelectorAll('.drive-search-item').forEach(el => {
+            el.addEventListener('click', () => {
+              const idx = el.getAttribute('data-idx');
+              const chosen = places[idx];
+              activeDest = chosen;
+              activeParking = chosen.parking;
+              resultsBox.style.display = 'none';
+              searchInp.value = chosen.name;
+              updateRouteAndDriveHUD();
+            });
+          });
+        }
+        resultsBox.style.display = 'block';
+      }, 350);
+    });
+
+    modal.querySelectorAll('.drive-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const presetKey = chip.getAttribute('data-preset');
+        const match = POPULAR_VENUES_WITH_PARKING.find(v => v.name.toLowerCase().includes(presetKey));
+        if (match) {
+          activeDest = match;
+          activeParking = match.parking;
+          searchInp.value = match.name;
+          updateRouteAndDriveHUD();
+        }
+      });
+    });
+
+    modal.querySelector('#drive-parking-chip').addEventListener('click', () => {
+      if (activeParking) {
+        activeDest = activeParking;
+        searchInp.value = `🅿️ ${activeParking.name}`;
+        showFlightAlertBanner('🅿️ Parking Navigation', `Routing directly to official parking at ${activeParking.name}`);
+        updateRouteAndDriveHUD();
+      } else {
+        showFlightAlertBanner('🅿️ Search Parking', 'Finding closest parking space near destination...');
+        searchWorldwidePlaces(`parking ${activeDest.name}`, activeDest.lat, activeDest.lng).then(places => {
+          if (places.length > 0) {
+            activeDest = places[0];
+            searchInp.value = `🅿️ ${places[0].name}`;
+            updateRouteAndDriveHUD();
+          }
+        });
+      }
+    });
+
+    modal.querySelector('#drive-heading-toggle').addEventListener('click', () => {
+      isHeadingUpMode = !isHeadingUpMode;
+      const btn = modal.querySelector('#drive-heading-toggle');
+      btn.style.color = isHeadingUpMode ? '#22c55e' : '#38bdf8';
+      showFlightAlertBanner('🧭 Camera Mode', isHeadingUpMode ? 'Heading-Up: Camera rotates with car' : 'North-Up: Fixed camera');
+    });
+
+    modal.querySelector('#drive-recenter-btn').addEventListener('click', () => {
+      if (driveMap && currentCoords) {
+        driveMap.setView([currentCoords.lat, currentCoords.lng], 16);
+      }
+    });
+
+    const startBtn = modal.querySelector('#drive-start-toggle-btn');
+    startBtn.addEventListener('click', () => {
+      isNavigating = !isNavigating;
+      if (isNavigating) {
+        startBtn.innerHTML = '⏹ Stop Drive';
+        startBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+        startBtn.style.color = '#fff';
+        playCabinChime();
+        showFlightAlertBanner('🚗 Navigation Active', `En route to ${activeDest.name}. Safe travels!`);
+        startGpsWatch();
+      } else {
+        startBtn.innerHTML = '▶ Start Drive';
+        startBtn.style.background = 'linear-gradient(135deg, #22c55e, #16a34a)';
+        startBtn.style.color = '#000';
+        showFlightAlertBanner('⏹ Navigation Paused', 'Drive navigation paused.');
+        stopGpsWatch();
+      }
+    });
+  }
+
+  modal.style.display = 'flex';
+
+  await ensureLeaflet();
+  initDriveLeafletMap();
+  startGpsWatch();
+}
+
+export function initDriveLeafletMap() {
+  if (driveMap) {
+    try { driveMap.invalidateSize(); } catch {}
+    return;
+  }
+
+  const mapEl = document.getElementById('aeron-drive-map-leaflet');
+  if (!mapEl || typeof window.L === 'undefined') return;
+
+  driveMap = window.L.map('aeron-drive-map-leaflet', {
+    zoomControl: false,
+    attributionControl: false
+  }).setView([currentCoords.lat, currentCoords.lng], 14);
+
+  window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19
+  }).addTo(driveMap);
+
+  const carIcon = window.L.divIcon({
+    className: 'aeron-car-marker',
+    html: `
+      <div id="aeron-car-chevron" style="
+        width: 32px; height: 32px; border-radius: 50%; background: #0284c7;
+        border: 2px solid #fff; box-shadow: 0 0 15px rgba(2,132,199,0.8);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.1rem; transform: rotate(${currentHeading}deg); transition: transform 0.3s ease;
+      ">🚗</div>
+    `,
+    iconSize: [32, 32],
+    iconAnchor: [16, 16]
+  });
+
+  driveCarChevron = window.L.marker([currentCoords.lat, currentCoords.lng], { icon: carIcon }).addTo(driveMap);
+
+  updateRouteAndDriveHUD();
+}
+
+export async function updateRouteAndDriveHUD() {
+  if (!driveMap || typeof window.L === 'undefined') return;
+
+  driveRouteLayers.forEach(l => {
+    try { driveMap.removeLayer(l); } catch {}
+  });
+  driveRouteLayers = [];
+
+  const routeData = await calculateRoadRoute(currentCoords, activeDest);
+
+  const polyline = window.L.polyline(routeData.coords, {
+    color: '#0284c7',
+    weight: 5,
+    opacity: 0.9,
+    lineJoin: 'round'
+  }).addTo(driveMap);
+  driveRouteLayers.push(polyline);
+
+  const destIcon = window.L.divIcon({
+    className: 'aeron-dest-marker',
+    html: `<div style="background: #ef4444; color: #fff; padding: 4px 8px; border-radius: 8px; font-weight: 800; font-size: 0.75rem; border: 1.5px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.5);">📍 ${activeDest.name.slice(0, 18)}</div>`,
+    iconSize: [80, 24]
+  });
+  const destMarker = window.L.marker([activeDest.lat, activeDest.lng], { icon: destIcon }).addTo(driveMap);
+  driveRouteLayers.push(destMarker);
+
+  driveMap.fitBounds(polyline.getBounds(), { padding: [40, 40] });
+
+  const bannerText = document.getElementById('drive-instruction-text');
+  if (bannerText) bannerText.textContent = routeData.stepText;
+  const turnIco = document.getElementById('drive-turn-icon');
+  if (turnIco) turnIco.textContent = routeData.turnIcon;
+
+  const hudEta = document.getElementById('drive-hud-eta');
+  if (hudEta) hudEta.textContent = routeData.etaStr;
+  const hudDur = document.getElementById('drive-hud-duration');
+  if (hudDur) hudDur.textContent = `${routeData.durationMins} min`;
+  const hudDist = document.getElementById('drive-hud-dist');
+  if (hudDist) hudDist.textContent = `${routeData.distKm} km`;
+}
+
+export function startGpsWatch() {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+  if (gpsWatchId) return;
 
   gpsWatchId = navigator.geolocation.watchPosition(
     (pos) => {
       const lat = pos.coords.latitude;
       const lng = pos.coords.longitude;
-      const now = Date.now();
+      const speedKmh = pos.coords.speed !== null && !isNaN(pos.coords.speed) ? Math.round(pos.coords.speed * 3.6) : 0;
 
-      let speedKmH = 0;
-      if (typeof pos.coords.speed === 'number' && !isNaN(pos.coords.speed) && pos.coords.speed > 0) {
-        speedKmH = Math.round(pos.coords.speed * 3.6);
-      } else if (lastGpsPos && lastGpsTime) {
-        const dt = (now - lastGpsTime) / 1000;
-        if (dt > 1 && dt < 30) {
-          const distMeters = calculateHaversineDistance(lastGpsPos.lat, lastGpsPos.lng, lat, lng) * 1000;
-          speedKmH = Math.round((distMeters / dt) * 3.6);
-        }
-      }
-
-      if (speedKmH < 2) speedKmH = 0;
-
-      if (lastGpsPos && (lastGpsPos.lat !== lat || lastGpsPos.lng !== lng)) {
-        currentHeading = calculateBearing(lastGpsPos.lat, lastGpsPos.lng, lat, lng);
-      } else if (typeof pos.coords.heading === 'number' && !isNaN(pos.coords.heading)) {
-        currentHeading = pos.coords.heading;
+      if (lastGpsPos) {
+        currentHeading = Math.round(calculateBearing(lastGpsPos.lat, lastGpsPos.lng, lat, lng));
+      } else if (pos.coords.heading !== null && !isNaN(pos.coords.heading)) {
+        currentHeading = Math.round(pos.coords.heading);
       }
 
       lastGpsPos = { lat, lng };
-      lastGpsTime = now;
       currentCoords = { lat, lng };
 
-      const speedEl = document.getElementById('drive-speed-val');
-      if (speedEl) speedEl.textContent = speedKmH;
+      const spdEl = document.getElementById('speed-value');
+      if (spdEl) spdEl.textContent = String(Math.max(0, speedKmh));
 
-      updateCarChevronMarker(lat, lng, currentHeading);
+      if (driveCarChevron && driveMap) {
+        driveCarChevron.setLatLng([lat, lng]);
+        const chevronEl = document.getElementById('aeron-car-chevron');
+        if (chevronEl) chevronEl.style.transform = `rotate(${currentHeading}deg)`;
 
-      if (isNavigating && driveMap) {
-        driveMap.panTo([lat, lng], { animate: true, duration: 0.8 });
+        if (isNavigating) {
+          driveMap.setView([lat, lng], 17);
+        }
       }
     },
     () => {},
-    { enableHighAccuracy: true, maximumAge: 2000, timeout: 8000 }
+    { enableHighAccuracy: true, maximumAge: 1000, timeout: 5000 }
   );
 }
 
-function stopLiveGpsTracking() {
-  if (gpsWatchId !== null && navigator.geolocation) {
+export function stopGpsWatch() {
+  if (gpsWatchId) {
     navigator.geolocation.clearWatch(gpsWatchId);
     gpsWatchId = null;
   }
-  isNavigating = false;
 }
 
-function updateCarChevronMarker(lat, lng, heading) {
-  if (!window.L || !driveMap) return;
-
-  const rotation = isHeadingUpMode ? 0 : heading;
-  const iconHtml = `
-    <div style="width:36px; height:36px; display:flex; align-items:center; justify-content:center; transform:rotate(${rotation}deg); filter:drop-shadow(0 4px 10px rgba(56,189,248,0.7));">
-      <div style="width:0; height:0; border-left:11px solid transparent; border-right:11px solid transparent; border-bottom:24px solid #38bdf8;"></div>
-    </div>
-  `;
-
-  const chevronIcon = window.L.divIcon({
-    html: iconHtml,
-    className: 'aeron-car-chevron',
-    iconSize: [36, 36],
-    iconAnchor: [18, 18]
-  });
-
-  if (!driveCarChevron) {
-    driveCarChevron = window.L.marker([lat, lng], { icon: chevronIcon, zIndexOffset: 1000 }).addTo(driveMap);
-  } else {
-    driveCarChevron.setLatLng([lat, lng]);
-    driveCarChevron.setIcon(chevronIcon);
-  }
-}
-
-// DRAW REAL-WORLD VECTOR MAP AND ROUTE
-async function drawDriveNavigation() {
-  const L = await ensureLeaflet();
-  const mapEl = document.getElementById('aeron-drive-map-el');
-  if (!L || !mapEl) return;
-
-  if (!driveMap) {
-    driveMap = L.map(mapEl, {
-      zoomControl: false,
-      attributionControl: false,
-      minZoom: 3,
-      maxZoom: 19
-    }).setView([currentCoords.lat, currentCoords.lng], 14);
-
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19
-    }).addTo(driveMap);
-
-    driveMap.on('click', (e) => {
-      activeDest = { name: 'Pinned Location', lat: e.latlng.lat, lng: e.latlng.lng };
-      localStorage.setItem(LAST_DRIVE_DEST_KEY, JSON.stringify(activeDest));
-      const promptEl = document.getElementById('drive-parking-prompt');
-      if (promptEl) promptEl.style.display = 'none';
-      drawDriveNavigation();
-    });
-  }
-
-  driveRouteLayers.forEach(layer => layer.remove());
-  driveRouteLayers = [];
-
-  const destLabel = document.getElementById('drive-dest-label');
-  if (destLabel) destLabel.textContent = activeDest.name;
-
-  const routeData = await calculateRoadRoute(currentCoords, activeDest);
-
-  const turnIconEl = document.getElementById('drive-turn-icon');
-  if (turnIconEl) turnIconEl.textContent = routeData.turnIcon || '↱';
-  const turnTxtEl = document.getElementById('drive-turn-text');
-  if (turnTxtEl) turnTxtEl.textContent = routeData.stepText;
-  const etaTxtEl = document.getElementById('drive-eta-txt');
-  if (etaTxtEl) etaTxtEl.textContent = routeData.etaStr;
-  const distTxtEl = document.getElementById('drive-dist-txt');
-  if (distTxtEl) distTxtEl.textContent = `${routeData.distKm} km • ${routeData.durationMins} min`;
-
-  const polylineGlow = L.polyline(routeData.coords, {
-    color: '#0284c7',
-    weight: 9,
-    opacity: 0.5,
-    lineCap: 'round',
-    lineJoin: 'round'
-  }).addTo(driveMap);
-  driveRouteLayers.push(polylineGlow);
-
-  const polylineMain = L.polyline(routeData.coords, {
-    color: '#38bdf8',
-    weight: 5,
-    opacity: 0.95,
-    lineCap: 'round',
-    lineJoin: 'round'
-  }).addTo(driveMap);
-  driveRouteLayers.push(polylineMain);
-
-  const destMarker = L.marker([activeDest.lat, activeDest.lng], {
-    icon: L.divIcon({
-      html: `
-        <div style="background:#ef4444; border:2px solid #fff; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(239,68,68,0.7); font-size:0.9rem;">
-          📍
-        </div>
-      `,
-      iconSize: [30, 30],
-      iconAnchor: [15, 15]
-    })
-  }).addTo(driveMap);
-  driveRouteLayers.push(destMarker);
-
-  updateCarChevronMarker(currentCoords.lat, currentCoords.lng, currentHeading);
-
-  const bounds = L.latLngBounds([
-    [currentCoords.lat, currentCoords.lng],
-    [activeDest.lat, activeDest.lng]
-  ]);
-  driveMap.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
-}
-
-// MOUNT DRIVE LAUNCHERS & CLEAN FLIGHT TAB
-export function mountAeronDriveLaunchers() {
-  if (typeof document === 'undefined') return;
-
-  const topBtns = document.querySelector('.top-btns');
-  if (topBtns && !document.getElementById('header-aeron-drive-btn')) {
-    const drivePill = document.createElement('button');
-    drivePill.type = 'button';
-    drivePill.id = 'header-aeron-drive-btn';
-    drivePill.className = 'pill-btn';
-    drivePill.innerHTML = '🚗 Drive';
-    drivePill.style.cssText = `
-      background: linear-gradient(135deg, #0369a1, #0284c7);
-      color: #fff; font-weight: 800; font-size: 0.78rem;
-      border: 1px solid #38bdf8; box-shadow: 0 2px 8px rgba(2,132,199,0.4);
-    `;
-    drivePill.addEventListener('click', () => openAeronDrive());
-    topBtns.prepend(drivePill);
-  }
-
-  cleanUpFlightTab();
-}
-
-function cleanUpFlightTab() {
-  const tabFlight = document.getElementById('tab-flight');
-  if (!tabFlight) return;
-
-  // Remove leftover Pro plans buttons
-  const proBtn = tabFlight.querySelector('#open-pro-plans');
-  if (proBtn) proBtn.remove();
-  const proEntries = tabFlight.querySelectorAll('.pro-entry');
-  proEntries.forEach(el => el.remove());
-
-  // Ground Nav Card on Flight Tab
-  if (!document.getElementById('flight-ground-nav-card')) {
-    const card = document.createElement('div');
-    card.id = 'flight-ground-nav-card';
-    card.className = 'card';
-    card.style.cssText = `
-      margin-top: 12px; padding: 14px 16px; border-radius: 14px;
-      background: linear-gradient(145deg, rgba(15,23,42,0.92), rgba(7,11,20,0.95));
-      border: 1px solid rgba(56,189,248,0.3);
-      cursor: pointer; display: flex; align-items: center; justify-content: space-between;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-    `;
-    card.innerHTML = `
-      <div style="display:flex; align-items:center; gap:12px;">
-        <div style="background:#0284c7; width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1.4rem;">
-          🚗
-        </div>
-        <div>
-          <div style="font-weight:800; font-size:0.92rem; color:#fff;">Airport Ground Navigation & Transfers</div>
-          <div style="font-size:0.75rem; color:#94a3b8; margin-top:2px;">Waze 3D driving, traffic routes, parking & radar</div>
-        </div>
-      </div>
-      <div style="color:#38bdf8; font-weight:900; font-size:1.1rem;">➔</div>
-    `;
-    card.addEventListener('click', () => openAeronDrive());
-    tabFlight.querySelector('.card')?.after(card);
-  }
-}
-
-// 5TH TAB (SETTINGS / VIP STUDIO)
 export function mountFifthTab() {
-  if (typeof document === 'undefined') return;
   const dock = document.querySelector('.tab-dock');
-  const shell = document.querySelector('.app-shell');
-  if (!dock || !shell || document.getElementById('aeron-5th-tab-btn')) return;
+  if (!dock) return;
 
-  dock.style.gridTemplateColumns = 'repeat(5, minmax(0, 1fr))';
+  dock.style.gridTemplateColumns = 'repeat(5, 1fr)';
 
-  const isOwner = hasOwnerPass();
-  const tabBtn = document.createElement('button');
-  tabBtn.type = 'button';
-  tabBtn.id = 'aeron-5th-tab-btn';
-  tabBtn.className = 'tab-btn';
-  tabBtn.setAttribute('data-tab', 'settings');
-  tabBtn.innerHTML = isOwner ? '👑 VIP' : '⚙️ Settings';
+  if (!document.getElementById('aeron-5th-tab-btn')) {
+    const btn = document.createElement('button');
+    btn.id = 'aeron-5th-tab-btn';
+    btn.className = 'tab-btn';
+    btn.setAttribute('data-tab', 'vip-settings');
+    btn.innerHTML = hasOwnerPass() ? '👑 VIP' : '⚙️ Settings';
 
-  dock.appendChild(tabBtn);
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
 
-  const panel = document.createElement('section');
-  panel.id = 'tab-settings';
-  panel.className = 'tab-panel';
-  renderFifthPanelContent(panel);
-  shell.appendChild(panel);
-
-  const allTabs = dock.querySelectorAll('.tab-btn');
-  const allPanels = shell.querySelectorAll('.tab-panel');
-
-  const switchTab = (targetBtn, targetPanel) => {
-    allTabs.forEach(b => b.classList.remove('active'));
-    allPanels.forEach(p => {
-      p.classList.remove('active');
-      p.style.removeProperty('display');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const p = document.getElementById('tab-vip-settings');
+      if (p) p.classList.add('active');
     });
-    targetBtn.classList.add('active');
-    targetPanel.classList.add('active');
-    targetPanel.style.removeProperty('display');
-  };
 
-  tabBtn.addEventListener('click', () => switchTab(tabBtn, panel));
+    dock.appendChild(btn);
+  }
 
-  allTabs.forEach(btn => {
-    if (btn === tabBtn) return;
-    const tabName = btn.getAttribute('data-tab');
-    const matchedPanel = document.getElementById(`tab-${tabName}`);
-    if (matchedPanel) {
-      btn.addEventListener('click', () => switchTab(btn, matchedPanel));
-    }
+  const shell = document.querySelector('.app-shell');
+  if (shell && !document.getElementById('tab-vip-settings')) {
+    const panel = document.createElement('main');
+    panel.id = 'tab-vip-settings';
+    panel.className = 'tab-panel';
+    renderFifthPanelContent(panel);
+    shell.insertBefore(panel, dock);
+  }
+
+  document.querySelectorAll('.tab-btn:not(#aeron-5th-tab-btn)').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = document.getElementById('tab-vip-settings');
+      if (p) p.classList.remove('active');
+      const b = document.getElementById('aeron-5th-tab-btn');
+      if (b) b.classList.remove('active');
+    });
   });
 }
 
 export function renderFifthPanelContent(panel) {
-  const isOwner = hasOwnerPass();
-  const savedLang = localStorage.getItem(LANG_KEY) || 'en';
+  const isVIP = hasOwnerPass();
+  const currentLang = localStorage.getItem(LANG_KEY) || 'en';
 
   panel.innerHTML = `
-    <div style="padding:16px; font-family:system-ui, sans-serif;">
-      <!-- Language Selector -->
-      <div class="card" style="margin-bottom:14px; padding:14px; border-radius:14px; background:var(--bg-card); border:1px solid var(--border);">
-        <h4 style="margin:0 0 8px; font-size:0.95rem; font-weight:800; color:var(--text-main);">🌐 Language / שפה / لغة</h4>
-        <select id="settings-lang-select" style="width:100%; padding:10px; background:var(--bg-primary); border:1px solid var(--border); border-radius:8px; color:var(--text-main); font-size:0.85rem;">
-          ${WORLD_LANGUAGES.map(l => `
-            <option value="${l.code}" ${l.code === savedLang ? 'selected' : ''}>${l.flag} ${l.name}</option>
-          `).join('')}
-        </select>
+    <div class="welcome-banner" style="border: 1px solid #ca8a04; background: radial-gradient(circle at top right, rgba(202, 138, 4, 0.2), transparent);">
+      <div>
+        <div class="welcome-title" style="color:#fde047;">${isVIP ? '👑 AERON VIP & Settings' : '⚙️ AERON Settings'}</div>
+        <div class="welcome-sub">${isVIP ? 'Lifetime Owner Access Verified' : 'Personalize your aviation flight deck'}</div>
       </div>
+      <span style="font-size:0.75rem; background:#241a04; border:1px solid #ca8a04; color:#fde047; padding:4px 10px; border-radius:999px; font-weight:700;">
+        ${isVIP ? 'LIFETIME' : 'STANDARD'}
+      </span>
+    </div>
 
-      <!-- Navigation Launcher Card -->
-      <div class="card" style="margin-bottom:14px; padding:14px; border-radius:14px; background:var(--bg-card); border:1px solid var(--border); cursor:pointer;" id="panel-open-drive-btn">
-        <div style="display:flex; align-items:center; justify-content:space-between;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span style="font-size:1.8rem;">🚗</span>
-            <div>
-              <div style="font-weight:900; font-size:0.95rem; color:#38bdf8;">AERON Drive Navigation</div>
-              <div style="font-size:0.75rem; color:#94a3b8;">Waze 3D follow, fastest route, parking & radar alerts</div>
+    <!-- Quick Navigation Launchers -->
+    <div class="card" style="margin-top:14px; border-color: #22c55e;">
+      <span class="card-tag" style="background:#052e16; color:#4ade80;">Ground Travel & Transfers</span>
+      <div style="font-size:1rem; font-weight:800; color:#4ade80; margin-bottom:4px;">🚗 AERON Drive & Parking Radar</div>
+      <p style="font-size:0.82rem; color:#94a3b8; margin-bottom:12px;">Worldwide turn-by-turn navigation with speedometers, camera heading follow, and official parking lots.</p>
+      <button type="button" id="panel-launch-drive" class="btn-main" style="background: linear-gradient(135deg, #22c55e, #15803d); color:#fff; font-weight:800; border:none;">
+        Launch AERON Drive Map ➔
+      </button>
+    </div>
+
+    <!-- Language Selector -->
+    <div class="card" style="margin-top:14px;">
+      <span class="card-tag">Internationalization</span>
+      <div style="font-size:1rem; font-weight:800; color:var(--cyan); margin-bottom:4px;">🌐 35 World Languages</div>
+      <p style="font-size:0.82rem; color:#94a3b8; margin-bottom:12px;">Choose your native language. Includes full Right-to-Left (RTL) support for Hebrew, Arabic, Persian & Urdu.</p>
+      <select id="aeron-lang-select" style="width:100%; box-sizing:border-box; background:#0f172a; color:#fff; border:1.5px solid var(--border); border-radius:10px; padding:10px 12px; font-size:0.9rem; outline:none;">
+        ${WORLD_LANGUAGES.map(l => `<option value="${l.code}" ${l.code === currentLang ? 'selected' : ''}>${l.flag} ${l.name}</option>`).join('')}
+      </select>
+    </div>
+
+    <!-- VIP Theme Studio -->
+    <div class="card" style="margin-top:14px;">
+      <span class="card-tag">VIP Color Palettes</span>
+      <div style="font-size:1rem; font-weight:800; color:#fde047; margin-bottom:4px;">🎨 8 Exclusive VIP Themes</div>
+      <p style="font-size:0.82rem; color:#94a3b8; margin-bottom:12px;">Rich gold, obsidian jet, deep emerald, and royal cabin palettes designed for premium OLED displays.</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        ${Object.entries(VIP_THEMES).map(([k, t]) => `
+          <button type="button" class="vip-theme-btn" data-theme="${k}" style="padding:10px; border-radius:10px; border:1px solid ${t.border}; background:${t.bg}; color:${t.fg}; font-size:0.78rem; font-weight:700; cursor:pointer; text-align:left;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="width:12px; height:12px; border-radius:50%; background:${t.accent}; display:inline-block;"></span>
+              ${t.name}
             </div>
-          </div>
-          <span style="color:#38bdf8; font-weight:900;">➔</span>
-        </div>
-      </div>
-
-      <!-- Themes Studio -->
-      <div class="card" style="padding:14px; border-radius:14px; background:var(--bg-card); border:1px solid var(--border);">
-        <h4 style="margin:0 0 10px; font-size:0.95rem; font-weight:800; color:var(--text-main);">🎨 Color Themes (VIP Studio)</h4>
-        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
-          ${Object.entries(VIP_THEMES).map(([k, v]) => `
-            <button type="button" class="vip-theme-btn" data-theme="${k}" style="padding:10px; border-radius:8px; border:1px solid ${v.border}; background:${v.bg}; color:${v.fg}; font-size:0.78rem; font-weight:800; cursor:pointer;">
-              ${v.name}
-            </button>
-          `).join('')}
-        </div>
+          </button>
+        `).join('')}
       </div>
     </div>
   `;
 
-  panel.querySelector('#panel-open-drive-btn')?.addEventListener('click', () => openAeronDrive());
+  panel.querySelector('#panel-launch-drive')?.addEventListener('click', () => openAeronDrive());
 
-  panel.querySelector('#settings-lang-select')?.addEventListener('change', (e) => {
+  panel.querySelector('#aeron-lang-select')?.addEventListener('change', (e) => {
     applyLanguage(e.target.value);
-    showFlightAlertBanner('🌐 Language Changed', 'Interface and layout updated successfully.');
+    showFlightAlertBanner('🌐 Language Updated', 'Interface updated successfully.');
   });
 
   panel.querySelectorAll('.vip-theme-btn').forEach(btn => {
@@ -1218,6 +871,461 @@ export function renderFifthPanelContent(panel) {
   });
 }
 
+// =========================================================================
+// FEATURE 1: FLIGHT DAY & COUNTDOWN FINISHED EXPERIENCE
+// FEATURE 2: INTERACTIVE LIVE FLIGHT MAP (100% FREE & ZERO-COST)
+// =========================================================================
+
+const FLIGHT_STAGE_KEY = 'aeron_flight_stage_v1';
+const FLIGHT_DAY_PREVIEW_KEY = 'aeron_flight_day_preview_v1';
+
+export const FLIGHT_STAGES = [
+  { id: 'flight-day', label: '🛫 Flight Day', title: 'YOUR FLIGHT DAY IS HERE!', desc: 'Prepare for departure • Check travel documents, baggage allowance & airport terminal.', badge: 'ON SCHEDULE', alt: 'Ground', speed: '0 km/h' },
+  { id: 'boarding', label: '🚪 Boarding', title: 'BOARDING IN PROGRESS', desc: 'Gate is now open! Please have your boarding pass and passport ready for priority boarding.', badge: 'BOARDING NOW', alt: 'Gate Area', speed: '0 km/h' },
+  { id: 'departed', label: '💨 Departed', title: 'TAXI & DEPARTURE', desc: 'Aircraft has pushed back from the gate, taxiing to active runway for take-off.', badge: 'AIRBORNE', alt: '3,500 FT (Climbing)', speed: '380 km/h' },
+  { id: 'in-air', label: '✈️ In the Air', title: 'CRUISING EN ROUTE', desc: 'Aircraft cruising smoothly at high altitude. In-flight service & entertainment available.', badge: 'CRUISING', alt: '38,000 FT (FL380)', speed: '895 km/h' },
+  { id: 'landed', label: '🛬 Landed', title: 'TOUCHDOWN & ARRIVAL', desc: 'Flight successfully arrived at destination! Thank you for flying with us.', badge: 'LANDED', alt: 'Runway Final', speed: '0 km/h' }
+];
+
+export function getActiveFlightData() {
+  try {
+    const raw = localStorage.getItem('aeron_flights_v10');
+    const flights = raw ? JSON.parse(raw) : [];
+    const idx = Number(localStorage.getItem('aeron_active_flight_idx_v10')) || 0;
+    return flights[idx] || flights[0] || {
+      id: 'fl-1', num: 'EY 1', orig: 'TLV', dest: 'AUH', time: new Date().toISOString()
+    };
+  } catch {
+    return { id: 'fl-1', num: 'EY 1', orig: 'TLV', dest: 'AUH', time: new Date().toISOString() };
+  }
+}
+
+export function getAirportCoords(iataCode) {
+  const code = (iataCode || '').toUpperCase().trim();
+  const CITIES = [
+    { code: 'AUH', name: 'Abu Dhabi', lat: 24.4330, lon: 54.6511 },
+    { code: 'DXB', name: 'Dubai', lat: 25.2532, lon: 55.3657 },
+    { code: 'TLV', name: 'Tel Aviv', lat: 32.0055, lon: 34.8854 },
+    { code: 'JFK', name: 'New York', lat: 40.6413, lon: -73.7781 },
+    { code: 'LAX', name: 'Los Angeles', lat: 33.9416, lon: -118.4085 },
+    { code: 'LHR', name: 'London', lat: 51.4700, lon: -0.4543 },
+    { code: 'CDG', name: 'Paris', lat: 49.0097, lon: 2.5479 },
+    { code: 'FCO', name: 'Rome', lat: 41.8003, lon: 12.2389 },
+    { code: 'FRA', name: 'Frankfurt', lat: 50.0379, lon: 8.5622 },
+    { code: 'AMS', name: 'Amsterdam', lat: 52.3105, lon: 4.7683 },
+    { code: 'IST', name: 'Istanbul', lat: 41.2753, lon: 28.7519 },
+    { code: 'ATH', name: 'Athens', lat: 37.9356, lon: 23.9484 },
+    { code: 'MAD', name: 'Madrid', lat: 40.4983, lon: -3.5676 },
+    { code: 'BCN', name: 'Barcelona', lat: 41.2974, lon: 2.0833 },
+    { code: 'ZRH', name: 'Zurich', lat: 47.4582, lon: 8.5555 },
+    { code: 'BER', name: 'Berlin', lat: 52.3667, lon: 13.5033 },
+    { code: 'HND', name: 'Tokyo', lat: 35.5494, lon: 139.7798 },
+    { code: 'SIN', name: 'Singapore', lat: 1.3644, lon: 103.9915 },
+    { code: 'HKG', name: 'Hong Kong', lat: 22.3080, lon: 113.9185 },
+    { code: 'BKK', name: 'Bangkok', lat: 13.6900, lon: 100.7501 },
+    { code: 'SYD', name: 'Sydney', lat: -33.9399, lon: 151.1753 },
+    { code: 'YYZ', name: 'Toronto', lat: 43.6777, lon: -79.6248 },
+    { code: 'MIA', name: 'Miami', lat: 25.7959, lon: -80.2870 },
+    { code: 'ORD', name: 'Chicago', lat: 41.9742, lon: -87.9073 }
+  ];
+  const found = CITIES.find(c => c.code === code);
+  if (found) return found;
+  return { code, name: code, lat: 25.2048, lon: 55.2708 };
+}
+
+export function computeGreatCircleArc(startLat, startLng, endLat, endLng, numPoints = 25) {
+  const toRad = deg => (deg * Math.PI) / 180;
+  const toDeg = rad => (rad * 180) / Math.PI;
+
+  const φ1 = toRad(startLat);
+  const λ1 = toRad(startLng);
+  const φ2 = toRad(endLat);
+  const λ2 = toRad(endLng);
+
+  const d = 2 * Math.asin(Math.sqrt(
+    Math.sin((φ2 - φ1) / 2) ** 2 +
+    Math.cos(φ1) * Math.cos(φ2) * Math.sin((λ2 - λ1) / 2) ** 2
+  ));
+
+  if (d === 0) return [[startLat, startLng], [endLat, endLng]];
+
+  const points = [];
+  for (let i = 0; i <= numPoints; i++) {
+    const f = i / numPoints;
+    const A = Math.sin((1 - f) * d) / Math.sin(d);
+    const B = Math.sin(f * d) / Math.sin(d);
+    const x = A * Math.cos(φ1) * Math.cos(λ1) + B * Math.cos(φ2) * Math.cos(λ2);
+    const y = A * Math.cos(φ1) * Math.sin(λ1) + B * Math.cos(φ2) * Math.sin(λ2);
+    const z = A * Math.sin(φ1) + B * Math.sin(φ2);
+    const φi = Math.atan2(z, Math.sqrt(x * x + y * y));
+    const λi = Math.atan2(y, x);
+    points.push([toDeg(φi), toDeg(λi)]);
+  }
+  return points;
+}
+
+let flightDeckMap = null;
+let flightMapPlaneMarker = null;
+
+export function mountFlightDeckEnhancements() {
+  if (typeof document === 'undefined') return;
+
+  const card = document.querySelector('#tab-flight .card');
+  if (!card) return;
+
+  let actionsRow = card.querySelector('.flight-actions-row');
+  if (actionsRow && !document.getElementById('btn-toggle-flight-day')) {
+    const btnFlightDay = document.createElement('button');
+    btnFlightDay.id = 'btn-toggle-flight-day';
+    btnFlightDay.className = 'pill-btn';
+    btnFlightDay.style.cssText = 'background: linear-gradient(135deg, rgba(234, 179, 8, 0.25), rgba(202, 138, 4, 0.25)); border-color: #eab308; color: #fde047; font-weight: 700;';
+    btnFlightDay.innerHTML = '✨ Flight Day Deck';
+    btnFlightDay.title = 'View or preview the interactive Flight Day experience';
+    actionsRow.insertBefore(btnFlightDay, actionsRow.firstChild);
+
+    const btnFlightMap = document.createElement('button');
+    btnFlightMap.id = 'btn-toggle-flight-map';
+    btnFlightMap.className = 'pill-btn';
+    btnFlightMap.style.cssText = 'background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(2, 132, 199, 0.2)); border-color: #38bdf8; color: #7dd3fc; font-weight: 700;';
+    btnFlightMap.innerHTML = '🗺️ Live Flight Map';
+    btnFlightMap.title = 'Toggle interactive flight radar route map';
+    actionsRow.insertBefore(btnFlightMap, btnFlightDay.nextSibling);
+
+    btnFlightDay.addEventListener('click', () => {
+      const active = localStorage.getItem(FLIGHT_DAY_PREVIEW_KEY) === '1';
+      localStorage.setItem(FLIGHT_DAY_PREVIEW_KEY, active ? '0' : '1');
+      renderFlightDayUI();
+    });
+
+    btnFlightMap.addEventListener('click', () => {
+      toggleLiveFlightMap();
+    });
+  }
+
+  if (!document.getElementById('aeron-flight-day-container')) {
+    const cdGrid = card.querySelector('.cd-grid');
+    const container = document.createElement('div');
+    container.id = 'aeron-flight-day-container';
+    container.style.display = 'none';
+    container.style.cssText = `
+      margin: 14px 0; border-radius: 16px; border: 1.5px solid #ca8a04;
+      background: radial-gradient(circle at 50% 0%, #261904, #120c02 85%);
+      padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      position: relative; overflow: hidden;
+    `;
+    if (cdGrid && cdGrid.parentNode) {
+      cdGrid.parentNode.insertBefore(container, cdGrid.nextSibling);
+    }
+  }
+
+  if (!document.getElementById('aeron-flight-map-wrapper')) {
+    const wrapper = document.createElement('div');
+    wrapper.id = 'aeron-flight-map-wrapper';
+    wrapper.style.display = 'none';
+    wrapper.style.cssText = `
+      margin: 14px 0; border-radius: 16px; border: 1.5px solid #0284c7;
+      background: #020617; padding: 12px; position: relative; overflow: hidden;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+    `;
+    wrapper.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 1.1rem;">🛰️</span>
+          <span style="font-size: 0.85rem; font-weight: 800; color: #7dd3fc; letter-spacing: 0.05em;">LIVE FLIGHT RADAR & ROUTE</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <span style="font-size: 0.65rem; background: rgba(2, 132, 199, 0.25); border: 1px solid #0284c7; color: #38bdf8; padding: 2px 8px; border-radius: 999px; font-family: monospace; font-weight: 700;">ESTIMATED ROUTE</span>
+          <button type="button" id="btn-close-flight-map" style="background: none; border: none; color: #94a3b8; font-size: 1.2rem; cursor: pointer; padding: 0 4px;">✕</button>
+        </div>
+      </div>
+      <div id="aeron-flight-map-leaflet" style="height: 270px; width: 100%; border-radius: 12px; background: #0b1120; position: relative;"></div>
+      <div id="aeron-flight-telemetry" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; font-family: monospace; text-align: center;">
+        <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid #1e293b; border-radius: 8px; padding: 6px 2px;">
+          <div style="font-size: 0.6rem; color: #94a3b8;">ALTITUDE</div>
+          <div id="tel-alt" style="font-size: 0.76rem; font-weight: 700; color: #38bdf8;">38,000 FT</div>
+        </div>
+        <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid #1e293b; border-radius: 8px; padding: 6px 2px;">
+          <div style="font-size: 0.6rem; color: #94a3b8;">GROUND SPD</div>
+          <div id="tel-spd" style="font-size: 0.76rem; font-weight: 700; color: #4ade80;">895 KM/H</div>
+        </div>
+        <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid #1e293b; border-radius: 8px; padding: 6px 2px;">
+          <div style="font-size: 0.6rem; color: #94a3b8;">DISTANCE</div>
+          <div id="tel-dist" style="font-size: 0.76rem; font-weight: 700; color: #fbbf24;">1,840 KM</div>
+        </div>
+        <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid #1e293b; border-radius: 8px; padding: 6px 2px;">
+          <div style="font-size: 0.6rem; color: #94a3b8;">EST. TIME</div>
+          <div id="tel-time" style="font-size: 0.76rem; font-weight: 700; color: #cbd5e1;">02H 15M</div>
+        </div>
+      </div>
+    `;
+
+    const cdGrid = card.querySelector('.cd-grid');
+    if (cdGrid && cdGrid.parentNode) {
+      cdGrid.parentNode.insertBefore(wrapper, cdGrid.nextSibling);
+    }
+
+    wrapper.querySelector('#btn-close-flight-map')?.addEventListener('click', () => {
+      wrapper.style.display = 'none';
+    });
+  }
+
+  setInterval(renderFlightDayUI, 1000);
+  renderFlightDayUI();
+}
+
+export function renderFlightDayUI() {
+  const container = document.getElementById('aeron-flight-day-container');
+  const cdGrid = document.querySelector('#tab-flight .card .cd-grid');
+  if (!container) return;
+
+  const flight = getActiveFlightData();
+  const depTime = new Date(flight.time).getTime();
+  const now = Date.now();
+  const diff = depTime - now;
+
+  const isPreview = localStorage.getItem(FLIGHT_DAY_PREVIEW_KEY) === '1';
+  const isExpired = isNaN(diff) || diff <= 0;
+  const showFlightDay = isPreview || isExpired;
+
+  const toggleBtn = document.getElementById('btn-toggle-flight-day');
+  if (toggleBtn) {
+    toggleBtn.innerHTML = showFlightDay ? '⏱️ Countdown View' : '✨ Flight Day Deck';
+  }
+
+  if (!showFlightDay) {
+    container.style.display = 'none';
+    if (cdGrid) cdGrid.style.display = 'grid';
+    return;
+  }
+
+  container.style.display = 'block';
+  if (cdGrid) cdGrid.style.display = 'none';
+
+  const savedStageId = localStorage.getItem(FLIGHT_STAGE_KEY) || 'flight-day';
+  const currentStage = FLIGHT_STAGES.find(s => s.id === savedStageId) || FLIGHT_STAGES[0];
+
+  const origCity = getAirportCoords(flight.orig);
+  const destCity = getAirportCoords(flight.dest);
+
+  container.innerHTML = `
+    <!-- Realistic Sky Horizon with Flying Jet -->
+    <div style="position: relative; height: 110px; border-radius: 12px; background: linear-gradient(180deg, #02203c 0%, #034870 50%, #ca8a04 100%); overflow: hidden; margin-bottom: 14px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);">
+      <div style="position: absolute; top: 12px; left: 0; width: 200%; height: 24px; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.2) 0%, transparent 70%); animation: aeronCloudsDrift 18s linear infinite;"></div>
+      <div style="position: absolute; top: 38px; left: -10%; animation: aeronFlightJetCruise 8.5s ease-in-out infinite;">
+        <div style="display: flex; align-items: center;">
+          <div style="width: 55px; height: 3px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.7)); border-radius: 2px;"></div>
+          <span style="font-size: 1.8rem; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.8)); transform: rotate(12deg); display: inline-block;">✈️</span>
+        </div>
+      </div>
+      <div style="position: absolute; bottom: 8px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: flex-end; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.9);">
+        <div>
+          <span style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.85;">CURRENT STATUS</span>
+          <div style="font-size: 1.05rem; font-weight: 800; color: #fde047;">${currentStage.title}</div>
+        </div>
+        <div style="text-align: right;">
+          <span style="font-size: 0.65rem; background: rgba(0,0,0,0.4); border: 1px solid rgba(253,224,71,0.5); color: #fef08a; padding: 2px 8px; border-radius: 6px; font-family: monospace; font-weight: 700;">${currentStage.badge}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flight Identity Banner -->
+    <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.3); border: 1px solid #ca8a04; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;">
+      <div>
+        <div style="font-size: 0.7rem; color: #cbd5e1; font-family: monospace;">FLIGHT NUMBER</div>
+        <div style="font-size: 1.2rem; font-weight: 900; color: #fde047; font-family: monospace;">${flight.num || 'EY 1'}</div>
+      </div>
+      <div style="text-align: center;">
+        <div style="font-size: 0.7rem; color: #cbd5e1; font-family: monospace;">ROUTING</div>
+        <div style="font-size: 1rem; font-weight: 800; color: #fff;">${flight.orig || 'TLV'} ➔ ${flight.dest || 'AUH'}</div>
+      </div>
+      <div style="text-align: right;">
+        <div style="font-size: 0.7rem; color: #cbd5e1; font-family: monospace;">DESTINATION</div>
+        <div style="font-size: 0.85rem; font-weight: 700; color: #38bdf8;">${destCity.name}</div>
+      </div>
+    </div>
+
+    <!-- 5 Flight Stages Pills Selector -->
+    <div style="margin-bottom: 12px;">
+      <div style="font-size: 0.68rem; color: #94a3b8; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600;">FLIGHT PROGRESSION (TAP TO UPDATE)</div>
+      <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;">
+        ${FLIGHT_STAGES.map((st) => {
+          const isActive = st.id === currentStage.id;
+          return `
+            <button type="button" class="stage-pill-btn" data-stage="${st.id}" style="
+              padding: 7px 2px; border-radius: 8px; font-size: 0.65rem; font-weight: 700; cursor: pointer; text-align: center;
+              border: 1.5px solid ${isActive ? '#eab308' : '#334155'};
+              background: ${isActive ? 'linear-gradient(135deg, #ca8a04, #854d0e)' : '#1e293b'};
+              color: ${isActive ? '#000' : '#cbd5e1'};
+              box-shadow: ${isActive ? '0 0 12px rgba(234, 179, 8, 0.45)' : 'none'};
+              transition: all 0.2s ease;
+            ">
+              ${st.label}
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- Stage Description Card -->
+    <div style="background: rgba(15, 23, 42, 0.75); border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;">
+      <div style="font-size: 0.8rem; color: #e2e8f0; line-height: 1.4;">${currentStage.desc}</div>
+      <div style="display: flex; gap: 12px; margin-top: 8px; font-size: 0.7rem; font-family: monospace; color: #94a3b8;">
+        <div>ALTITUDE: <span style="color: #38bdf8; font-weight: 700;">${currentStage.alt}</span></div>
+        <div>EST. SPEED: <span style="color: #4ade80; font-weight: 700;">${currentStage.speed}</span></div>
+      </div>
+    </div>
+
+    <!-- Landed Celebration Experience -->
+    ${currentStage.id === 'landed' ? `
+      <div style="background: linear-gradient(135deg, rgba(234, 179, 8, 0.15), rgba(34, 197, 94, 0.15)); border: 2px solid #22c55e; border-radius: 12px; padding: 14px; text-align: center; margin-bottom: 12px; animation: aeronCelebrationPulse 1.8s ease-in-out infinite;">
+        <div style="font-size: 2rem; margin-bottom: 4px;">🎉 🛬 🌟</div>
+        <div style="font-size: 1.25rem; font-weight: 900; color: #4ade80; text-shadow: 0 0 15px rgba(74, 222, 128, 0.5);">WELCOME TO ${destCity.name.toUpperCase()}!</div>
+        <div style="font-size: 0.8rem; color: #e2e8f0; margin: 4px 0 10px;">Your flight was successfully completed. Have a wonderful stay!</div>
+        <div style="font-size: 0.72rem; color: #cbd5e1; font-family: monospace;">Route: ${flight.orig} ➔ ${flight.dest} • Status: Complete</div>
+      </div>
+    ` : ''}
+
+    <!-- Action Buttons -->
+    <div style="display: flex; gap: 8px;">
+      <button type="button" id="btn-plan-next-flight" style="flex: 1; padding: 10px; border-radius: 8px; border: none; background: linear-gradient(135deg, #eab308, #ca8a04); color: #000; font-weight: 800; font-size: 0.82rem; cursor: pointer;">
+        ➕ Plan My Next Flight
+      </button>
+      <button type="button" id="btn-view-flight-map-shortcut" style="flex: 1; padding: 10px; border-radius: 8px; border: 1.5px solid #0284c7; background: #0f172a; color: #38bdf8; font-weight: 700; font-size: 0.82rem; cursor: pointer;">
+        🗺️ View Flight Radar
+      </button>
+    </div>
+  `;
+
+  container.querySelectorAll('.stage-pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const stageId = btn.getAttribute('data-stage');
+      localStorage.setItem(FLIGHT_STAGE_KEY, stageId);
+      playCabinChime();
+      renderFlightDayUI();
+      if (stageId === 'landed') {
+        showFlightAlertBanner('🛬 Flight Landed', `Welcome to ${destCity.name}!`);
+      }
+    });
+  });
+
+  container.querySelector('#btn-plan-next-flight')?.addEventListener('click', () => {
+    const newBtn = document.getElementById('new-flight-btn');
+    if (newBtn) {
+      localStorage.setItem(FLIGHT_DAY_PREVIEW_KEY, '0');
+      renderFlightDayUI();
+      newBtn.click();
+    }
+  });
+
+  container.querySelector('#btn-view-flight-map-shortcut')?.addEventListener('click', () => {
+    toggleLiveFlightMap();
+  });
+}
+
+export async function toggleLiveFlightMap() {
+  const wrapper = document.getElementById('aeron-flight-map-wrapper');
+  if (!wrapper) return;
+
+  if (wrapper.style.display === 'block') {
+    wrapper.style.display = 'none';
+    return;
+  }
+
+  wrapper.style.display = 'block';
+  wrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  await ensureLeaflet();
+
+  const mapEl = document.getElementById('aeron-flight-map-leaflet');
+  if (!mapEl || typeof window.L === 'undefined') return;
+
+  const flight = getActiveFlightData();
+  const orig = getAirportCoords(flight.orig);
+  const dest = getAirportCoords(flight.dest);
+
+  if (flightDeckMap) {
+    try { flightDeckMap.remove(); } catch {}
+    flightDeckMap = null;
+  }
+
+  flightDeckMap = window.L.map('aeron-flight-map-leaflet', {
+    zoomControl: true,
+    attributionControl: false
+  });
+
+  window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 18
+  }).addTo(flightDeckMap);
+
+  const origIcon = window.L.divIcon({
+    className: 'aeron-radar-orig',
+    html: `<div style="background: #0284c7; color: #fff; padding: 3px 6px; border-radius: 6px; font-size: 0.68rem; font-weight: 800; font-family: monospace; border: 1.5px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.7); text-align: center;">🛫 ${orig.code}</div>`,
+    iconSize: [44, 22]
+  });
+  window.L.marker([orig.lat, orig.lon], { icon: origIcon }).addTo(flightDeckMap).bindPopup(`<b>${orig.name} (${orig.code})</b><br>Departure Airport`);
+
+  const destIcon = window.L.divIcon({
+    className: 'aeron-radar-dest',
+    html: `<div style="background: #ca8a04; color: #000; padding: 3px 6px; border-radius: 6px; font-size: 0.68rem; font-weight: 800; font-family: monospace; border: 1.5px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.7); text-align: center;">🛬 ${dest.code}</div>`,
+    iconSize: [44, 22]
+  });
+  window.L.marker([dest.lat, dest.lon], { icon: destIcon }).addTo(flightDeckMap).bindPopup(`<b>${dest.name} (${dest.code})</b><br>Arrival Destination`);
+
+  const arcPoints = computeGreatCircleArc(orig.lat, orig.lon, dest.lat, dest.lon, 30);
+  window.L.polyline(arcPoints, {
+    color: '#38bdf8',
+    weight: 3.5,
+    opacity: 0.85,
+    dashArray: '6, 8'
+  }).addTo(flightDeckMap);
+
+  const midIdx = Math.floor(arcPoints.length * 0.55);
+  const planePos = arcPoints[midIdx];
+  const nextPos = arcPoints[Math.min(midIdx + 1, arcPoints.length - 1)];
+  const bearing = calculateBearing(planePos[0], planePos[1], nextPos[0], nextPos[1]);
+
+  const planeIcon = window.L.divIcon({
+    className: 'aeron-radar-plane',
+    html: `<div style="font-size: 1.6rem; transform: rotate(${bearing - 45}deg); filter: drop-shadow(0 2px 6px rgba(0,0,0,0.9)); text-align: center;">✈️</div>`,
+    iconSize: [28, 28]
+  });
+  flightMapPlaneMarker = window.L.marker(planePos, { icon: planeIcon }).addTo(flightDeckMap);
+
+  const bounds = window.L.latLngBounds([ [orig.lat, orig.lon], [dest.lat, dest.lon] ]);
+  flightDeckMap.fitBounds(bounds, { padding: [35, 35] });
+
+  const distKm = Math.round(calculateHaversineDistance(orig.lat, orig.lon, dest.lat, dest.lon));
+  const telDist = document.getElementById('tel-dist');
+  if (telDist) telDist.textContent = `${distKm.toLocaleString()} KM`;
+
+  const estHours = Math.floor(distKm / 850);
+  const estMins = Math.round(((distKm % 850) / 850) * 60);
+  const telTime = document.getElementById('tel-time');
+  if (telTime) telTime.textContent = `${String(estHours).padStart(2, '0')}H ${String(estMins).padStart(2, '0')}M`;
+
+  if (!document.getElementById('aeron-flight-day-keyframes')) {
+    const kf = document.createElement('style');
+    kf.id = 'aeron-flight-day-keyframes';
+    kf.textContent = `
+      @keyframes aeronCloudsDrift {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+      }
+      @keyframes aeronFlightJetCruise {
+        0% { left: -15%; transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+        100% { left: 110%; transform: translateY(0); }
+      }
+      @keyframes aeronCelebrationPulse {
+        0% { box-shadow: 0 0 10px rgba(74, 222, 128, 0.2); }
+        50% { box-shadow: 0 0 25px rgba(74, 222, 128, 0.5); }
+        100% { box-shadow: 0 0 10px rgba(74, 222, 128, 0.2); }
+      }
+    `;
+    document.head.appendChild(kf);
+  }
+}
+
 // SETUP & TRIPLE TAP OWNER PASS
 export function setup() {
   if (typeof document === 'undefined') return;
@@ -1227,6 +1335,7 @@ export function setup() {
     fixDestinationAirportAndGPS();
     mountFifthTab();
     mountAeronDriveLaunchers();
+    mountFlightDeckEnhancements();
 
     const savedLang = localStorage.getItem(LANG_KEY);
     if (savedLang) applyLanguage(savedLang);
