@@ -143,20 +143,30 @@ export function applyLanguage(langCode) {
   document.documentElement.setAttribute('dir', lang.dir);
   localStorage.setItem(LANG_KEY, lang.code);
 
-  const tabFlight = document.querySelector('[data-tab="flight"]');
-  if (tabFlight) tabFlight.textContent = t.flight;
-  const tabClocks = document.querySelector('[data-tab="clocks"]');
-  if (tabClocks) tabClocks.textContent = t.clocks;
-  const tabChecklist = document.querySelector('[data-tab="checklist"]');
-  if (tabChecklist) tabChecklist.textContent = t.checklist;
-  const tabCockpit = document.querySelector('[data-tab="cockpit"]');
-  if (tabCockpit) tabCockpit.textContent = t.cockpit;
+  const tabFlight = document.querySelector('[data-target="tab-flight"]');
+  if (tabFlight) {
+    const span = tabFlight.querySelector('span:last-child');
+    if (span) span.textContent = t.flight;
+  }
+  const tabClocks = document.querySelector('[data-target="tab-clocks"]');
+  if (tabClocks) {
+    const span = tabClocks.querySelector('span:last-child');
+    if (span) span.textContent = t.clocks;
+  }
+  const tabChecklist = document.querySelector('[data-target="tab-checklist"]');
+  if (tabChecklist) {
+    const span = tabChecklist.querySelector('span:last-child');
+    if (span) span.textContent = t.checklist;
+  }
+  const tabCockpit = document.querySelector('[data-target="tab-cockpit"]');
+  if (tabCockpit) {
+    const span = tabCockpit.querySelector('span:last-child');
+    if (span) span.textContent = t.cockpit;
+  }
   const tab5 = document.getElementById('aeron-5th-tab-btn');
-  if (tab5) tab5.textContent = hasOwnerPass() ? '👑 VIP' : t.settings;
-
-  const destInp = document.getElementById('f-dest');
-  if (destInp && (!destInp.value || destInp.value === 'AUH')) {
-    destInp.placeholder = t.destinationPrompt;
+  if (tab5) {
+    const span = tab5.querySelector('span:last-child');
+    if (span) span.textContent = hasOwnerPass() ? 'VIP' : t.settings;
   }
 }
 
@@ -218,13 +228,6 @@ export function showFlightAlertBanner(title, message) {
   }, 7000);
 }
 
-export function getCurrentFlightRoute() {
-  const orig = document.getElementById('view-orig')?.textContent?.trim() || 'TLV';
-  const dest = document.getElementById('view-dest')?.textContent?.trim() || 'AUH';
-  const num = document.getElementById('badge-flight')?.textContent?.split('•')[0]?.trim() || 'EY 1';
-  return { orig, dest, num };
-}
-
 export function enableFingerPinchZoom() {
   const meta = document.querySelector('meta[name="viewport"]');
   if (meta) {
@@ -234,31 +237,12 @@ export function enableFingerPinchZoom() {
 
 export function fixDestinationAirportAndGPS() {
   const dest = document.getElementById('f-dest');
-  const viewDest = document.getElementById('view-dest');
-  const viewDestName = document.getElementById('view-dest-name');
-  const userChosen = localStorage.getItem(DEST_CHOSEN_KEY);
-
-  if (dest && !userChosen && dest.value === 'AUH') {
-    dest.value = '';
-    dest.placeholder = 'Choose Destination (IATA)...';
-    if (viewDest) viewDest.textContent = '---';
-    if (viewDestName) viewDestName.textContent = 'Tap to Choose Destination';
-  }
-
   if (dest) {
     dest.addEventListener('change', () => {
       if (dest.value.trim()) {
         localStorage.setItem(DEST_CHOSEN_KEY, dest.value.trim().toUpperCase());
       }
     });
-  }
-
-  const gpsBtn = document.getElementById('detect-gps-btn');
-  if (gpsBtn && !userChosen && !localStorage.getItem('aeron_gps_init_done')) {
-    localStorage.setItem('aeron_gps_init_done', '1');
-    setTimeout(() => {
-      try { gpsBtn.click(); } catch {}
-    }, 1200);
   }
 }
 
@@ -762,14 +746,13 @@ export function mountFifthTab() {
     const btn = document.createElement('button');
     btn.id = 'aeron-5th-tab-btn';
     btn.className = 'tab-btn';
-    btn.setAttribute('data-tab', 'vip-settings');
-    btn.innerHTML = hasOwnerPass() ? '👑 VIP' : '⚙️ Settings';
+    btn.setAttribute('data-target', 'tab-vip-settings');
+    btn.innerHTML = hasOwnerPass() ? '<span class="tab-ico">👑</span><span>VIP</span>' : '<span class="tab-ico">⚙️</span><span>Settings</span>';
 
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
       const p = document.getElementById('tab-vip-settings');
       if (p) p.classList.add('active');
     });
@@ -783,7 +766,7 @@ export function mountFifthTab() {
     panel.id = 'tab-vip-settings';
     panel.className = 'tab-panel';
     renderFifthPanelContent(panel);
-    shell.insertBefore(panel, dock);
+    shell.appendChild(panel);
   }
 
   document.querySelectorAll('.tab-btn:not(#aeron-5th-tab-btn)').forEach(btn => {
@@ -884,14 +867,25 @@ export const FLIGHT_STAGES = [
 export function getActiveFlightData() {
   try {
     const raw = localStorage.getItem('aeron_flights_v10');
-    const flights = raw ? JSON.parse(raw) : [];
-    const idx = Number(localStorage.getItem('aeron_active_flight_idx_v10')) || 0;
-    return flights[idx] || flights[0] || {
-      id: 'fl-1', num: 'EY 1', orig: 'TLV', dest: 'AUH', time: new Date().toISOString()
-    };
-  } catch {
-    return { id: 'fl-1', num: 'EY 1', orig: 'TLV', dest: 'AUH', time: new Date().toISOString() };
-  }
+    if (raw) {
+      const flights = JSON.parse(raw);
+      const idx = Number(localStorage.getItem('aeron_active_flight_idx_v10')) || 0;
+      if (flights[idx]) return flights[idx];
+      if (flights[0]) return flights[0];
+    }
+  } catch {}
+
+  const orig = document.getElementById('view-orig')?.textContent?.trim() || 'TLV';
+  const dest = document.getElementById('view-dest')?.textContent?.trim() || 'AUH';
+  const num = document.getElementById('badge-flight')?.textContent?.split('•')[0]?.trim() || 'EY 1';
+
+  return {
+    id: 'fl-1',
+    num,
+    orig,
+    dest,
+    time: new Date(Date.now() + 86400000 * 2).toISOString()
+  };
 }
 
 export function getAirportCoords(iataCode) {
@@ -975,7 +969,7 @@ export function mountFlightDeckEnhancements() {
     btnFlightDay.style.cssText = 'background: linear-gradient(135deg, rgba(234, 179, 8, 0.25), rgba(202, 138, 4, 0.25)); border-color: #eab308; color: #fde047; font-weight: 700;';
     btnFlightDay.innerHTML = '✨ Flight Day Deck';
     btnFlightDay.title = 'View or preview the interactive Flight Day experience';
-    actionsRow.insertBefore(btnFlightDay, actionsRow.firstChild);
+    actionsRow.appendChild(btnFlightDay);
 
     const btnFlightMap = document.createElement('button');
     btnFlightMap.id = 'btn-toggle-flight-map';
@@ -983,7 +977,7 @@ export function mountFlightDeckEnhancements() {
     btnFlightMap.style.cssText = 'background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(2, 132, 199, 0.2)); border-color: #38bdf8; color: #7dd3fc; font-weight: 700;';
     btnFlightMap.innerHTML = '🗺️ Live Flight Map';
     btnFlightMap.title = 'Toggle interactive flight radar route map';
-    actionsRow.insertBefore(btnFlightMap, btnFlightDay.nextSibling);
+    actionsRow.appendChild(btnFlightMap);
 
     btnFlightDay.addEventListener('click', () => {
       const active = localStorage.getItem(FLIGHT_DAY_PREVIEW_KEY) === '1';
@@ -1077,15 +1071,11 @@ export function renderFlightDayUI() {
   const now = Date.now();
   const diff = depTime - now;
 
-  const dVal = document.getElementById('d-val')?.textContent?.trim();
-  const hVal = document.getElementById('h-val')?.textContent?.trim();
-  const mVal = document.getElementById('m-val')?.textContent?.trim();
-  const sVal = document.getElementById('s-val')?.textContent?.trim();
-  const isZeroOnScreen = (dVal === '00' && hVal === '00' && mVal === '00' && sVal === '00');
-
+  const badge = document.getElementById('badge-flight');
+  const isBadgeInFlight = Boolean(badge && badge.textContent.includes('IN FLIGHT'));
+  const isTimeElapsed = !isNaN(diff) && diff <= 0;
   const isPreview = localStorage.getItem(FLIGHT_DAY_PREVIEW_KEY) === '1';
-  const isExpired = isNaN(diff) || diff <= 0 || isZeroOnScreen;
-  const showFlightDay = isPreview || isExpired;
+  const showFlightDay = isPreview || isBadgeInFlight || isTimeElapsed;
 
   const toggleBtn = document.getElementById('btn-toggle-flight-day');
   if (toggleBtn) {
@@ -1100,11 +1090,6 @@ export function renderFlightDayUI() {
 
   container.style.display = 'block';
   if (cdGrid) cdGrid.style.display = 'none';
-
-  const badge = document.getElementById('badge-flight');
-  if (badge) {
-    badge.textContent = `${flight.num?.toUpperCase() || 'EY 1'} • FLIGHT DAY ACTIVE`;
-  }
 
   const savedStageId = localStorage.getItem(FLIGHT_STAGE_KEY) || 'flight-day';
   const currentStage = FLIGHT_STAGES.find(s => s.id === savedStageId) || FLIGHT_STAGES[0];
@@ -1445,7 +1430,10 @@ export function applyOwnerStateToUI() {
   }
 
   const tabBtn = document.getElementById('aeron-5th-tab-btn');
-  if (tabBtn) tabBtn.innerHTML = '👑 VIP';
+  if (tabBtn) {
+    const span = tabBtn.querySelector('span:last-child');
+    if (span) span.textContent = 'VIP';
+  }
 }
 
 setup();
