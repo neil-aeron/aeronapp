@@ -425,7 +425,6 @@ let isHeadingUpMode = false;
 let isNavigating = false;
 let gpsWatchId = null;
 let lastGpsPos = null;
-let lastGpsTime = null;
 
 export function mountAeronDriveLaunchers() {
   const existing = document.getElementById('aeron-drive-modal');
@@ -465,7 +464,6 @@ export async function openAeronDrive() {
       font-family: system-ui, sans-serif; color: #fff;
     `;
     modal.innerHTML = `
-      <!-- Top Drive Bar -->
       <div style="background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); border-bottom: 1px solid #1e293b; padding: 12px 16px; display: flex; align-items: center; gap: 10px; z-index: 1000;">
         <button type="button" id="drive-close-btn" style="background: #1e293b; border: 1px solid #334155; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 1.1rem; cursor: pointer;">✕</button>
         <div style="flex: 1; position: relative;">
@@ -476,7 +474,6 @@ export async function openAeronDrive() {
         <button type="button" id="drive-recenter-btn" style="background: #1e293b; border: 1px solid #334155; color: #22c55e; width: 38px; height: 38px; border-radius: 10px; font-size: 1.1rem; cursor: pointer;" title="Recenter on My Car">🎯</button>
       </div>
 
-      <!-- Turn-by-Turn Instruction Banner -->
       <div id="drive-instruction-banner" style="background: linear-gradient(135deg, #0284c7, #0369a1); padding: 10px 16px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); z-index: 1000;">
         <div id="drive-turn-icon" style="font-size: 1.8rem; font-weight: 800; min-width: 32px; text-align: center;">⬆️</div>
         <div style="flex: 1;">
@@ -489,7 +486,6 @@ export async function openAeronDrive() {
         </div>
       </div>
 
-      <!-- Quick Destination Chips & Parking Finder -->
       <div id="drive-quick-chips" style="background: #0b1120; padding: 8px 12px; display: flex; gap: 8px; overflow-x: auto; white-space: nowrap; z-index: 1000; border-bottom: 1px solid #1e293b;">
         <button type="button" class="drive-chip" data-preset="ferrari" style="background: #1e293b; border: 1px solid #ca8a04; color: #fde047; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">🏎️ Ferrari World</button>
         <button type="button" class="drive-chip" data-preset="yas" style="background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; cursor: pointer;">🛍️ Yas Mall</button>
@@ -498,10 +494,8 @@ export async function openAeronDrive() {
         <button type="button" id="drive-parking-chip" style="background: linear-gradient(135deg, #1d4ed8, #1e40af); border: 1px solid #60a5fa; color: #fff; padding: 5px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer;">🅿️ Route to Parking Spot</button>
       </div>
 
-      <!-- Map Container -->
       <div id="aeron-drive-map-leaflet" style="flex: 1; width: 100%; position: relative; background: #020617;"></div>
 
-      <!-- Navigation Bottom HUD -->
       <div style="background: rgba(15, 23, 42, 0.96); border-top: 1px solid #1e293b; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; z-index: 1000;">
         <div>
           <div style="display: flex; align-items: baseline; gap: 8px;">
@@ -1083,8 +1077,14 @@ export function renderFlightDayUI() {
   const now = Date.now();
   const diff = depTime - now;
 
+  const dVal = document.getElementById('d-val')?.textContent?.trim();
+  const hVal = document.getElementById('h-val')?.textContent?.trim();
+  const mVal = document.getElementById('m-val')?.textContent?.trim();
+  const sVal = document.getElementById('s-val')?.textContent?.trim();
+  const isZeroOnScreen = (dVal === '00' && hVal === '00' && mVal === '00' && sVal === '00');
+
   const isPreview = localStorage.getItem(FLIGHT_DAY_PREVIEW_KEY) === '1';
-  const isExpired = isNaN(diff) || diff <= 0;
+  const isExpired = isNaN(diff) || diff <= 0 || isZeroOnScreen;
   const showFlightDay = isPreview || isExpired;
 
   const toggleBtn = document.getElementById('btn-toggle-flight-day');
@@ -1100,6 +1100,11 @@ export function renderFlightDayUI() {
 
   container.style.display = 'block';
   if (cdGrid) cdGrid.style.display = 'none';
+
+  const badge = document.getElementById('badge-flight');
+  if (badge) {
+    badge.textContent = `${flight.num?.toUpperCase() || 'EY 1'} • FLIGHT DAY ACTIVE`;
+  }
 
   const savedStageId = localStorage.getItem(FLIGHT_STAGE_KEY) || 'flight-day';
   const currentStage = FLIGHT_STAGES.find(s => s.id === savedStageId) || FLIGHT_STAGES[0];
