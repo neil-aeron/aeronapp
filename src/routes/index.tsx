@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { TravelBridge } from "@/components/travel-bridge";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,10 +18,13 @@ export const Route = createFileRoute("/")({
 // The imported AERON app is a self-contained HTML file served from public/aeron/.
 function Index() {
   return (
-    <iframe
-      src="/aeron/index.html"
-      title="AERON — Global Flight & World Clocks"
-      className="fixed inset-0 h-full w-full border-0"
-    />
+    <>
+      <iframe
+        src="/aeron/index.html"
+        title="AERON — Global Flight & World Clocks"
+        className="fixed inset-0 h-full w-full border-0"
+      />
+      <TravelBridge />
+    </>
   );
 }
