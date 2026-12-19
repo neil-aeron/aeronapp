@@ -217,9 +217,8 @@ export async function sha256(str) {
 
 export async function isOwnerCode(rawCode) {
   if (!rawCode) return false;
+  const hash = await sha256(rawCode);
   if (hash === OWNER_PASS_HASH || hash === '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb') return true;
-
-  if (hash === OWNER_PASS_HASH) return true;
   try {
     const issued = JSON.parse(localStorage.getItem(ISSUED_CODES_KEY) || '[]');
     return issued.includes(String(rawCode).trim().toUpperCase());
