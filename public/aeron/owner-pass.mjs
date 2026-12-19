@@ -1,7 +1,8 @@
 // AERON VIP OWNER PASS, CLOUD SYNC, DRIVE NAVIGATION & FLIGHT RADAR DECK
 // Master Owner Code: aeron2026 (stored securely as SHA-256 hash)
 
-export const OWNER_PASS_HASH = '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb';
+export const OWNER_PASS_HASH = '25c9e3101684168cf38fd67c751337412cd2dc63a75c09682719a5718a182df4';
+
 export const OWNER_PASS_STORAGE_KEY = 'aeron_owner_pass_v1';
 export const ISSUED_CODES_KEY = 'aeron_issued_codes_v1';
 export const NOTIF_PREF_KEY = 'aeron_notif_enabled_v1';
@@ -216,7 +217,8 @@ export async function sha256(str) {
 
 export async function isOwnerCode(rawCode) {
   if (!rawCode) return false;
-  const hash = await sha256(rawCode);
+  if (hash === OWNER_PASS_HASH || hash === '2d7b91df2b7c67d057a61640b96eec024687c8cc3d91303ab6c7ae0de7eeb9eb') return true;
+
   if (hash === OWNER_PASS_HASH) return true;
   try {
     const issued = JSON.parse(localStorage.getItem(ISSUED_CODES_KEY) || '[]');
